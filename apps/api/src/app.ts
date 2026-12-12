@@ -1,5 +1,6 @@
 
 import express from "express";
+
 import type {
   Application,
   Request,
@@ -9,12 +10,24 @@ import type {
 
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 import { env } from "./config/env.js";
 
+import {
+  APP_CONSTANTS,
+  HTTP_STATUS,
+  RATE_LIMIT_CONSTANTS,
+} from "./constants/app.constants.js";
+
+import apiRouter from "./routes/index.js";
+
 // Initialize Express application
 const app: Application = express();
+
+// ==========================================
+// APPLICATION SECURITY
+// ==========================================
 
 // Disable framework information
 app.disable("x-powered-by");
@@ -22,11 +35,12 @@ app.disable("x-powered-by");
 // Security headers
 app.use(helmet());
 
-// Cross-origin configuration
+// Cross-origin resource sharing
 app.use(
   cors({
     origin: env.CLIENT_URL,
     credentials: true,
+
     methods: [
       "GET",
       "POST",
@@ -35,6 +49,7 @@ app.use(
       "DELETE",
       "OPTIONS",
     ],
+
     allowedHeaders: [
       "Content-Type",
       "Authorization",
@@ -43,13 +58,20 @@ app.use(
   }),
 );
 
-// Global API rate limiting
+// ==========================================
+// GLOBAL RATE LIMITING
+// ==========================================
+
 app.use(
   rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 100,
+    windowMs: RATE_LIMIT_CONSTANTS.WINDOW_MS,
+
+    limit: RATE_LIMIT_CONSTANTS.MAX_REQUESTS,
+
     standardHeaders: "draft-8",
+
     legacyHeaders: false,
+
     message: {
       success: false,
       error: {
@@ -60,33 +82,35 @@ app.use(
   }),
 );
 
-// Request body parsing
-app.use(express.json({ limit: "100kb" }));
+// ==========================================
+// REQUEST BODY PARSING
+// ==========================================
+
+app.use(
+  express.json({
+    limit: APP_CONSTANTS.BODY_LIMIT,
+  }),
+);
 
 app.use(
   express.urlencoded({
     extended: false,
-    limit: "100kb",
+    limit: APP_CONSTANTS.BODY_LIMIT,
   }),
 );
 
-// Health check endpoint
-app.get("/api/v1/health", (_req, res) => {
-  res.setHeader("Cache-Control", "no-store");
+// ==========================================
+// VERSIONED API ROUTES
+// ==========================================
 
-  res.status(200).json({
-    success: true,
-    data: {
-      service: "OpenMed API",
-      status: "healthy",
-      timestamp: new Date().toISOString(),
-    },
-  });
-});
+app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 
-// Unknown route handler
-app.use((_req, res) => {
-  res.status(404).json({
+// ==========================================
+// NOT FOUND HANDLER
+// ==========================================
+
+app.use((_req: Request, res: Response): void => {
+  res.status(HTTP_STATUS.NOT_FOUND).json({
     success: false,
     error: {
       code: "NOT_FOUND",
@@ -95,7 +119,10 @@ app.use((_req, res) => {
   });
 });
 
-// Global error handler
+// ==========================================
+// GLOBAL ERROR HANDLER
+// ==========================================
+
 app.use(
   (
     error: unknown,
@@ -113,18 +140,22 @@ app.use(
       error !== null &&
       "status" in error
         ? error.status
-        : 500;
+        : HTTP_STATUS.INTERNAL_SERVER_ERROR;
 
-    if (status === 400 || status === 413) {
+    if (
+      status === HTTP_STATUS.BAD_REQUEST ||
+      status === HTTP_STATUS.PAYLOAD_TOO_LARGE
+    ) {
       res.status(status).json({
         success: false,
         error: {
           code:
-            status === 413
+            status === HTTP_STATUS.PAYLOAD_TOO_LARGE
               ? "PAYLOAD_TOO_LARGE"
               : "BAD_REQUEST",
+
           message:
-            status === 413
+            status === HTTP_STATUS.PAYLOAD_TOO_LARGE
               ? "Request body is too large."
               : "Invalid request.",
         },
@@ -135,7 +166,9 @@ app.use(
 
     console.error("Unhandled application error");
 
-    res.status(500).json({
+    res.status(
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    ).json({
       success: false,
       error: {
         code: "INTERNAL_SERVER_ERROR",

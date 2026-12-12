@@ -14,9 +14,16 @@ const envSchema = z.object({
     .max(65535)
     .default(5000),
 
-  CLIENT_URL: z
-    .url()
-    .default("http://localhost:3000"),
+  CLIENT_URL: z.url().default("http://localhost:3000"),
+
+  MONGODB_URI: z.string().min(1).refine(
+    (value) =>
+      value.startsWith("mongodb+srv://") ||
+      value.startsWith("mongodb://"),
+    {
+      message: "Invalid MongoDB connection URI",
+    },
+  ),
 });
 
 const result = envSchema.safeParse(process.env);
