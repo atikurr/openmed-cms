@@ -1,0 +1,1014 @@
+
+# OpenMed Solutions — System Architecture
+
+## 1. Document Information
+
+- Project: OpenMed CMS
+- Document: System Architecture
+- Version: 1.0.0
+- Architecture Status: Approved
+- Approval Date: 2026-12-12
+- Project Version: 0.1.0
+- Repository: openmed-cms
+- Architecture Type: Modular Full-Stack Monorepo
+
+## 2. Project Overview
+
+OpenMed CMS is a custom healthcare business website and
+content management platform developed for OpenMed Solutions.
+
+The platform will provide a responsive, SEO-friendly public
+website and a secure administration dashboard.
+
+Administrators will manage website content, pages, services,
+appearance, navigation, media, inquiries, announcements,
+promotional popups, SEO settings, and AI chatbot settings.
+
+The system will not depend on WordPress or PHP.
+
+## 3. Architecture Objectives
+
+- Maintainable and modular codebase.
+- Secure authentication and authorization.
+- Responsive public website and administration dashboard.
+- Dynamic content management.
+- Configurable page builder and appearance system.
+- Search engine optimization.
+- Scalable REST API architecture.
+- AI-powered business assistance.
+- Business process automation.
+- Reliable deployment and maintenance.
+- Strict TypeScript implementation.
+
+## 4. High-Level Architecture
+
+    Website Visitors and Administrators
+                    |
+                  HTTPS
+                    |
+          Next.js Web Application
+          /                     \
+    Public Website          Admin Dashboard
+          \                     /
+             Versioned REST API
+                    |
+          Node.js + Express.js
+                    |
+          Business Logic Modules
+                    |
+        ---------------------------
+        |       |        |        |
+     MongoDB  Media     AI       n8n
+              Storage  Services  Automation
+
+The frontend and backend are independently deployable
+applications managed within a single monorepo.
+
+The backend is responsible for authorization, validation,
+business logic, and database operations.
+
+The frontend must not directly access the database.
+
+## 5. Technology Stack
+
+### 5.1 Development Foundation
+
+| Technology | Current Version |
+|---|---|
+| Node.js | 22.23.3 |
+| pnpm | 11.13.1 |
+| Turborepo | 2.11.14 |
+| TypeScript | 5.9.3 |
+| Git | 2.55.0 |
+| Next.js | 16.5.1 |
+| Express.js | 5.3.0 |
+| Tailwind CSS | 4.3.3 |
+
+Versions represent the initial development baseline.
+The package manifests and lockfile are the authoritative
+sources for installed dependency versions.
+
+### 5.2 Frontend Technologies
+
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- SCSS Modules
+- shadcn/ui
+- Lucide React
+- TanStack Query
+- React Hook Form
+- Zod
+- TipTap
+- dnd-kit
+- Recharts
+- Zustand where necessary
+
+### 5.3 Backend Technologies
+
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB
+- Mongoose
+- Zod
+- Argon2id
+- Server-side sessions
+- Helmet
+- CORS
+- Express Rate Limit
+- Pino
+- Swagger / OpenAPI
+
+### 5.4 External Integrations
+
+- Cloudinary for media management
+- n8n for workflow automation
+- LLM provider for AI chatbot
+- Vector search for advanced RAG
+- Transactional email provider
+- Google Search Console
+- Google Analytics
+- Sentry for application monitoring
+- Cloudflare for DNS and edge protection
+
+External integrations are planned unless explicitly
+recorded as implemented in PROJECT_PROGRESS.md.
+
+### 5.5 Testing Technologies
+
+- ESLint
+- Prettier
+- Vitest
+- Supertest
+- Playwright
+- Postman
+- Lighthouse
+
+## 6. Monorepo Architecture
+
+The project uses pnpm workspaces and Turborepo.
+
+A single root workspace configuration and lockfile
+will manage application dependencies.
+
+### 6.1 Target Project Structure
+
+    openmed-cms/
+    |
+    |-- apps/
+    |   |-- web/
+    |   |   |-- public/
+    |   |   |-- src/
+    |   |   |-- package.json
+    |   |   |-- tsconfig.json
+    |   |   |-- eslint.config.mjs
+    |   |   |-- .env.local
+    |   |   |-- .env.example
+    |   |
+    |   |-- api/
+    |       |-- src/
+    |       |-- package.json
+    |       |-- tsconfig.json
+    |       |-- eslint.config.mjs
+    |       |-- .env
+    |       |-- .env.example
+    |
+    |-- packages/
+    |   |-- shared-types/
+    |   |-- validation/
+    |   |-- ui/
+    |   |-- eslint-config/
+    |   |-- typescript-config/
+    |
+    |-- docs/
+    |-- tests/
+    |-- scripts/
+    |-- .github/
+    |-- .gitignore
+    |-- package.json
+    |-- pnpm-workspace.yaml
+    |-- pnpm-lock.yaml
+    |-- turbo.json
+    |-- README.md
+
+This is the target structure.
+
+Shared packages and additional directories will be created
+when required rather than generating unused abstractions.
+
+## 7. Frontend Architecture
+
+The frontend contains both the public website and the
+administration dashboard.
+
+### 7.1 Target Frontend Structure
+
+    apps/web/src/
+    |
+    |-- app/
+    |   |-- (public)/
+    |   |-- admin/
+    |   |   |-- (auth)/
+    |   |   |-- (dashboard)/
+    |   |-- wp-admin/
+    |   |-- layout.tsx
+    |   |-- globals.css
+    |
+    |-- components/
+    |   |-- ui/
+    |   |-- public/
+    |   |-- admin/
+    |   |-- shared/
+    |   |-- blocks/
+    |
+    |-- features/
+    |-- hooks/
+    |-- lib/
+    |-- services/
+    |-- stores/
+    |-- styles/
+    |-- types/
+    |-- utils/
+    |-- config/
+
+### 7.2 Public Website
+
+The public website will support:
+
+- Responsive navigation and layouts
+- Dynamic homepage sections
+- Interactive world map
+- Medical device registration services
+- Manufacturer services
+- Market access programs
+- Traders and EPC services
+- Healthcare AI services
+- Academy and training
+- Blog and news
+- Case studies
+- Frequently asked questions
+- Contact and inquiry forms
+- Promotional entry popup
+- Direct WhatsApp contact
+- AI business chatbot
+- Dynamic SEO metadata
+
+Only approved and published content will be publicly
+available.
+
+### 7.3 Administration Dashboard
+
+The administration dashboard will provide:
+
+- Authentication
+- Role-based navigation
+- Dashboard analytics
+- Page management
+- Dynamic page builder
+- Service management
+- Technology management
+- Blog and news management
+- Media library
+- Theme and appearance settings
+- Header and footer management
+- Popup management
+- WhatsApp configuration
+- AI chatbot configuration
+- Form management
+- Lead management
+- SEO management
+- User and role management
+- Audit logs
+- System settings
+
+The dashboard will use a professional SaaS-style interface.
+
+### 7.4 Rendering Strategy
+
+- Static generation for suitable public content.
+- Server-side rendering where required.
+- Controlled caching and revalidation.
+- Server Components by default where appropriate.
+- Client Components for interactive features.
+- No public caching of private administration data.
+
+## 8. Backend Architecture
+
+The backend follows a modular Express.js architecture.
+
+Business modules will remain independently maintainable
+within a single backend application.
+
+### 8.1 Target Backend Structure
+
+    apps/api/src/
+    |
+    |-- config/
+    |-- constants/
+    |-- controllers/
+    |-- middlewares/
+    |-- models/
+    |-- modules/
+    |-- repositories/
+    |-- routes/
+    |-- services/
+    |-- types/
+    |-- utils/
+    |-- validators/
+    |-- app.ts
+    |-- server.ts
+
+Shared directories are intended for cross-cutting
+functionality.
+
+Feature-specific logic should remain inside its
+corresponding module.
+
+### 8.2 Feature Module Pattern
+
+    modules/
+    |-- example/
+        |-- example.routes.ts
+        |-- example.controller.ts
+        |-- example.service.ts
+        |-- example.repository.ts
+        |-- example.model.ts
+        |-- example.validation.ts
+        |-- example.types.ts
+
+Not every module requires every layer.
+
+Additional layers should be introduced only when they
+provide meaningful separation of responsibilities.
+
+### 8.3 Backend Request Lifecycle
+
+    HTTP Request
+         |
+    Security Middleware
+         |
+    Rate Limiting
+         |
+    Request Validation
+         |
+    Authentication
+         |
+    Authorization
+         |
+    Controller
+         |
+    Service
+         |
+    Repository / Model
+         |
+    Database
+         |
+    Standard API Response
+
+Authentication and authorization are required for
+protected endpoints.
+
+Public endpoints must still enforce input validation,
+appropriate rate limits, and data access restrictions.
+
+### 8.4 Planned Backend Modules
+
+- Auth
+- Users
+- Roles
+- Permissions
+- Sessions
+- Pages
+- Page Sections
+- Services
+- Technologies
+- Market Access
+- Packages
+- Themes
+- Navigation
+- Media
+- Blog
+- News
+- Popups
+- WhatsApp
+- Forms
+- Leads
+- Chatbot
+- Knowledge Base
+- SEO
+- Redirects
+- Analytics
+- Notifications
+- Automation
+- Settings
+- Audit Logs
+- Health
+
+## 9. REST API Architecture
+
+### 9.1 API Versioning
+
+All application APIs will use versioned routes.
+
+Base path:
+
+    /api/v1
+
+### 9.2 API Namespaces
+
+| Namespace | Purpose |
+|---|---|
+| /api/v1/public | Published public content |
+| /api/v1/auth | Authentication |
+| /api/v1/admin | Protected administration |
+| /api/v1/webhooks | Verified external integrations |
+| /api/v1/health | Application health |
+
+The backend must enforce access control independently
+of frontend route protection.
+
+### 9.3 Success Response
+
+    {
+      "success": true,
+      "data": {}
+    }
+
+### 9.4 Error Response
+
+    {
+      "success": false,
+      "error": {
+        "code": "ERROR_CODE",
+        "message": "Safe error message"
+      }
+    }
+
+Production error responses must not expose stack traces,
+credentials, database internals, or sensitive details.
+
+### 9.5 Pagination
+
+List endpoints will support validated pagination,
+filtering, and sorting.
+
+Pagination limits must be bounded.
+
+## 10. Database Architecture
+
+### 10.1 Database Technology
+
+- MongoDB
+- Mongoose ODM
+- Development database: openmed_cms
+- Separate development and production environments
+
+### 10.2 Planned Collections
+
+- users
+- roles
+- permissions
+- sessions
+- pages
+- pageSections
+- pageRevisions
+- services
+- technologies
+- programs
+- packages
+- themes
+- menus
+- media
+- posts
+- news
+- announcements
+- caseStudies
+- trainingPrograms
+- faqs
+- popups
+- whatsappSettings
+- chatbotSettings
+- knowledgeDocuments
+- chatSessions
+- forms
+- leads
+- seoSettings
+- redirects
+- siteSettings
+- notifications
+- auditLogs
+
+Collection names and schemas will be finalized during
+the database architecture phase.
+
+### 10.3 Database Standards
+
+- Validated schemas
+- Appropriate indexes
+- Unique constraints where required
+- Created and updated timestamps
+- Controlled data retention
+- Least-privilege database credentials
+- Secure network configuration
+- Backup and restore procedures
+- Protection against NoSQL injection
+- Auditable administrative operations
+
+## 11. Authentication and Authorization
+
+### 11.1 Authentication
+
+- Email and password authentication
+- Argon2id password hashing
+- Revocable server-side sessions
+- Secure HttpOnly cookies
+- Appropriate SameSite configuration
+- Session expiration
+- Session revocation
+- Password reset
+- Multi-factor authentication
+- Login rate limiting
+- No public administrator registration
+
+Session storage implementation will be finalized
+during the authentication development phase.
+
+### 11.2 Authorization
+
+The system will use role-based access control with
+granular permissions.
+
+Planned roles include:
+
+- Super Admin
+- Administrator
+- Content Editor
+- SEO Manager
+- Sales Manager
+- Support Agent
+
+Additional roles may be introduced according to
+approved business requirements.
+
+All protected backend operations must enforce
+permissions independently.
+
+### 11.3 Administration Routes
+
+    /admin/login
+    /admin/dashboard
+    /admin/forgot-password
+    /admin/reset-password
+    /admin/profile
+    /admin/security
+
+The following compatibility route will redirect
+to the administration login page:
+
+    /wp-admin
+
+The redirect is for convenience only and is not
+a security control.
+
+## 12. CMS and Page Builder Architecture
+
+The CMS will separate draft content from published content.
+
+The page builder will use structured, validated blocks
+registered in an approved component registry.
+
+Planned capabilities include:
+
+- Create and edit pages
+- Add and remove sections
+- Reorder sections
+- Duplicate blocks
+- Edit content
+- Configure appearance
+- Responsive preview
+- Save drafts
+- Publish and unpublish
+- Schedule publishing
+- Content revisions
+- Restore previous versions
+
+Arbitrary JavaScript execution and unsanitized HTML
+will not be permitted through the page builder.
+
+## 13. Theme and Appearance Architecture
+
+The appearance system will use validated design tokens
+and CSS custom properties.
+
+Administrators will manage:
+
+- Brand colors
+- Typography
+- Logo and favicon
+- Buttons
+- Layout spacing
+- Header
+- Footer
+- Navigation
+- Section appearance
+- Approved animations
+- Responsive visibility
+
+Theme changes must support preview and controlled
+publishing.
+
+## 14. Media Architecture
+
+Cloudinary is the selected media integration.
+
+Planned controls include:
+
+- Authorized uploads
+- Signed upload requests
+- File type validation
+- File size limits
+- Image optimization
+- Alternative text
+- Media usage tracking
+- Restricted private documents
+- Controlled file deletion
+
+Media credentials must remain server-side.
+
+## 15. Business Communication Features
+
+### 15.1 Breaking News
+
+- Configurable headline ticker
+- Scheduled announcements
+- Expiration dates
+- Priority ordering
+- Administration controls
+- Accessible pause functionality
+
+### 15.2 Promotional Popup
+
+- Website entry trigger
+- Default once-per-session frequency
+- Configurable promotional content
+- Medical device registration promotion
+- Editable call-to-action
+- Responsive design
+- Accessible dismissal and focus management
+- Scheduling and analytics
+
+Business and regulatory claims must be verified
+before publication.
+
+### 15.3 WhatsApp
+
+- Direct floating contact button
+- Default bottom-left position
+- Configurable business phone number
+- Configurable prefilled message
+- No intermediate popup
+- No automatic message sending
+- Optional click analytics
+
+## 16. AI Chatbot Architecture
+
+The AI chatbot will provide business information
+about OpenMed Solutions.
+
+### 16.1 Planned AI Capabilities
+
+- English and Bangla communication
+- Approved company knowledge
+- Service information
+- Frequently asked questions
+- Lead collection with consent
+- Human support handoff
+- Retrieval-augmented generation
+- Usage monitoring
+- Budget controls
+
+### 16.2 AI Request Flow
+
+    Website Chat Widget
+             |
+      Secure Chat API
+             |
+      Input Validation
+             |
+      Knowledge Retrieval
+             |
+         LLM Provider
+             |
+      Response Validation
+             |
+       Website Response
+
+### 16.3 AI Safety Requirements
+
+- No medical diagnosis or treatment advice.
+- No unsupported regulatory guarantees.
+- No unrestricted database access.
+- No disclosure of internal credentials.
+- Protection against prompt injection.
+- Rate limits and spending limits.
+- Minimal personal data collection.
+- Human escalation when information is uncertain.
+
+The AI provider and production model will be selected
+after reviewing quality, privacy, cost, and availability.
+
+## 17. Automation Architecture
+
+n8n will handle approved business workflows.
+
+Planned workflows include:
+
+- New lead notifications
+- Inquiry acknowledgment
+- Lead assignment
+- Follow-up reminders
+- AI-assisted inquiry summaries
+- Content approval notifications
+- Business reports
+- Workflow failure alerts
+
+Webhook integrations must use authentication,
+input validation, replay protection where applicable,
+and idempotency controls.
+
+Business records must be stored before triggering
+external automation.
+
+## 18. SEO Architecture
+
+The public website will support:
+
+- Dynamic page titles
+- Meta descriptions
+- Canonical URLs
+- Open Graph metadata
+- Social sharing metadata
+- XML sitemap
+- Robots.txt
+- Structured data
+- Breadcrumbs
+- Redirect management
+- Search-friendly URLs
+- Semantic HTML
+- Image alternative text
+- Internal linking
+- Search Console integration
+
+Draft and private content must not be included
+in the public sitemap.
+
+Robots directives are not a substitute for
+authentication or authorization.
+
+## 19. Security Architecture
+
+Security must be implemented throughout development.
+
+### 19.1 Frontend Security
+
+- Content Security Policy
+- Safe content rendering
+- Rich text sanitization
+- Protected administration routes
+- No client-side secrets
+- Safe external links
+
+### 19.2 Backend Security
+
+- Helmet security headers
+- Restricted CORS
+- Input validation
+- Request body limits
+- Rate limiting
+- Authentication
+- Authorization
+- CSRF protection
+- Secure session handling
+- Safe error responses
+- Structured logging
+
+### 19.3 Infrastructure Security
+
+- HTTPS
+- Restricted database access
+- Environment secret management
+- Dependency scanning
+- Monitoring and alerts
+- Backup and recovery
+- Least-privilege service accounts
+
+### 19.4 Security Verification
+
+Security controls must be tested before
+production deployment.
+
+The presence of security middleware does not
+establish complete application security.
+
+## 20. Environment Architecture
+
+### 20.1 Local Development
+
+| Application | Address |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend | http://localhost:5000 |
+| API Health | http://localhost:5000/api/v1/health |
+
+The backend currently binds to the local loopback
+interface for development.
+
+Production network binding will be configured
+according to the selected hosting platform.
+
+### 20.2 Environment Files
+
+Backend:
+
+    apps/api/.env
+    apps/api/.env.example
+
+Frontend:
+
+    apps/web/.env.local
+    apps/web/.env.example
+
+Actual environment files must not be committed.
+
+Environment templates must contain only safe
+examples and placeholders.
+
+Variables prefixed with NEXT_PUBLIC_ are exposed
+to the browser and must not contain secrets.
+
+## 21. Deployment Architecture
+
+Proposed production services:
+
+| Component | Proposed Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Railway / Render / VPS |
+| Database | MongoDB Atlas |
+| Media | Cloudinary |
+| DNS and Edge | Cloudflare |
+| Automation | n8n |
+| Monitoring | Sentry |
+| CI/CD | GitHub Actions |
+
+Production providers, account eligibility, pricing,
+regions, and resource limits must be reviewed
+before deployment.
+
+No paid service is approved solely by this document.
+
+## 22. Performance and Accessibility
+
+Target requirements:
+
+- Responsive layouts from 320px to 2560px.
+- WCAG 2.2 AA accessibility.
+- Mobile Lighthouse performance score of 90+.
+- Accessibility score of 95+.
+- Best Practices score of 95+.
+- SEO score of 95+.
+- LCP of 2.5 seconds or less.
+- INP of 200 milliseconds or less.
+- CLS of 0.1 or less.
+
+Core Web Vitals targets apply at the 75th percentile.
+
+These are engineering targets, not verified results.
+
+## 23. Development Workflow
+
+Root development command:
+
+    pnpm.cmd run dev
+
+Code quality checking:
+
+    pnpm.cmd run lint
+
+TypeScript verification:
+
+    pnpm.cmd run typecheck
+
+Production build:
+
+    pnpm.cmd run build
+
+Dependency compatibility:
+
+    pnpm.cmd peers check
+
+Automated testing will be added during
+the relevant development phases.
+
+## 24. Version Control Strategy
+
+- Single Git repository.
+- Main branch as the primary integration branch.
+- Private GitHub repository recommended.
+- Feature branches for significant changes.
+- Meaningful commit messages.
+- No committed credentials.
+- Review before production releases.
+- CI checks before production deployment.
+
+Repository visibility and initial push must
+be verified separately.
+
+## 25. Architecture Decision Records
+
+| ID | Decision | Status |
+|---|---|---|
+| ADR-001 | Turborepo monorepo | Approved |
+| ADR-002 | Next.js frontend | Approved |
+| ADR-003 | Express.js REST API | Approved |
+| ADR-004 | MongoDB database | Approved |
+| ADR-005 | Strict TypeScript | Approved |
+| ADR-006 | Server-side sessions | Approved |
+| ADR-007 | Role-based authorization | Approved |
+| ADR-008 | Structured CMS page builder | Approved |
+| ADR-009 | Cloudinary media integration | Approved |
+| ADR-010 | AI business chatbot with RAG | Approved |
+| ADR-011 | n8n automation | Approved |
+| ADR-012 | WordPress-style login redirect | Approved |
+| ADR-013 | Direct WhatsApp button | Approved |
+| ADR-014 | Separate promotional popup | Approved |
+| ADR-015 | Versioned REST API | Approved |
+| ADR-016 | Security throughout development | Approved |
+
+## 26. Outstanding Decisions
+
+- Production hosting provider
+- Production database plan
+- Session storage implementation
+- AI provider and model
+- Vector search implementation
+- Email service provider
+- Production domain configuration
+- Backup retention policy
+- Data retention policy
+- Production infrastructure budget
+
+These decisions will be finalized during their
+corresponding development phases.
+
+## 27. Current Implementation Status
+
+Implemented and previously verified:
+
+- Local development environment
+- Next.js application initialization
+- Express.js application initialization
+- TypeScript configuration
+- Turborepo task execution
+- Backend health endpoint
+- Standard 404 response
+- Initial backend security middleware
+- Frontend and backend lint checks
+- Frontend and backend production builds
+- Git remote configuration
+- Git identity configuration
+
+Pending or requiring final verification:
+
+- Workspace cleanup audit
+- Frontend environment template tracking
+- Final repository secret audit
+- Repository privacy configuration
+- Initial Git commit and push
+- Automated test suites
+- MongoDB integration
+- Authentication and authorization
+- CMS and business functionality
+- Production deployment
+- Complete security testing
+
+Detailed progress must be maintained in
+PROJECT_PROGRESS.md.
+
+## 28. Architecture Governance
+
+This document defines the approved technical
+direction for OpenMed CMS.
+
+Significant architecture changes must be documented,
+reviewed, and approved before implementation.
+
+Implementation details may evolve as requirements,
+security considerations, and dependency compatibility
+are evaluated.
+
+---
+
+End of System Architecture Document.
