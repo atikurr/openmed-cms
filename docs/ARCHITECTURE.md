@@ -1154,7 +1154,10 @@ are evaluated.
 Steps 5.1–5.5 use a development-only design preview. See
 [Admin dashboard architecture](ADMIN_DASHBOARD_ARCHITECTURE.md) for the
 component, token, navigation and server-side access boundaries.
-Protected dashboard routes remain unavailable.
+Batch B adds guarded dashboard, profile and security routes. Only the
+isolated full-stack runner can complete sign-in. Default and production
+startup redirect protected requests to the inactive login interface.
+Metrics and analytics are unavailable until authorized sources exist.
 
 ## Phase 04 authentication boundary
 

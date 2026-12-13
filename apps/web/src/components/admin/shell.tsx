@@ -21,7 +21,18 @@ import { AdminSidebar } from "./sidebar";
 import styles from "./shell.module.scss";
 
 function AdminBreadcrumbs({ path }: { path: string }) {
-  const labels = breadcrumbs(path);
+  const labels = path.startsWith("/admin/")
+    ? [
+        "Workspace",
+        (
+          {
+            "/admin/dashboard": "Dashboard",
+            "/admin/profile": "Profile",
+            "/admin/security": "Security",
+          } as Record<string, string>
+        )[path] ?? "Account",
+      ]
+    : breadcrumbs(path);
   return (
     <nav aria-label="Breadcrumb" className={styles.crumbs}>
       <ol>
@@ -102,7 +113,11 @@ function AdminHeader({
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <Button
-              aria-label="Preview options"
+              aria-label={
+                path.startsWith("/admin/")
+                  ? "Account options"
+                  : "Preview options"
+              }
               className="bg-accent text-primary"
             >
               <CircleUserRound size={21} />
@@ -114,10 +129,23 @@ function AdminHeader({
               align="end"
               sideOffset={8}
             >
-              <DropdownMenu.Label>Design preview</DropdownMenu.Label>
-              <DropdownMenu.Item disabled>
-                Account unavailable
-              </DropdownMenu.Item>
+              {path.startsWith("/admin/") ? (
+                <>
+                  <DropdownMenu.Item asChild>
+                    <a href="/admin/profile">Profile</a>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item asChild>
+                    <a href="/admin/security">Session security</a>
+                  </DropdownMenu.Item>
+                </>
+              ) : (
+                <>
+                  <DropdownMenu.Label>Design preview</DropdownMenu.Label>
+                  <DropdownMenu.Item disabled>
+                    Account unavailable
+                  </DropdownMenu.Item>
+                </>
+              )}
               <DropdownMenu.Item asChild>
                 <a href="#workspace">Skip to workspace</a>
               </DropdownMenu.Item>
@@ -134,11 +162,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [compact, setCompact] = useState(false);
   return (
     <Tooltip.Provider delayDuration={350}>
-      <div
-        className={styles.shell}
-        data-admin-preview=""
-        data-compact={compact}
-      >
+      <div className={styles.shell} data-admin="" data-compact={compact}>
         <a className={styles.skip} href="#workspace">
           Skip to workspace
         </a>

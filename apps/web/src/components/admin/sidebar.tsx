@@ -77,7 +77,10 @@ export function AdminSidebar({
   compact?: boolean;
   close?: () => void;
 }) {
-  const active = activeModule(path);
+  const workspace = path.startsWith("/admin/");
+  const active = activeModule(
+    workspace && path === "/admin/dashboard" ? "/design-preview" : path,
+  );
   return (
     <>
       <div className={styles.brand} aria-label="OpenMed Solutions">
@@ -106,7 +109,7 @@ export function AdminSidebar({
                 <Hint label={compact ? label : undefined}>
                   {item.href ? (
                     <a
-                      href={item.href}
+                      href={workspace ? "/admin/dashboard" : item.href}
                       onClick={close}
                       aria-current={active === item ? "page" : undefined}
                       aria-label={label}
@@ -150,7 +153,7 @@ export function AdminSidebar({
       </nav>
       <div className={styles.foot}>
         <Monitor size={18} aria-hidden="true" />
-        {!compact && "Design preview"}
+        {!compact && (workspace ? "Admin workspace" : "Design preview")}
       </div>
     </>
   );

@@ -254,7 +254,33 @@ tests. Real provisioning and delivery need separate approvals.
   Keep encryption keys, database credentials and real operator inputs out
   of the repository, frontend, API responses, logs and test reports.
 
-## Future Next.js contract
+## Phase 05 Batch B Next.js contract
+
+The disposable runner starts Next development on localhost:3000 and
+Express on localhost:5000, both bound to IPv4 loopback. Direct credentialed
+browser requests preserve the browser's Origin on the cross-port CSRF GET.
+Host-only cookies are shared across ports on localhost. Never run untrusted
+services on the same host. A general BFF would require extra cookie and
+Origin handling. No arbitrary proxy or Domain attribute is used.
+
+The server-only entry requires development, the disposable child marker
+and IPC. Every protected render checks one syntactically valid HttpOnly
+session via a fixed loopback GET /api/v1/auth/me. Only the selected cookie
+is forwarded. Redirects are rejected, cache is no-store and React request
+memoization is per render. Express enforces MFA, expiry, account status,
+version, roles and revocation. Do not deploy this test topology. Separate
+API hosts cannot supply a host-only cookie to Next. Review a same-origin
+gateway and trusted Origin checks before production.
+
+The browser keeps challenge state only in memory and refreshes CSRF before
+each authenticated mutation. Never retry a mutation automatically. Stale
+sessions fail closed. An exact-origin rejected CSRF bootstrap clears a
+confirmed inactive cookie. GET sessions adds current to each safe record.
+Deleting the active session also clears its cookie. No persistence changes.
+Cross-tab messages invalidate views without credentials. Visibility and
+history restoration recheck the actor. This is not real-time revocation
+delivery to idle tabs. The backend remains authoritative on every request.
+No email transport or operational reset action is enabled.
 
 Use fetch with credentials set to include, JSON bodies and no-store.
 Store proofs and CSRF values in memory only. Never persist authentication
@@ -278,7 +304,7 @@ showing protected navigation. Navigation visibility grants no authority.
    forbidden access from invalid CSRF. Refresh proof without blindly
    replaying writes. Respect 429 cooldowns. Show generic 5xx errors with
    request ID. Keep /admin/forgot-password and /admin/reset-password
-   inactive until provider approval. No frontend routes are implemented.
+   inactive until provider approval. These two screens only explain unavailability.
 
 ## Operator and reset delivery readiness
 

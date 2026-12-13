@@ -2,6 +2,24 @@
 
 ## Resume here
 
+## Phase 05 Batch B — owner review pending
+
+Start from ff6f6b871b3b6917c547487eef18d47f6f18d4aa plus the local
+unstaged changes. Review steps 5.6–5.8 before committing. See
+ADMIN_DASHBOARD_ARCHITECTURE.md for the isolated browser procedure and
+PROJECT_PROGRESS.md for current evidence. Use only the guarded runner.
+Run test:database and test:full-stack separately. The full-stack suite
+uses actual Express, Next.js and Edge. A previous cold startup exposed
+a temporary directory lock. Cleanup now retries and final runs passed.
+
+Ordinary sign-in and production authentication remain disabled. Preserve
+the fixed login redirect, server guards, current-session cookie clearing
+and rejection of stale cookies without replaying mutations. Profile edits,
+real metrics, production security infrastructure, real provisioning and
+email delivery remain pending. No changes to RBAC grants or indexes.
+Wait for owner approval before 5.9 theme switching or 5.10 permission
+navigation. Phase 06 is outside this scope.
+
 ## Phase 05 Batch A — accepted
 
 Phase 04 was accepted for isolated use and pushed as

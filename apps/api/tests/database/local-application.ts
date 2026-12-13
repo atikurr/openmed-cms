@@ -146,8 +146,9 @@ export async function verifyLocalApplication(
     .get(base + "/sessions")
     .set(first)
     .expect(200);
+  assert.equal(list.body.data[0].current, true);
   const sessionId = list.body.data[0].id;
-  await client
+  const revoked = await client
     .delete(base + "/sessions/" + sessionId)
     .set(first)
     .expect(200);
@@ -156,6 +157,14 @@ export async function verifyLocalApplication(
     .set(first)
     .expect(401);
 
+  assert(
+    String(revoked.headers["set-cookie"]).includes("openmed_dev_session=;"),
+  );
+  const stale = await client
+    .get(base + "/csrf")
+    .set(first)
+    .expect(403);
+  assert(String(stale.headers["set-cookie"]).includes("openmed_dev_session=;"));
   const next = await bootstrap();
   const retry = await client
     .post(base + "/login")

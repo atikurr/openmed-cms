@@ -102,6 +102,7 @@ export function adminRouter(
     const actor = session && (await identify(token));
     if (!actor) throw denied();
     res.locals.actor = actor;
+    res.locals.currentSessionId = session.id;
     cookie.write(res, token, session);
     next();
   };
@@ -112,7 +113,13 @@ export function adminRouter(
   router.get("/sessions", authenticate, async (req, res) => {
     const records = await sessions.list(current(req));
     if (!records) throw denied();
-    sendSuccess(res, records);
+    sendSuccess(
+      res,
+      records.map((record) => ({
+        ...record,
+        current: record.id === res.locals.currentSessionId,
+      })),
+    );
   });
   for (const scope of ["all", "current"] as const) {
     router.post(
@@ -131,11 +138,14 @@ export function adminRouter(
       .regex(/^[a-f0-9]{24}$/)
       .safeParse(req.params.id);
     if (!ownedId.success) throw denied();
+    const active = await sessions.validate(current(req));
+    if (!active) throw denied();
     await sessions.revoke(
       current(req),
       { ownedId: ownedId.data },
       res.locals.requestId,
     );
+    if (active.id === ownedId.data) cookie.clear(res);
     sendSuccess(res, null);
   });
   router.post(

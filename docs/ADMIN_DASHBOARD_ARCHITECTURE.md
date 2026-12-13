@@ -9,11 +9,11 @@ returns notFound outside development. The preview is public to anyone who
 can reach that dev server. It contains no account, protected information,
 business action or API client. The public root stays separate.
 
-There is intentionally no /admin/dashboard page or authentication form.
-Unregistered protected paths return 404. Add server-side guards before
-registering any protected route. Do not use this preview as an access gate.
-The future /wp-admin redirect requires a real /admin/login destination.
-No redirect or operational authentication was added in this batch.
+Batch B adds an (auth) group for login, MFA and enrollment plus disabled
+forgot/reset information. /wp-admin goes only to /admin/login. The
+(protected) group covers dashboard, profile and security. Server checks
+run for the layout and each page before rendering data. No ordinary server
+or production sign-in is enabled. Preview navigation stays independent.
 
 ## Design system
 
@@ -80,7 +80,7 @@ acceptance still requires assistive technology, zoom and device review.
 
 ## Verification and future work
 
-Run `pnpm.cmd --filter web test` for four Node navigation tests.
+Run `pnpm.cmd --filter web test` for four navigation and four additional admin tests.
 With Edge installed and no competing Next process, run
 `pnpm.cmd --filter web test:browser` for a temporary loopback server.
 After building, use `pnpm.cmd --filter web test:browser --production`.
@@ -89,9 +89,51 @@ The test runner controls its own Next instance. Edge passed at 320, 375,
 Tests covered overflow, landmarks, focus, drawer trapping and dismissal,
 rail widths, scrolling, group toggling, tooltip visibility and route denial.
 Screenshots are ignored under .turbo/admin-review. No browser binaries
-were installed. Production preview and both dashboard probes returned 404.
+were installed. Production preview returns 404. Protected visits redirect to sign-in.
 
-Batch B planning covers profile, cards and analytics/table foundations
-(5.6–5.8) subject to data and authentication readiness. Batch C planning
-covers theme control and permission-based navigation (5.9–5.10). Require
-owner approval for each batch. Keep all Phase 04 operational gates intact.
+## Batch B foundations
+
+Use native forms and React state with Zod 4.6.7 (MIT) for strict DTOs and
+password boundaries. qrcode.react 4.2.0 (ISC) renders enrollment locally.
+Both are exact web dependencies. No direct advisory was returned for
+either version. No query cache, chart library, email service or extra
+form framework is required. See AUTHENTICATION_ARCHITECTURE.md for
+the fixed-origin disposable transport and failure boundaries.
+
+The login, enrollment and verification URLs share an in-memory challenge
+layout. A refresh cannot restore that challenge. Only account roles and
+effective keys are shown. Name, email, account status and editing are absent
+from the authenticated read contract. Account security supports session
+revocation, both logout scopes and code regeneration with confirmation.
+Current session identity comes from the server's current boolean.
+
+The overview offers two real account shortcuts and ten metric slots.
+MetricCard distinguishes numeric ready values including zero, loading,
+unavailable, denied and failed states. No source is connected. Five
+report areas and activity remain unavailable. No fabricated records or
+chart samples are used. Role visibility is not an authorization decision.
+
+DataTable takes typed column definitions, stable IDs and accessible native
+table headers. Its local query sorts and filters visible values before
+paging. Only the bounded owned session dataset uses this mode. Remote mode
+accepts already authorized rows, total and a controlled query callback.
+Future endpoints must authorize and paginate on the server and validate
+sort/filter keys. No export is provided.
+
+### Isolated browser procedure
+
+On the approved Windows test host with Edge, the verified MongoDB binary
+and ports 3000, 5000 and 37017 free, run
+`pnpm.cmd --filter api test:full-stack`. The named lifecycle selects
+browser verification using the same --disposable guard, index manifest,
+seed checks and connection ownership checks as test:database. The process
+creates a synthetic operator, random key and a temporary Next source copy
+without environment files. It passes synthetic credentials in memory via
+IPC. Browser requests are limited to the two localhost origins. No
+authentication test endpoint is added. A test-only IPC signal expires one
+synthetic session by exact ID for rejection testing. The runner removes
+the dependency junction before removing its own directory. Run separately
+from builds and the regular database suite. This is not OS egress isolation.
+
+Batch C remains pending approval for steps 5.9 and 5.10 only.
+No production activation or Phase 06 work is authorized.

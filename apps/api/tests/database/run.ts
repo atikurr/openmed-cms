@@ -85,6 +85,7 @@ async function waitUntil(ready: () => Promise<boolean>) {
 
 async function run() {
   assert.equal(process.platform, "win32");
+  const browser = process.env.npm_lifecycle_event === "test:full-stack";
   assert.deepEqual(process.argv.slice(2), ["--disposable"]);
   assert(!process.env.NODE_ENV || process.env.NODE_ENV === "test");
   assert(!process.env.MONGODB_URI && !process.env.MONGODB_DB_NAME);
@@ -231,19 +232,28 @@ async function run() {
       for (const operation of [
         installManifest,
         () => verifySeeds(owned, replica),
-        verifyConstraints,
-        verifyTransactions,
-        verifyModels,
-        function authentication() {
-          return verifyAuthentication(replica, owned);
-        },
-        function lifecycle() {
-          return verifyLifecycle(replica, owned);
-        },
-        function authenticationSecurity() {
-          return verifyBatchC(replica, owned);
-        },
-        verifyExpiration,
+        ...(browser
+          ? [
+              async function fullStack() {
+                const { verifyBrowser } = await import("./browser.js");
+                await verifyBrowser(replica, owned);
+              },
+            ]
+          : [
+              verifyConstraints,
+              verifyTransactions,
+              verifyModels,
+              function authentication() {
+                return verifyAuthentication(replica, owned);
+              },
+              function lifecycle() {
+                return verifyLifecycle(replica, owned);
+              },
+              function authenticationSecurity() {
+                return verifyBatchC(replica, owned);
+              },
+              verifyExpiration,
+            ]),
       ]) {
         owned();
         resources();

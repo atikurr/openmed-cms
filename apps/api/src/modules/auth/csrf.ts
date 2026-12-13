@@ -57,7 +57,11 @@ export function csrfProtection(
     if (req.get("origin") !== origin) throw reject();
     const header = req.headers.cookie;
     const token = cookie.read(header);
-    if (token && !(await active(token))) throw reject();
+    if (token && !(await active(token))) {
+      // Expired HttpOnly cookies cannot be removed by the frontend.
+      cookie.clear(res);
+      throw reject();
+    }
     for (const [id, value] of entries)
       if (value.expires <= Date.now()) entries.delete(id);
     if (entries.size >= 4096) throw reject();

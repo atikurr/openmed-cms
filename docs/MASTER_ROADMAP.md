@@ -357,9 +357,9 @@ Build a professional SaaS-style administration interface.
 - [x] 5.3 Dashboard layout
 - [x] 5.4 Sidebar
 - [x] 5.5 Header and breadcrumbs
-- [ ] 5.6 Profile settings
-- [ ] 5.7 Dashboard cards
-- [ ] 5.8 Analytics and data tables
+- [ ] 5.6 Profile settings (isolated sign-in and read-only profile verified locally, editing deferred)
+- [ ] 5.7 Dashboard cards (local foundation verified, awaiting review)
+- [ ] 5.8 Analytics and data tables (local foundation verified, live metrics unavailable)
 - [ ] 5.9 Dark and light mode
 - [ ] 5.10 Permission-based navigation
 

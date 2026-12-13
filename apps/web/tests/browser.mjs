@@ -108,8 +108,25 @@ try {
   page.setDefaultTimeout(6000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.name));
-  const protectedResponse = await page.goto(origin + "/admin/dashboard");
-  assert.equal(protectedResponse.status(), 404);
+  await page.goto(origin + "/admin/dashboard?next=https://foreign.test/");
+  await page.waitForURL(origin + "/admin/login");
+  assert.equal(
+    await page.getByRole("heading", { name: "Dashboard" }).count(),
+    0,
+  );
+  assert(
+    await page
+      .getByRole("button", { name: "Sign in", exact: true })
+      .isDisabled(),
+  );
+  await page.screenshot({ path: directory + "/login.png" });
+  await page.goto(origin + "/wp-admin");
+  await page.waitForURL(origin + "/admin/login");
+  for (const path of ["forgot-password", "reset-password"]) {
+    await page.goto(origin + "/admin/" + path);
+    await page.getByText(/Password reset is unavailable/).waitFor();
+    assert.equal(await page.locator("input").count(), 0);
+  }
   const preview = await page.goto(origin + "/design-preview");
   if (dev) {
     assert.equal(preview.status(), 200);

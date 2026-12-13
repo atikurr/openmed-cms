@@ -1,5 +1,30 @@
 # OpenMed CMS project progress
 
+## Phase 05 Batch B — locally verified, awaiting review
+
+Batch A was pushed to main as ff6f6b871b3b6917c547487eef18d47f6f18d4aa.
+Batch B remains unstaged. Step 5.6 covers isolated authentication, read-only
+roles and permissions, and owned session management. The current account
+contract omits name, email and account status. Editing and email delivery
+remain unavailable. Steps 5.7 and 5.8 provide ten metric cards, five
+analytics containers and a typed table used for sessions. Missing business
+data stays unavailable.
+
+Fresh formatting, typecheck, lint, build, tests, API test typecheck and
+test lint passed. Eight web tests, 486 API tests and 23 regression checks
+passed. API coverage was 91.18% statements, 86.56% branches, 93.29%
+functions and 93.31% lines (previously 93.40% lines).
+
+The separate MongoDB 8.0.40 run verified 41 collections, 82 explicit
+indexes (123 total), 30 preserved seeds on repeat and seven deferred.
+TTL cleanup was observed at 50,546 ms for sessions and 50,548 ms for
+resets. These timings are not deletion guarantees. The separate Edge run
+verified incorrect credentials, password-only denial, enrollment, TOTP,
+recovery, profile, session controls, CSRF denial, revocation, logout,
+cross-tab and Back navigation, logout-all and forced expiry. Nine viewport
+widths were checked. Both disposable runs exited cleanly and removed owned
+storage. No Atlas, real accounts or external email were used.
+
 ## Phase 05 Batch A — accepted
 
 Phase 04 was accepted for isolated use and pushed as

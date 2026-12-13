@@ -1,4 +1,4 @@
-:root:has([data-admin-preview]) {
+:root:has([data-admin]) {
   --purple: #4c2673;
   --green: #0f9e75;
   --lavender: #f4eef9;
@@ -33,7 +33,7 @@
   --rail-width: 72px;
   --header-height: 64px;
 }
-:root[data-theme="dark"]:has([data-admin-preview]) {
+:root[data-theme="dark"]:has([data-admin]) {
   --background: #17141c;
   --foreground: #faf8fc;
   --surface: #241e2c;
