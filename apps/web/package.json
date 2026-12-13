@@ -7,12 +7,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/navigation.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/poppins": "5.3.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.91.0",
     "next": "16.5.1",
+    "radix-ui": "1.8.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -21,6 +29,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
+    "playwright-core": "1.66.0",
+    "sass": "1.109.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

@@ -1,0 +1,161 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import {
+  Bell,
+  ChevronRight,
+  CircleUserRound,
+  Menu,
+  Moon,
+  PanelLeft,
+  Search,
+} from "lucide-react";
+import { DropdownMenu, Tooltip } from "radix-ui";
+
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+import { breadcrumbs } from "./navigation";
+import { AdminSidebar } from "./sidebar";
+import styles from "./shell.module.scss";
+
+function AdminBreadcrumbs({ path }: { path: string }) {
+  const labels = breadcrumbs(path);
+  return (
+    <nav aria-label="Breadcrumb" className={styles.crumbs}>
+      <ol>
+        {labels.map((label, index) => (
+          <li
+            key={label}
+            aria-current={index === labels.length - 1 ? "page" : undefined}
+          >
+            {index > 0 && <ChevronRight size={15} aria-hidden="true" />}
+            {label}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function AdminHeader({
+  path,
+  compact,
+  toggle,
+}: {
+  path: string;
+  compact: boolean;
+  toggle: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const dismiss = () => setOpen(false);
+    desktop.addEventListener("change", dismiss);
+    return () => desktop.removeEventListener("change", dismiss);
+  }, []);
+  return (
+    <header className={styles.header}>
+      <Button
+        className="hidden lg:inline-flex"
+        aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+        aria-expanded={!compact}
+        aria-controls="sidebar"
+        onClick={toggle}
+      >
+        <PanelLeft size={20} />
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button className="lg:hidden" aria-label="Open navigation">
+            <Menu size={21} />
+          </Button>
+        </SheetTrigger>
+        <SheetContent className={styles.drawer}>
+          <AdminSidebar path={path} close={() => setOpen(false)} />
+        </SheetContent>
+      </Sheet>
+      <AdminBreadcrumbs path={path} />
+      <div className={styles.actions}>
+        <Button
+          disabled
+          aria-label="Search unavailable"
+          className="hidden md:inline-flex"
+        >
+          <Search size={18} />
+        </Button>
+        <Button
+          disabled
+          aria-label="Theme switching unavailable"
+          className="hidden sm:inline-flex"
+        >
+          <Moon size={18} />
+        </Button>
+        <Button
+          disabled
+          aria-label="Notifications unavailable"
+          className="hidden sm:inline-flex"
+        >
+          <Bell size={18} />
+        </Button>
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <Button
+              aria-label="Preview options"
+              className="bg-accent text-primary"
+            >
+              <CircleUserRound size={21} />
+            </Button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              className={styles.options}
+              align="end"
+              sideOffset={8}
+            >
+              <DropdownMenu.Label>Design preview</DropdownMenu.Label>
+              <DropdownMenu.Item disabled>
+                Account unavailable
+              </DropdownMenu.Item>
+              <DropdownMenu.Item asChild>
+                <a href="#workspace">Skip to workspace</a>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      </div>
+    </header>
+  );
+}
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const [compact, setCompact] = useState(false);
+  return (
+    <Tooltip.Provider delayDuration={350}>
+      <div
+        className={styles.shell}
+        data-admin-preview=""
+        data-compact={compact}
+      >
+        <a className={styles.skip} href="#workspace">
+          Skip to workspace
+        </a>
+        <aside id="sidebar" className={styles.sidebar}>
+          <AdminSidebar path={path} compact={compact} />
+        </aside>
+        <div className="min-w-0">
+          <AdminHeader
+            path={path}
+            compact={compact}
+            toggle={() => setCompact(!compact)}
+          />
+          <main id="workspace" tabIndex={-1} className={styles.workspace}>
+            {children}
+          </main>
+        </div>
+      </div>
+    </Tooltip.Provider>
+  );
+}

@@ -342,6 +342,8 @@ There will be no public administrator registration.
 
 # Phase 05 — Administration Dashboard
 
+Steps 5.1–5.5 are accepted in a development-only preview. This phase is incomplete.
+
 Priority: P1
 
 Objective:
@@ -350,11 +352,11 @@ Build a professional SaaS-style administration interface.
 
 ## Development Steps
 
-- [ ] 5.1 shadcn/ui setup
-- [ ] 5.2 SCSS design system
-- [ ] 5.3 Dashboard layout
-- [ ] 5.4 Sidebar
-- [ ] 5.5 Header and breadcrumbs
+- [x] 5.1 shadcn/ui setup
+- [x] 5.2 SCSS design system
+- [x] 5.3 Dashboard layout
+- [x] 5.4 Sidebar
+- [x] 5.5 Header and breadcrumbs
 - [ ] 5.6 Profile settings
 - [ ] 5.7 Dashboard cards
 - [ ] 5.8 Analytics and data tables

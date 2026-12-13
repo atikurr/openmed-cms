@@ -1,0 +1,7 @@
+@use "tokens";
+
+:root:has([data-admin-preview])
+  :where(button, a, summary, [role="menuitem"]):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}

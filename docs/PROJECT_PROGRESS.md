@@ -1,5 +1,23 @@
 # OpenMed CMS project progress
 
+## Phase 05 Batch A — accepted
+
+Phase 04 was accepted for isolated use and pushed as
+98555fec2450357ca0762ee5bc7e7d60617b7327. Local and GitHub main matched
+with a clean tree before Batch A. The final disposable run verified 41
+collections, 82 explicit indexes, 41 automatic indexes, MFA, scoped RBAC,
+session revocation, transactions and cleanup. Shutdown returned zero.
+Production authentication and all external operational gates remain pending.
+
+Steps 5.1–5.5 are accepted for design preview only. See
+[Admin dashboard architecture](ADMIN_DASHBOARD_ARCHITECTURE.md).
+Only /design-preview in development renders the shell. No user is signed in.
+Fresh format, typecheck, lint, build, tests, coverage, test static checks,
+23 regression checks and whitespace checks passed. API 486/486, web 4/4.
+API coverage remains 91.25% statements, 86.69% branches, 93.27% functions,
+93.40% lines. Edge passed nine widths and production route denial.
+Batch B may begin after synchronization. Keep Batch B unstaged.
+
 ## Phase 04 local Express integration — technically accepted
 
 Batch C was reviewed, committed and pushed as

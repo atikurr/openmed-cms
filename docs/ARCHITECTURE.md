@@ -1149,6 +1149,13 @@ are evaluated.
 
 ---
 
+## Phase 05 admin shell
+
+Steps 5.1–5.5 use a development-only design preview. See
+[Admin dashboard architecture](ADMIN_DASHBOARD_ARCHITECTURE.md) for the
+component, token, navigation and server-side access boundaries.
+Protected dashboard routes remain unavailable.
+
 ## Phase 04 authentication boundary
 
 [Authentication architecture](AUTHENTICATION_ARCHITECTURE.md) defines
