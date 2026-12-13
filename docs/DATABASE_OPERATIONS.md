@@ -305,6 +305,21 @@ own trusted runner, verified artifact and exclusive port. Rework PID and
 filesystem checks before a Linux port. Single-member tests cannot prove
 failover, production authorization or representative performance.
 
+### Local Express verification
+
+Use pnpm.cmd --filter api test:database with the verified portable binary.
+The test runner sets a synthetic localhost origin before application imports.
+It exercises the same middleware chain as normal startup via Supertest.
+Ordinary startup returns 404. No long-lived development listener is enabled.
+
+The final run passed configuration denial, preflight, body limits, request
+ID, no-store, CSRF restart denial, enrollment, login, server-resolved policy
+checks, session deletion, logout and rejection after revocation. Resource
+checks use synthetic scope directly without adding business routes. MongoDB
+8.0.40 retained 41 collections, 82 explicit and 41 automatic indexes.
+Seed counts remained 30 eligible and seven deferred. Both TTL observations
+were 51527 ms. Shutdown exited zero and removed owned storage.
+
 ### Batch C disposable verification
 
 Run pnpm.cmd --filter api test:database separately from offline checks.

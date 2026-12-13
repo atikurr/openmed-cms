@@ -14,6 +14,12 @@ synthetic account with its audit event atomically. No changes to the 41
 models, 82 explicit indexes or 37 seed definitions. No application startup
 provisioning. Sessions, resets, MFA and permission grants remain gated.
 
+## Local Express integration
+
+The disposable app rechecks the owned client on each authentication request.
+It uses existing role, MFA, audit and session records. No schema, index,
+seed or migration change is required for the integration.
+
 ## Batch C additive authentication state
 
 Roles accept disabledAt and deletedAt for immediate denial. Session assurance

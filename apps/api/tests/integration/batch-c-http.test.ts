@@ -4,7 +4,7 @@ import express from "express";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import app from "../../src/app.js";
+import app, { createDisposableApplication } from "../../src/app.js";
 import { errorMiddleware } from "../../src/middlewares/error.middleware.js";
 import { requestIdMiddleware } from "../../src/middlewares/request-id.middleware.js";
 import {
@@ -71,8 +71,46 @@ function harness() {
 }
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.useRealTimers();
   vi.clearAllMocks();
+});
+
+describe("Local activation boundary", () => {
+  it("rejects production before requesting a database capability", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const owned = vi.fn();
+    await expect(
+      createDisposableApplication({}, "invalid", owned),
+    ).rejects.toThrow("Local authentication unavailable");
+    expect(owned).not.toHaveBeenCalled();
+  });
+
+  it("refuses an alternate HTTP origin even with development cookies", () => {
+    const alternate = "http://localhost:3001";
+    const development = sessionCookie("development", alternate);
+    expect(() =>
+      csrfProtection(alternate, development, async () => true),
+    ).toThrow("Invalid origin");
+  });
+
+  it("rejects pre-authentication state after a router restart", async () => {
+    const bootstrap = await harness()
+      .client.get("/csrf")
+      .set("Origin", origin)
+      .expect(200);
+    const restarted = harness();
+    await restarted.client
+      .post("/login")
+      .set({
+        Origin: origin,
+        Cookie: String(bootstrap.headers["set-cookie"]).split(";")[0] ?? "",
+        "X-CSRF-Token": bootstrap.body.data.csrfToken,
+      })
+      .send({})
+      .expect(403);
+    expect(restarted.mfa.begin).not.toHaveBeenCalled();
+  });
 });
 
 describe("Synchronizer tokens", () => {

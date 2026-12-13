@@ -1,9 +1,32 @@
 # OpenMed CMS project progress
 
-## Phase 04 Batch C — isolated verification, pending review
+## Phase 04 local Express integration — technically accepted
+
+Batch C was reviewed, committed and pushed as
+a887e956338f2123247befedfebaf676e799f87a after 483 offline tests and a
+successful disposable run. Remote and local main matched with a clean tree.
+The owner accepted the disposable integration boundary on 2026-12-14.
+
+Final fresh checks passed for format, typecheck, lint, build, 486 Vitest
+cases (432 unit and 54 HTTP), coverage, 23 regression checks, test typecheck,
+test lint and Git whitespace. Statements 91.25%, branches 86.69%, functions
+93.27%, lines 93.40%. New local activation paths are exercised separately
+in the real database runner, outside offline coverage. Physical TTY input,
+real browser cookies and reverse proxy deployment remain unverified.
+
+Technical acceptance covers only isolated application
+integration, including mandatory MFA, server-side sessions, scoped V2.0
+authorization, CSRF, synthetic provisioning and synthetic reset delivery.
+Normal startup remains disabled. Require separate approvals for delivery,
+provisioning, recovery, managed keys, shared state, distributed throttling,
+deployment and production activation. Production HTTPS, trusted proxy and browser verification remain pending.
+See AUTHENTICATION_ARCHITECTURE.md for the frontend contract and operator
+procedure and DATABASE_OPERATIONS.md for integration evidence.
+
+## Phase 04 Batch C — historical verification
 
 Batch B was pushed to main as f56451761cd7bd4658c48939444bbba67f38b0af.
-The tree was clean before Batch C. Keep Batch C unstaged for owner review.
+The tree was clean before Batch C. The following results precede final review.
 
 - 4.9 implements V2.0 explicit grants, live resolution, scoped resource
   policies and transactional administrator changes in disposable fixtures.

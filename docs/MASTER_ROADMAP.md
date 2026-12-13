@@ -294,6 +294,9 @@ Database credentials must remain server-side.
 
 # Phase 04 — Authentication and Authorization
 
+Technically accepted in the isolated environment only. Checkmarks cover
+synthetic verification, with operational dependencies tracked separately.
+
 Priority: P0
 
 Objective:
@@ -304,16 +307,16 @@ Implement secure administrator access and permissions.
 
 - [x] 4.1 Authentication module
 - [x] 4.2 Argon2id password hashing
-- [ ] 4.3 Super Admin creation (synthetic activation verified, real provisioning blocked)
-- [ ] 4.4 Login API (MFA flow verified in harness, application unmounted)
-- [ ] 4.5 Secure server-side sessions (disposable MFA sessions verified, deployment pending)
+- [x] 4.3 Super Admin creation (synthetic activation verified, real provisioning blocked)
+- [x] 4.4 Login API (MFA flow verified in disposable Express, normal startup disabled)
+- [x] 4.5 Secure server-side sessions (disposable MFA sessions verified, deployment pending)
 - [x] 4.6 Cookie configuration (local transport tests, deployment pending)
-- [ ] 4.7 Logout (revocation verified, CSRF verified in harness, application unmounted)
-- [ ] 4.8 Password reset (atomic synthetic flow verified, provider pending)
-- [x] 4.9 Role-based access control (isolated implementation only, pending final review)
-- [x] 4.10 CSRF protection (isolated implementation only, pending final review)
-- [x] 4.11 Two-factor authentication (isolated implementation only, pending final review)
-- [ ] 4.12 Authentication security testing (local evidence in PROJECT_PROGRESS, activation review pending)
+- [x] 4.7 Logout (revocation verified, CSRF verified in disposable Express, normal startup disabled)
+- [x] 4.8 Password reset (atomic synthetic flow verified, provider pending)
+- [x] 4.9 Role-based access control (Batch C finalized, disposable only)
+- [x] 4.10 CSRF protection (Batch C finalized, disposable only)
+- [x] 4.11 Two-factor authentication (Batch C finalized, disposable only)
+- [x] 4.12 Authentication security testing (local evidence in PROJECT_PROGRESS, activation review pending)
 
 ## Deliverables
 

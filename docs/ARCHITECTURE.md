@@ -1159,8 +1159,8 @@ creation private, activation blocked and authorization default-deny.
 Batch C integrates the approved V2.0 authorization matrix, browser-bound
 CSRF and mandatory MFA in the isolated harness only. See
 [Authentication architecture](AUTHENTICATION_ARCHITECTURE.md) for contracts.
-Keep the application router and operational OpenAPI unchanged until real
-activation is reviewed. Prefer same-origin HTTPS, exact credentialed CORS,
+The disposable factory mounts authentication in the real Express stack.
+Default startup and operational OpenAPI remain unchanged. Prefer same-origin HTTPS, exact credentialed CORS,
 host-only Secure HttpOnly Lax cookies and explicitly trusted proxies.
 
 Batch B keeps server-side revocable credentials. Only the disposable

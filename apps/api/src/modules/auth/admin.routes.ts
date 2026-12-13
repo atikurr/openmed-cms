@@ -6,7 +6,7 @@ import { authRateLimiter } from "../../middlewares/rate-limit.middleware.js";
 import { sendSuccess } from "../../utils/api-response.js";
 
 import { principal } from "./authorization.js";
-import { csrfProtection, preName, preOptions, preSession } from "./csrf.js";
+import { csrfProtection } from "./csrf.js";
 import { allowed } from "./permissions.js";
 import { atomic } from "./session.repository.js";
 
@@ -41,7 +41,7 @@ export function requirePermission(
   };
 }
 
-// Only the disposable HTTP harness imports this router.
+// Mounted only with a verified disposable target.
 export function adminRouter(
   mfa: ReturnType<typeof disposableMfa>,
   sessions: Pick<SessionService, "validate" | "list" | "revoke">,
@@ -64,7 +64,7 @@ export function adminRouter(
     authRateLimiter,
     csrf.protect("pre"),
     async (req, res) => {
-      const browser = preSession(req.headers.cookie);
+      const browser = csrf.browser(req.headers.cookie);
       if (!browser) throw denied();
       const pending = await mfa.begin(req.body, browser, res.locals.requestId);
       if (!pending) throw denied();
@@ -78,7 +78,7 @@ export function adminRouter(
       authRateLimiter,
       csrf.protect("pre"),
       async (req, res) => {
-        const browser = preSession(req.headers.cookie);
+        const browser = csrf.browser(req.headers.cookie);
         if (!browser) throw denied();
         const result = await mfa.finish(
           req.body,
@@ -88,7 +88,7 @@ export function adminRouter(
         );
         if (!result) throw denied();
         csrf.retire(browser);
-        res.clearCookie(preName, preOptions);
+        csrf.clear(res);
         cookie.write(res, result.issued.token, result.issued);
         sendSuccess(res, { recoveryCodes: result.codes });
       },

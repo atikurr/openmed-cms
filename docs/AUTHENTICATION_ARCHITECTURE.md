@@ -2,15 +2,34 @@
 
 ## Batch C local security boundary
 
-The application does not mount the disposable router. OpenAPI stays unchanged.
-Only the isolated harness exercises the following paths under /api/v1/auth.
+The default server has no authentication routes. The disposable factory
+uses the actual Express pipeline and mounts the following paths under
+/api/v1/auth before the fallback handlers. Operational OpenAPI stays unchanged.
+The separate HTTPS router harness remains as a regression check.
 
-- GET /csrf issues a synchronizer token. Require the exact configured HTTPS
+Only the test runner passes a strict in-memory configuration with mode
+disposable, exact origin http://localhost:3000, a fresh 32-byte key and
+positive key version. No environment switch, real secrets or fallback key.
+Before use require test mode, matching CORS, loopback peer, verified owned
+process, direct client, port 37017, openmed_isolated and unique replica ID.
+The development cookies openmed_dev_pre and openmed_dev_session are
+HttpOnly, Lax and host-only at /. Only this localhost flow permits HTTP.
+The default API at http://localhost:5000 does not enable these routes.
+Supertest uses ephemeral ports. Do not run untrusted apps on the same host.
+
+Use one process. An in-memory restart loses CSRF proof, so retrieve a
+new token. For multiple workers use a shared atomic digest store with TTL,
+rotation and revocation, plus distributed throttling. Fail closed on outage.
+Before production rotate keys via managed version selection, authenticated
+rewrapping and verification before retiring older versions. Require HTTPS
+and Phase 20 browser and trusted proxy tests.
+
+- GET /csrf issues a synchronizer token. Require the exact configured
   Origin even on bootstrap. Bind the SHA-256 digest to a random HttpOnly
-  __Host-openmed_pre cookie or a validated session. Send X-CSRF-Token
+  pre-session cookie or a validated session. Send X-CSRF-Token
   on mutations, never in URLs. Rotate on retrieval and bootstrap again after
-  MFA. The bounded in-process store (4096 entries, ten minutes) needs shared
-  state or affinity for multiple workers. Verify browser Origin behavior first.
+  MFA. The bounded in-process store (4096 entries, ten minutes) requires shared
+  state for multiple workers. Verify browser Origin behavior first.
 - POST /login throttles and verifies credentials. Recheck status, version,
   password and permissions in a transaction. Bind a three-minute challenge
   to the browser, account and credential state. Limit attempts to five.
@@ -234,3 +253,48 @@ tests. Real provisioning and delivery need separate approvals.
 - Keep unfinished flows unmounted until security review and approval.
   Keep encryption keys, database credentials and real operator inputs out
   of the repository, frontend, API responses, logs and test reports.
+
+## Future Next.js contract
+
+Use fetch with credentials set to include, JSON bodies and no-store.
+Store proofs and CSRF values in memory only. Never persist authentication
+material in web storage, analytics, URLs or logs. Wait for GET /me before
+showing protected navigation. Navigation visibility grants no authority.
+
+1. Redirect /wp-admin to /admin/login. Get data.csrfToken from GET /csrf.
+   Send it as X-CSRF-Token. POST /login accepts only email and password.
+   A 202 returns data.id and data.proof. An initial data.secret requires
+   /admin/mfa/enroll with local QR generation. Otherwise show /admin/mfa.
+2. POST { id, proof, code } to /mfa/enroll, /mfa/totp or /mfa/recovery.
+   Display returned data.recoveryCodes once when present. Discard proof
+   and enrollment material. Bootstrap CSRF again with the new cookie.
+3. GET /me returns data.id, roles, permissions and recent. Load
+   /admin/dashboard and /admin/profile only after authentication.
+   /admin/security uses GET /sessions for safe IDs and activity/expiry
+   times. DELETE /sessions/:id revokes an owned session. POST /logout or
+   /logout-all then clear client state. Regeneration requires fresh TOTP
+   and signs out the user.
+4. On 401 clear stale state and request authentication. For 403 distinguish
+   forbidden access from invalid CSRF. Refresh proof without blindly
+   replaying writes. Respect 429 cooldowns. Show generic 5xx errors with
+   request ID. Keep /admin/forgot-password and /admin/reset-password
+   inactive until provider approval. No frontend routes are implemented.
+
+## Operator and reset delivery readiness
+
+Before any real provisioning require separate owner approval for identity,
+target and activation. Independently attest infrastructure, review grants,
+use a private TTY with hidden double entry, verify audit commit and require
+MFA before privileges. Stop on conflicting records. No command-line secrets.
+The present disposable operator cannot provision real accounts. Injected
+password tests do not verify physical console echo.
+
+Check existing business SMTP first for transactional use, TLS, quotas,
+bounce handling and pricing. Availability is unknown. Published options
+reviewed on 2026-12-14 include [Resend](https://resend.com/pricing)
+(3,000 free per month, 100 per day) and
+[Brevo](https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans)
+(300 free per day, Starter from USD 9/month). Verify domain authentication,
+privacy and delivery before choosing. Disable tracking for reset messages.
+Delivery failure invalidates only the failed pending digest and audits the
+failure. No provider is configured.

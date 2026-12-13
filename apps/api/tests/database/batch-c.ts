@@ -49,6 +49,7 @@ async function httpEnrollment(
 ) {
   // Load test-only environment before any module importing dotenv.
   await import("../environment.js");
+  process.env.CLIENT_URL = "http://localhost:3000";
   const { adminRouter } =
     await import("../../src/modules/auth/admin.routes.js");
   const { requestIdMiddleware } =
@@ -340,6 +341,9 @@ export async function verifyBatchC(replica: string, owned: () => void) {
     await Session.countDocuments({ userId: survivor.id, revokedAt: null }),
     0,
   );
+  const { verifyLocalApplication } = await import("./local-application.js");
+  await verifyLocalApplication(replica, owned, await prepare());
+
   const editor = new Role({ slug: "proofreader", name: "Proofreader" });
   // Grant exactly pages.read, independent of MongoDB result order.
   const pagePermission = await Permission.findOne({

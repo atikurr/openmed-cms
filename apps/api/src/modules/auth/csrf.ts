@@ -7,16 +7,9 @@ import { digest, randomToken, validToken } from "./auth.tokens.js";
 import type { RequestHandler } from "express";
 import type { SessionCookie } from "./session.cookie.js";
 
-const preName = "__Host-openmed_pre";
-const preOptions = {
-  secure: true,
-  httpOnly: true,
-  sameSite: "lax",
-  path: "/",
-} as const;
 const lifetime = 10 * 60_000;
 
-function preSession(header: string | undefined) {
+function preSession(preName: string, header: string | undefined) {
   const values = header
     ?.split(";")
     .map((pair) => pair.trim())
@@ -38,13 +31,26 @@ export function csrfProtection(
   cookie: SessionCookie,
   active: (token: string) => Promise<boolean>,
 ): {
+  browser: (header: string | undefined) => string | null;
+  clear: (res: import("express").Response) => void;
   issue: RequestHandler;
   protect: (scope: "pre" | "session") => RequestHandler;
   retire: (browser: string) => boolean;
 } {
   const trusted = new URL(origin);
-  if (trusted.origin !== origin || trusted.protocol !== "https:")
+  const local = cookie.local && origin === "http://localhost:3000";
+  if (
+    trusted.origin !== origin ||
+    (cookie.local ? !local : trusted.protocol !== "https:")
+  )
     throw new Error("Invalid origin");
+  const preName = local ? "openmed_dev_pre" : "__Host-openmed_pre";
+  const preOptions = {
+    secure: !local,
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+  } as const;
   const entries = new Map<string, { hash: Buffer; expires: number }>();
   const key = (scope: string, value: string) => scope + ":" + digest(value);
   const issue: RequestHandler = async (req, res) => {
@@ -57,7 +63,7 @@ export function csrfProtection(
     if (entries.size >= 4096) throw reject();
     const browser = token ?? randomToken();
     if (!token) {
-      const previous = preSession(header);
+      const previous = preSession(preName, header);
       if (previous) entries.delete(key("pre", previous));
       res.cookie(preName, browser, { ...preOptions, maxAge: lifetime });
     }
@@ -75,7 +81,7 @@ export function csrfProtection(
       const header = req.headers.cookie;
       const supplied = req.get("X-CSRF-Token");
       const browser =
-        scope === "pre" ? preSession(header) : cookie.read(header);
+        scope === "pre" ? preSession(preName, header) : cookie.read(header);
       if (req.get("origin") !== origin || !validToken(supplied) || !browser)
         throw reject();
       const entry = entries.get(key(scope, browser));
@@ -91,7 +97,11 @@ export function csrfProtection(
     };
   }
   const retire = (browser: string) => entries.delete(key("pre", browser));
-  return { issue, protect, retire };
+  return {
+    issue,
+    protect,
+    retire,
+    browser: (header) => preSession(preName, header),
+    clear: (res) => res.clearCookie(preName, preOptions),
+  };
 }
-
-export { preName, preOptions, preSession };

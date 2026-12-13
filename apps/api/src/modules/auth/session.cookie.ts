@@ -56,7 +56,7 @@ export function sessionCookie(
     res.clearCookie(name, options);
   }
 
-  return { read, write, clear };
+  return { read, write, clear, local };
 }
 
 export type SessionCookie = ReturnType<typeof sessionCookie>;
