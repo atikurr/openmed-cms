@@ -2,15 +2,19 @@
 
 ## Resume here
 
+Steps 3.3–3.5 passed final offline review including 276 Vitest tests,
+API typecheck, lint, build and all regression groups. There are 31 declared
+collections through Step 3.5. No live database work is authorized.
+
 Open `C:\Projects\openmed-cms` on Windows. Repository
 [atikurr/openmed-cms](https://github.com/atikurr/openmed-cms.git).
 Read [AGENTS.md](../AGENTS.md) and [progress](PROJECT_PROGRESS.md).
-Check Git status against the accepted Step 3.1 baseline a9fd490.
-Phase 02 is accepted (10/10). Phase 03 has two completed steps of eight.
+Check Git status and history before proceeding.
+Phase 02 is accepted (10/10). Phase 03 has five completed steps of eight.
 Step 3.2 is complete. Query updates and bulk writes are blocked.
 Review apps/api/src/modules/auth and tests/unit/auth.test.ts in the API
 workspace against [the database contract](DATABASE_ARCHITECTURE.md).
-All 165 Vitest tests, three regression suites and static/build checks
+At Step 3.2 all 165 Vitest tests, three regression suites and static/build checks
 passed. See PROJECT_PROGRESS.md for coverage and offline limits.
 The eight models include embedded recovery codes. No live connection,
 index deployment, seed, API, cryptographic service or account creation

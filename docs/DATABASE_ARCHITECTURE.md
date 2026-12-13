@@ -2,7 +2,8 @@
 
 Phase 03 is approved in principle with the owner's corrections. Step 3.1
 is complete. Step 3.2 has completed offline authentication schemas.
-Sections 3.3–3.8 remain plans. No database objects have been provisioned
+Steps 3.3–3.5 are complete at the offline schema level.
+Sections 3.6–3.8 remain plans. No database objects have been provisioned
 by the model work.
 
 ## Permanent database safety policy
@@ -193,6 +194,42 @@ No retention duration is assumed.
 
 ## 3.3 Content, page builder and media (P1)
 
+Local implementation under modules/content and modules/shared uses explicit
+Mongoose fields for indexed values and references. Structured BSON uses
+Mixed only behind a field-specific Zod validator and a strict whole-record
+contract before document saves. Before parsing, reject operator, dotted and
+prototype keys, non-plain objects and depth above 16. The default JSON bound
+is 65536 bytes per structured field except for 2 MiB snapshots. No update
+hook can protect raw driver access or deliberately disabled middleware. Preserve cast errors before normalization.
+Replace whole nested values. Query writes, deletes and bulk operations are
+blocked. Only validated full documents may be saved. Do not bypass hooks,
+use raw driver writes or expose model output directly. Use strict inputs
+and allowlisted outputs. Render text escaped and never interpret it as code.
+
+Pages support root, fixed paths and dynamic segments via normalized lowercase
+ASCII slugs. Reject encoding and reserved segments. Index canonicalPath
+uniquely, parent/sort and status/schedule. Before publishing enforce the
+approved route inventory, cross-collection ownership, maximum hierarchy
+depth, ancestor validity, redirects and cycle checks transactionally.
+PageSection has unique page/block UUID and page/position lookup. Version 1
+stores a discriminated payload, visibility, enabled flag and bounded tokens.
+Block IDs use lowercase labels with underscores. No recursive blocks.
+Columns allow 2–4 rich documents. TipTap doc/paragraph/text permits 60
+paragraphs, 20 spans each, 2000 characters per span and 48000 JSON bytes.
+Limit each block to 64 KiB and each immutable snapshot to 100 ordered
+blocks and 2 MiB JSON. Verify BSON size before deployment. Publish and
+schedule immutable revisions via separate pointers with transactional
+draft version checks, media checks and idempotent jobs. Restore by copying.
+
+Each business collection indexes unique slug, status/sort and status/schedule.
+Typed details cover service categories, applications, market access modules,
+Starter/Growth/Complete tiers with optional minor-unit prices, tags, FAQ
+questions, outcomes and course audiences. SEO will link by resource type
+and ID in Step 3.7. Media defaults private. Index visibility/status/time.
+Use signed uploads, verify actual bytes and scan drafts, revisions, business
+records and settings for media references before deletion. A transactional
+usage registry is future work. No renderer, route or provider is active.
+
 - `pages` holds title, normalized canonical path, parent ID, template,
   editable draft version, published revision ID, schedule, actor IDs and
   soft-deletion metadata. Reserve API, admin, wp-admin, framework, asset
@@ -228,7 +265,7 @@ No retention duration is assumed.
 
 ### Approved page builder catalog
 
-Preserve these exact labels and order. Implementation is deferred.
+Preserve these exact labels and order. Block validation is implemented. Rendering is deferred.
 
 1. Hero
 2. Heading
@@ -254,6 +291,28 @@ Preserve these exact labels and order. Implementation is deferred.
 
 ## 3.4 Appearance (P1)
 
+Local modules/appearance declares four collections. Themes and menus
+are version documents with creator, draft/published status and publication
+time. Unique (slug, version) or (location, version), plus menu lookup by
+location/status/version descending. Insert a new published copy. Do not
+modify an existing published record. Transactionally switch the singleton
+activeThemeId after checking publication and references. Roll back by
+switching to an earlier published ID. Enforce optimistic draft edits.
+Validate color contrast and reduced-motion rendering before activation.
+Layout, dimensions and animation presets are implementation choices subject
+to design review. The palette and Poppins/Inter pair follow the owner.
+
+Header, mobile and footer items have UUIDs, unique sibling positions, labels,
+visibility and either page IDs or HTTPS links. Maximum 3 levels, 100 items,
+64 KiB. Before publication verify approved destinations, prevent cycles and
+broken links, and enforce noopener for new tabs. Site and WhatsApp records
+each declare a unique constant key. Restrict changes to authorized operators.
+The public site parser excludes maintenance, updater and raw references.
+Resolve published assets separately. Only business contact data belongs here.
+WhatsApp requires an international number when enabled, enforces device and
+page rules, bounds messages to 500 characters and defaults to bottom left.
+No analytics credentials, popups or messaging workflows are included.
+
 Preserve OpenMed Solutions brand identity, approved logos and favicon,
 palette and typography. Do not invent brand defaults. Version `themes`
 by slug and revision. Validate design tokens for colors, fonts, spacing,
@@ -267,6 +326,52 @@ direct link. No intermediate popup or automatic sending. Test menu depth,
 token rejection, reference integrity and preview isolation.
 
 ## 3.5 Leads and forms (P1)
+
+The modules/leads implementation uses seven explicit collection names.
+Each form version is a separate document. Published versions, activity
+events and consent events reject subsequent saves through model hooks.
+No authentication, submission, export or notification service is active.
+
+| Collection | Stored data and declared access paths |
+|---|---|
+| forms | Unique slug/version and slug/status/version descending. Creator, updater, publication time, category, ordered fields, notice and success message. |
+| leads | Unique reference, assignee/status/next follow-up, form/time and non-unique submission digest/time. Includes version, contact, optional service, source, priority, activity time, archive actor/time and separate consent IDs. |
+| leadNotes | Lead/time lookup. Author, optional editor, restricted text up to 3000 characters. |
+| leadActivities | Lead/time lookup. Author, event type and distinct from/to stages for status changes only. |
+| followUps | Assignee/status/due and lead/due. Creator, type, priority, description, opening and completion times. Late completion is allowed. |
+| consents | Lead/purpose/recorded time. Versioned notice, source and granted/declined/withdrawn decision. Withdrawal cannot precede recording. |
+| notifications | Recipient/read/time. Lead or follow-up ObjectId, matching event, read timestamp and optional priority/status metadata only. |
+
+Embed up to 30 fields (48,000 JSON bytes), stable UUIDs, unique ordered
+positions and allowlisted business names. Limit choices to 2–30 distinct
+values. Text is at most 250 characters and textarea at most 2000. Support
+email, international phone, radio, select, checkbox, bounded number and ISO
+date. Introduce conditional logic only via a reviewed declarative schema
+version. Never accept scripts or request patient or diagnostic information.
+Free text still requires privacy guidance and handling for unsolicited data.
+
+The repository must load the trusted published version, call submissionFor
+and derive contact fields and the embedded definition snapshot server-side.
+Submitted answers are limited to 16 KiB. A schema cannot prove a snapshot
+matches the referenced form. Never accept a persistence document as input.
+Inquiry agreement is required. Marketing defaults to false and requires
+separate notice and evidence. Append withdrawals as new events and resolve
+current consent before use. Allocate opaque references with collision retries,
+enforce scoped idempotency and atomically persist lead, consent and activity.
+Check assignee privileges and keep next follow-up consistent with open tasks.
+Treat the submission digest as a duplicate signal, never a global email lock.
+
+Keep growing notes, history, tasks and consent outside lead documents.
+Require separate scoped permissions for note creation, viewing, editing and
+deletion. Record changes in activity history. Use leadSummary and
+notificationView for minimal output. Default selection and serialization
+exclude contact data, answers, task descriptions and note bodies. Generic
+lean and aggregate reads are blocked on protected models. Future private
+reads and edits need dedicated authorized repository operations. Do not log
+payloads, customer data or raw validation errors. Approve retention, deletion
+and export policies before use. Enqueue delivery only after commit via a
+transactional outbox with authenticated n8n delivery, retry limits and
+idempotent event IDs. No live database enforcement was verified.
 
 - Version `forms` by unique (slug, version). Define approved field types,
   required fields and consent text for general contact, medical device

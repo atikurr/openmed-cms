@@ -2,12 +2,59 @@
 
 ## Baseline on 2026-12-13
 
-Phase 03 has **2 of 8 steps complete**. The Step 3.1 completion commit
+Phase 03 has **5 of 8 steps complete**. The Step 3.1 completion commit
 follows `8b3d5fa` and is titled `feat(api): validate MongoDB configuration and database identity`.
 
 Counting core environment setup as agreed, **3 of 23 phase milestones**
 have been reached. Phase 02 is **complete (10/10)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
+
+## Steps 3.3–3.5 final review
+
+The additional mutation and write-path regression passed. API typecheck,
+lint, build, 276/276 Vitest cases and 14 security, 3 logging and 6 OpenAPI
+checks passed. The prior 275-case coverage run remains the batch baseline.
+
+## Step 3.3 CMS content models (local)
+
+43/43 content tests, API typecheck, lint and security/logging/OpenAPI regressions passed after fixing optional parentId cast handling. No live database work. Offline review complete.
+
+## Step 3.4 Theme and appearance models (local)
+
+25/25 appearance tests and 43/43 content tests passed. API typecheck, lint and security/logging/OpenAPI regressions passed. No live database work. Offline review complete.
+
+## Step 3.5 Forms and lead management models (local)
+
+42/42 targeted tests passed. The seven collection declarations cover
+versioned form definitions, leads, notes, activity, follow-ups, consent
+and notifications. See DATABASE_ARCHITECTURE.md for fields, privacy,
+indexes and service responsibilities. Offline review complete.
+
+### Batch verification on 2026-12-13
+
+Step 3.2 commit 37dc4c51a09706cded4e14897279672218106401 was pushed to
+origin/main and remote HEAD matched. Steps 3.3–3.5 are local only.
+Five of eight Phase 03 steps passed offline review.
+
+- API typecheck and lint passed at each step. Final monorepo typecheck,
+  lint and build each passed 2/2 with fresh API execution and cached web.
+  Dedicated typecheck:tests and lint:tests passed independently.
+- Fresh test and test:coverage runs passed 275/275 across 13 files,
+  including 255 unit and 20 integration tests. The 164-test review
+  baseline gained one authentication regression and 110 model tests.
+- Fresh test:regression passed 14 security checks, 3 logging groups and
+  6 OpenAPI scenarios. Automated database checks are offline.
+
+| V8 metric | 164-test baseline | Batch | Percentage point change |
+|---|---|---|---|
+| Statements | 87.77% | 91.04% (732/804) | +3.27 |
+| Branches | 85.35% | 84.77% (412/486) | -0.58 |
+| Functions | 84.15% | 89.41% (152/170) | +5.26 |
+| Lines | 88.43% | 91.66% (671/732) | +3.23 |
+
+No live collections, indexes, seeds or migrations. Database uniqueness,
+concurrent publication, transaction behavior, TTL cleanup and service
+reference integrity still require separately approved isolated testing.
 
 ## Step 3.2 final verification
 

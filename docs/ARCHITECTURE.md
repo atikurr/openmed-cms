@@ -1084,6 +1084,10 @@ Implemented and previously verified:
 - Versioned health and readiness endpoints
 - MongoDB connection lifecycle via Mongoose
 - Step 3.2 authentication schemas and offline tests
+- Step 3.3 CMS content models (offline)
+- Step 3.4 Theme and appearance models (offline)
+- Step 3.5 form versions, consent, leads and CRM history models (offline). See DATABASE_ARCHITECTURE.md for the 23 new
+  collection declarations across Steps 3.3–3.5 and repository requirements.
 - Step 3.1 identity, TLS and pool validation with separate read-only
   development verification of ping, readiness and disconnection
 - Phase 02 backend foundation, including Vitest, Supertest and Postman checks
