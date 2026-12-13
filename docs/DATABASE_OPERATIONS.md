@@ -305,6 +305,25 @@ own trusted runner, verified artifact and exclusive port. Rework PID and
 filesystem checks before a Linux port. Single-member tests cannot prove
 failover, production authorization or representative performance.
 
+### Batch B disposable verification
+
+Run the same explicit test:database command separately from Vitest.
+Synthetic role-free users exercise issuance, idle refresh, both deadlines,
+missing assurance, suspension, credential versions, ownership and logout.
+Two competing rotations yielded one valid replacement. Two simultaneous
+attempts at the last available slot yielded one success. Pre-existing
+malformed expiry data initially blocked document-based revocation. The
+scoped monotonic update corrected that failure and the regression passed.
+
+The test delivery adapter captures fragments in memory. It sends no mail.
+Verified failed delivery invalidation, disabled and unknown recipients,
+expiry, supersession, suspended account rejection, one winner from two
+concurrent consumptions, password verification, version increment, session
+revocation and one completion audit. Simulated audit failure rolled back
+the real transaction. Last observed TTL cleanup was 54,643 ms for both
+collections. Exit zero and owned directory removal confirmed. No Atlas,
+production permission, browser deployment or external delivery checks.
+
 ## Historical environment comparison
 
 | Option | Windows and transaction support | Cost and isolation |

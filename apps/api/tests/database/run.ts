@@ -18,6 +18,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import mongoose from "mongoose";
 
 import { verifyAuthentication } from "./authentication.js";
+import { verifyLifecycle } from "./lifecycle.js";
 import {
   installManifest,
   verifyConstraints,
@@ -232,7 +233,12 @@ async function run() {
         verifyConstraints,
         verifyTransactions,
         verifyModels,
-        () => verifyAuthentication(replica, owned),
+        function authentication() {
+          return verifyAuthentication(replica, owned);
+        },
+        function lifecycle() {
+          return verifyLifecycle(replica, owned);
+        },
         verifyExpiration,
       ]) {
         owned();

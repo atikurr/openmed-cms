@@ -1,10 +1,52 @@
 # OpenMed CMS project progress
 
+## Phase 04 Batch B — local review
+
+Batch A was committed and pushed as b28d2d66c4ae8ef8ef0f3ac61898edc15b89f67b.
+Local and remote main matched and the tree was clean before Batch B.
+Keep Batch B unstaged until owner approval. Do not start Batch C.
+
+- 4.5 has a disposable-only session service, five-session limit, rotation,
+  ownership, 30-minute idle and 12-hour absolute expiry. Real MFA is absent.
+- 4.6 cookie configuration passed local transport tests. Verify browser,
+  origin and trusted proxy deployment before activation.
+- 4.7 current, all, other and specific owned revocations passed. Logout
+  remains unmounted pending CSRF. Account event integration is pending.
+- 4.8 synthetic delivery, expiration and atomic reset passed. No real
+  mail provider, public reset endpoint or automatic login exists.
+- 4.3 and 4.4 remain partial. Review the exact 22-key proposal in
+  [Authentication architecture](AUTHENTICATION_ARCHITECTURE.md) before
+  authorizing 4.9–4.12. No permissions were granted.
+
+Verification on 2026-12-14 used zero Turbo cache hits. Formatting,
+typecheck, lint, build, dedicated script/test checks and whitespace passed.
+Vitest passed 410/410 with all 381 prior tests plus 15 unit and 14 HTTP
+cases. All 23 regression checks passed. The original server lifecycle test
+matches HEAD. Authentication HTTP harnesses use mocks and no public router.
+
+| Offline metric | Batch A | Batch B |
+| --- | ---: | ---: |
+| Statements | 90.86% | 80.73% |
+| Branches | 86.87% | 79.60% |
+| Functions | 90.86% | 82.26% |
+| Lines | 91.98% | 82.22% |
+
+Database operations run outside Vitest. Offline line coverage is low in
+session.service (3.12%), session.repository (5.88%) and reset.service
+(7.93%). No coverage exclusions or thresholds were changed. Separate
+MongoDB 8.0.40 assertions passed for concurrency, revocation, audit rollback,
+expiry and synthetic reset delivery. The deployment contained 41 model
+collections, 82 explicit indexes and 41 automatic indexes. Seeds stayed
+30 eligible and seven deferred. Shutdown exited zero and storage was
+removed. See [Database operations](DATABASE_OPERATIONS.md) for boundaries.
+
+## Earlier milestones
+
 Phase 03 finalized in 8a9c43389448fbba6e363326862b31586afac0dd.
 Remote main matched local HEAD and the tree was clean before Batch A.
 Four of 23 phase milestones reached under the existing counting convention.
 
-## Phase 04 Batch A — local review
+## Phase 04 Batch A — finalized
 
 Read [Authentication architecture](AUTHENTICATION_ARCHITECTURE.md).
 Steps 4.1 and 4.2 are implemented locally. Steps 4.3 and 4.4 are partial.

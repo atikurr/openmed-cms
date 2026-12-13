@@ -75,32 +75,108 @@ identity, verified infrastructure, a reviewed operator-only command with
 no-echo interactive input, an approved matrix, MFA enrollment and
 explicit activation. Never accept passwords via arguments, logs, chat or seeds.
 
-The following catalog proposals are unapproved. No grants are written.
-Default deny, including custom roles. Check object scope and permission
-at the service boundary. Never bypass protected system roles, change
-approval, least privilege or last-active-Super-Admin safeguards.
+## Proposed permission review for Batch C
 
-| Role | Candidate permission keys |
-| --- | --- |
-| Super Admin | users.read, users.manage, roles.manage, audit.read |
-| Administrator | users.read, pages.read, pages.edit, pages.publish, media.manage, themes.manage, menus.manage, settings.manage, forms.manage, news.publish, campaigns.manage |
-| Content Editor | pages.read, pages.edit, media.manage |
-| SEO Manager | pages.read, seo.manage |
-| Sales Manager | leads.read, leads.assign, leads.update, notes.manage |
-| Support Agent | leads.read, notes.manage within assigned scope |
+No assignments have been applied. The key prefix is the exact resource
+and its suffix is the action. Enforce object scope in addition to the key.
+Use the six existing slugs. SA = super-admin, AD = administrator,
+CE = content-editor, SEO = seo-manager, SM = sales-manager and
+SP = support-agent. An empty assignment denies everyone, including SA.
+Custom roles also start with no grants. Require separate business approval
+before granting them permissions.
 
-Keep leads.export, knowledge.approve and chatbot.manage unassigned pending
-separate review. Super Admin is not an implicit grant of every capability.
+| Permission | Roles | Scope and sensitive data | Required audit |
+| --- | --- | --- | --- |
+| users.read | SA, AD | Managed identities only, minimum profile, no credentials | Account view |
+| users.manage | SA | Approved targets, no self-elevation or last SA removal | Account or role membership change |
+| roles.manage | SA | Reviewed custom roles, protect system roles | Grant or denial diff |
+| audit.read | SA | Restricted redacted event views | Audit access and filters by category |
+| pages.read | AD, CE, SEO | Assigned site, drafts only where assigned | Draft access |
+| pages.edit | AD, CE | Assigned drafts, no published mutation | Revision edit |
+| pages.publish | AD | Approved revisions only, check embargo | Publish or rollback |
+| media.manage | AD, CE | Authorized folders, respect private assets and usage | Upload, private access or deletion |
+| themes.manage | AD | Assigned site, validated tokens | Activation or rollback |
+| menus.manage | AD | Assigned site, approved links | Navigation revision |
+| settings.manage | AD | Public configuration only, exclude credentials | Setting keys changed |
+| forms.manage | AD | Definitions only, no submission data | Form version change |
+| leads.read | SM, SP | Team scope for SM, assigned only for SP, minimize PII | Record access |
+| leads.assign | SM | Team and permitted recipients only | Assignment change |
+| leads.update | SM | Team pipeline fields only, protect consent | Status or priority change |
+| leads.export | None | Blocked pending approved consent and export controls | Denied export |
+| notes.manage | SM, SP | Team or assigned lead, author edits only, no medical records | Note access or change without content |
+| news.publish | AD | Reviewed articles and ticker, protect embargo | Publication change |
+| campaigns.manage | AD | Assigned approved copy, no executable payloads | Campaign state change |
+| seo.manage | AD, SEO | Authorized resources only, approved canonical targets | Metadata change |
+| knowledge.approve | None | Blocked pending knowledge governance | Denied approval |
+| chatbot.manage | None | Blocked pending budget and provider approval | Denied change |
+
+Log request ID, actor where known, outcome and resource reference only
+within the approved audit schema. No private values or raw diffs.
+
+## Batch B internal lifecycle
+
+The factory checks the disposable runner flag, test mode, captured client,
+loopback, port 37017, exact database, direct connection, UUID replica and
+the runner's ownership callback. Only active, verified, password-initialized,
+role-free synthetic accounts qualify. The optional immutable assurance
+field accepts only synthetic-mfa. It simulates a completed gate exclusively
+inside this harness. It cannot prove MFA. No production session issuer,
+permission decision or administrator session exists.
+
+- Use 32 random bytes, canonical base64url encoding and SHA-256 lookups
+  for both types of bearer token. Never persist plaintext tokens. Only
+  internal issuance and rotation pass the raw value to cookie transport.
+  Never use web storage. Remember-me is disabled.
+- Check revocation, user state, credential version, assurance and both
+  deadlines per access. Idle is 30 minutes, absolute is 12 hours.
+  Refresh at most once per minute, so idle expiry can precede a precise
+  sliding deadline by up to one minute. Never extend absolute expiry.
+  Rotation replaces a digest on the same record in a retryable transaction.
+  At five active sessions reject additional issuance. Session views expose
+  only ID and timestamps. Resolve ownership from the current token.
+- The production cookie is __Host-openmed_session over HTTPS. Set Secure,
+  HttpOnly, SameSite=Lax, Path=/, no Domain and the earliest applicable
+  expiry. Clear with matching attributes. Only development HTTP loopback
+  uses openmed_dev_session without Secure. Prefer one public origin with
+  /api reverse proxied. Same-site HTTPS subdomains need exact credentialed
+  CORS and browser testing. Unrelated hosting domains may block Lax cookies.
+  Reject invalid production origins, constrain proxy hops and enforce TLS
+  at trusted ingress. SameSite alone does not supply CSRF protection.
+- Logout revokes current or all sessions before clearing. Missing and
+  previously revoked tokens return the same success. Separate services
+  handle owned IDs, other sessions and internal suspension or compromise.
+  No cross-account administrative route exists. Later account changes
+  must call invalidation and prevent stale credentials from returning.
+- Use a 15-minute single-use reset. New issuance invalidates previous
+  pending tokens. Only a synthetic ResetDelivery adapter receives a link,
+  built from the fixed trusted test origin using a fragment. Never derive
+  the origin from request headers. Compensate a delivery error by invalidating
+  that digest. Unknown, ineligible and eligible requests share a receipt.
+  Timing and transport failures may still differ. Before activation use a
+  reviewed asynchronous delivery boundary, bounded retries, reconciliation
+  of failed compensation, no-referrer policy, immediate fragment removal
+  and no third-party scripts, analytics or URL logging on reset pages.
+- Validate and hash the password outside transaction retries. Recheck
+  eligibility and expiry, consume pending tokens, save the hash and change
+  timestamp, increment credential version, revoke sessions and audit in one
+  transaction. Preserve MFA state. Never log in automatically.
+
+### Unmounted POST contracts under /api/v1/auth
+
+| Path | Input | Harness result |
+| --- | --- | --- |
+| /logout | Current cookie | Generic 200 and clear |
+| /logout-all | Current cookie | Generic 200 and clear |
+| /forgot-password | Strict email | Generic 202 |
+| /reset-password | Strict token and password | 200 and clear or generic 400 |
+
+Reset routes share the existing five-per-hour IP policy. No route is
+registered in the application or OpenAPI. Keep login and these contracts
+closed pending RBAC, CSRF, MFA, deployment review and end-to-end security
+tests. Real provisioning and delivery need separate approvals.
 
 ## Later steps and threats
 
-- 4.5–4.8 address fixation, theft and replay. Issue opaque random session
-  credentials only after all gates. Persist digests, rotate on privilege
-  changes, enforce idle and absolute expiry independent of TTL, compare
-  credential versions and revoke on logout, reset and suspension. Use
-  Secure, HttpOnly, host-only cookies with reviewed SameSite policy.
-  Return generic reset responses, atomically consume expiring reset
-  digests and invalidate old sessions. Record sanitized lifecycle events.
 - 4.9–4.12 require default-deny granular RBAC, origin checks and
   session-bound CSRF tokens for state changes including login protections.
   Enforce MFA before sessions. Encrypt TOTP material with externally

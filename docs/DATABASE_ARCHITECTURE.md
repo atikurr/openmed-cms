@@ -14,6 +14,26 @@ synthetic account with its audit event atomically. No changes to the 41
 models, 82 explicit indexes or 37 seed definitions. No application startup
 provisioning. Sessions, resets, MFA and permission grants remain gated.
 
+## Batch B persistence boundary
+
+Session adds an optional immutable assurance field for the disposable
+MFA simulation. Missing assurance fails validation at use time. Existing
+documents remain readable. No backfill, migration, collection or index
+change is required. Never promote a synthetic session into a real one.
+Review genuine MFA evidence and revoke pre-activation sessions before
+introducing a production assurance value.
+
+Transactions use the user's existing __v as a serialization point for
+session issuance, rotation, logout and reset issuance. A reset consumes
+pending records and changes the user, so write conflicts retry against
+fresh state. The credential version is distinct from __v. Use validated
+document saves except for two narrow native operations in the session
+repository. Increment the existing version key by exact ObjectId, or
+mark only unrevoked sessions of that owner revoked with fixed timestamps.
+The latter must also revoke records with malformed unrelated dates.
+Neither accepts a caller-supplied update. Existing model query restrictions
+remain intact. See AUTHENTICATION_ARCHITECTURE.md for the policy.
+
 ## Permanent database safety policy
 
 These requirements apply in every future phase, including maintenance.

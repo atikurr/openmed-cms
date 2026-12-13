@@ -302,14 +302,14 @@ Implement secure administrator access and permissions.
 
 ## Development Steps
 
-- [x] 4.1 Authentication module (local verification)
-- [x] 4.2 Argon2id password hashing (local verification)
+- [x] 4.1 Authentication module
+- [x] 4.2 Argon2id password hashing
 - [ ] 4.3 Super Admin creation (disposable preparation only)
 - [ ] 4.4 Login API (internal password check only, route unmounted)
-- [ ] 4.5 Secure server-side sessions
-- [ ] 4.6 Cookie configuration
-- [ ] 4.7 Logout
-- [ ] 4.8 Password reset
+- [ ] 4.5 Secure server-side sessions (disposable only, real assurance pending)
+- [x] 4.6 Cookie configuration (local transport tests, deployment pending)
+- [ ] 4.7 Logout (revocation verified, HTTP activation pending CSRF)
+- [ ] 4.8 Password reset (atomic synthetic flow verified, provider pending)
 - [ ] 4.9 Role-based access control
 - [ ] 4.10 CSRF protection
 - [ ] 4.11 Two-factor authentication

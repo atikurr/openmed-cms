@@ -1156,4 +1156,10 @@ Batch A. The password stage cannot authenticate an HTTP client. The
 real API and OpenAPI retain their existing routes. Keep administrator
 creation private, activation blocked and authorization default-deny.
 
+Batch B keeps server-side revocable credentials. Only the disposable
+runner can build the synthetic lifecycle services. No new HTTP or
+OpenAPI path is registered. Prefer HTTPS on one origin, retain exact
+credentialed CORS and avoid broad proxy trust. See the unmounted
+contracts and proposed permission matrix in AUTHENTICATION_ARCHITECTURE.md.
+
 End of System Architecture Document.

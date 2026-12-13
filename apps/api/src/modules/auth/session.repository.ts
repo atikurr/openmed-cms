@@ -1,0 +1,118 @@
+import mongoose, { Types } from "mongoose";
+
+import { Session } from "./credential.model.js";
+import { AuditLog } from "./history.model.js";
+import { User } from "./identity.model.js";
+
+import type { ClientSession } from "mongoose";
+
+export type UserId = Types.ObjectId;
+
+export function eligibleAccount() {
+  return {
+    status: "active",
+    emailVerifiedAt: { $type: "date" },
+    passwordChangedAt: { $type: "date" },
+    credentialVersion: { $gte: 1 },
+  } as const;
+}
+
+// Serialize count-and-insert and account-wide mutations on an existing user.
+// Only the version key is touched. No user-provided update objects are accepted.
+export async function lockAccount(userId: UserId, session: ClientSession) {
+  if (!(userId instanceof Types.ObjectId)) throw new Error("Invalid account");
+  const result = await User.collection.updateOne(
+    { _id: userId },
+    { $inc: { __v: 1 } },
+    { session },
+  );
+  if (result.matchedCount !== 1) throw new Error("Account unavailable");
+}
+
+export function live(now: Date) {
+  return {
+    revokedAt: null,
+    idleExpiresAt: { $gt: now },
+    absoluteExpiresAt: { $gt: now },
+    lastActivityAt: { $lte: now },
+  };
+}
+
+export async function findSession(
+  tokenHash: string,
+  now: Date,
+  transaction: ClientSession,
+) {
+  const record = await Session.findOne({
+    ...live(now),
+    tokenHash,
+    assurance: "synthetic-mfa",
+  })
+    .select("+credentialVersion +tokenHash")
+    .session(transaction);
+  if (
+    !record ||
+    !Number.isSafeInteger(record.credentialVersion) ||
+    record.credentialVersion < 1
+  )
+    return null;
+  const owner = await User.exists({
+    ...eligibleAccount(),
+    _id: record.userId,
+    credentialVersion: record.credentialVersion,
+    email: /@example\.test$/,
+    roleIds: { $size: 0 },
+  }).session(transaction);
+  return owner ? record : null;
+}
+
+export async function revokeRecords(
+  userId: UserId,
+  now: Date,
+  transaction: ClientSession,
+  selection: { only?: UserId; except?: UserId } = {},
+) {
+  const filter = selection.except ? { _id: { $ne: selection.except } } : {};
+  // A malformed expiry must never block account-wide revocation. This
+  // fixed, monotonic write cannot change credentials or restore a session.
+  const result = await Session.collection.updateMany(
+    {
+      userId,
+      revokedAt: null,
+      ...filter,
+      ...(selection.only ? { _id: selection.only } : {}),
+    },
+    { $set: { revokedAt: now, updatedAt: now } },
+    { session: transaction },
+  );
+  return result.modifiedCount;
+}
+
+export async function securityEvent(
+  userId: UserId,
+  action: string,
+  requestId: string,
+  session: ClientSession,
+) {
+  await new AuditLog({
+    action: "users." + action,
+    resourceType: "users",
+    resourceId: userId,
+    requestId,
+    outcome: action === "reset_delivery_failed" ? "failure" : "success",
+    metadata: { channel: "system", reason: "security" },
+  }).save({ session });
+}
+
+export async function atomic<T>(
+  operation: (transaction: ClientSession) => Promise<T>,
+) {
+  try {
+    return await mongoose.connection.transaction(operation, {
+      readPreference: "primary",
+      writeConcern: { w: "majority" },
+    });
+  } catch {
+    throw new Error("Authentication operation unavailable");
+  }
+}

@@ -26,6 +26,8 @@ const sessionSchema = new Schema(
     idleExpiresAt: { type: Date, required: true },
     absoluteExpiresAt: { type: Date, required: true, immutable: true },
     revokedAt: Date,
+    // Missing assurance can never satisfy the disposable session verifier.
+    assurance: { type: String, enum: ["synthetic-mfa"], immutable: true },
     deviceClass: { type: String, enum: deviceClasses },
     credentialVersion,
   },
