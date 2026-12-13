@@ -20,25 +20,32 @@ import {
   RATE_LIMIT_CONSTANTS,
 } from "./constants/app.constants.js";
 
+import { sendError } from "./utils/api-response.js";
+
 import apiRouter from "./routes/index.js";
 
-// Initialize Express application
+// ==========================================
+// INITIALIZE APPLICATION
+// ==========================================
+
 const app: Application = express();
 
-// ==========================================
-// APPLICATION SECURITY
-// ==========================================
-
-// Disable framework information
 app.disable("x-powered-by");
 
-// Security headers
+// ==========================================
+// SECURITY HEADERS
+// ==========================================
+
 app.use(helmet());
 
-// Cross-origin resource sharing
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
+
 app.use(
   cors({
     origin: env.CLIENT_URL,
+
     credentials: true,
 
     methods: [
@@ -59,7 +66,7 @@ app.use(
 );
 
 // ==========================================
-// GLOBAL RATE LIMITING
+// GLOBAL RATE LIMITER
 // ==========================================
 
 app.use(
@@ -72,18 +79,19 @@ app.use(
 
     legacyHeaders: false,
 
-    message: {
-      success: false,
-      error: {
-        code: "TOO_MANY_REQUESTS",
-        message: "Too many requests. Try again later.",
-      },
+    handler: (_req, res): void => {
+      sendError(
+        res,
+        HTTP_STATUS.TOO_MANY_REQUESTS,
+        "TOO_MANY_REQUESTS",
+        "Too many requests. Try again later.",
+      );
     },
   }),
 );
 
 // ==========================================
-// REQUEST BODY PARSING
+// REQUEST BODY PARSERS
 // ==========================================
 
 app.use(
@@ -110,13 +118,12 @@ app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 // ==========================================
 
 app.use((_req: Request, res: Response): void => {
-  res.status(HTTP_STATUS.NOT_FOUND).json({
-    success: false,
-    error: {
-      code: "NOT_FOUND",
-      message: "The requested resource was not found.",
-    },
-  });
+  sendError(
+    res,
+    HTTP_STATUS.NOT_FOUND,
+    "NOT_FOUND",
+    "The requested resource was not found.",
+  );
 });
 
 // ==========================================
@@ -142,41 +149,41 @@ app.use(
         ? error.status
         : HTTP_STATUS.INTERNAL_SERVER_ERROR;
 
-    if (
-      status === HTTP_STATUS.BAD_REQUEST ||
-      status === HTTP_STATUS.PAYLOAD_TOO_LARGE
-    ) {
-      res.status(status).json({
-        success: false,
-        error: {
-          code:
-            status === HTTP_STATUS.PAYLOAD_TOO_LARGE
-              ? "PAYLOAD_TOO_LARGE"
-              : "BAD_REQUEST",
+    if (status === HTTP_STATUS.BAD_REQUEST) {
+      sendError(
+        res,
+        HTTP_STATUS.BAD_REQUEST,
+        "BAD_REQUEST",
+        "Invalid request.",
+      );
 
-          message:
-            status === HTTP_STATUS.PAYLOAD_TOO_LARGE
-              ? "Request body is too large."
-              : "Invalid request.",
-        },
-      });
+      return;
+    }
+
+    if (status === HTTP_STATUS.PAYLOAD_TOO_LARGE) {
+      sendError(
+        res,
+        HTTP_STATUS.PAYLOAD_TOO_LARGE,
+        "PAYLOAD_TOO_LARGE",
+        "Request body is too large.",
+      );
 
       return;
     }
 
     console.error("Unhandled application error");
 
-    res.status(
+    sendError(
+      res,
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    ).json({
-      success: false,
-      error: {
-        code: "INTERNAL_SERVER_ERROR",
-        message: "An unexpected error occurred.",
-      },
-    });
+      "INTERNAL_SERVER_ERROR",
+      "An unexpected error occurred.",
+    );
   },
 );
 
-// Export Express application
+// ==========================================
+// EXPORT APPLICATION
+// ==========================================
+
 export default app;

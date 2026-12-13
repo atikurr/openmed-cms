@@ -6,28 +6,34 @@ import {
   HTTP_STATUS,
 } from "../../constants/app.constants.js";
 
-import {
-  isDatabaseConnected,
-} from "../../config/database.js";
+import { isDatabaseConnected } from "../../config/database.js";
 
-// API liveness check
+import {
+  sendSuccess,
+  sendError,
+} from "../../utils/api-response.js";
+
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
 export const getHealth = (
   _req: Request,
   res: Response,
 ): void => {
   res.setHeader("Cache-Control", "no-store");
 
-  res.status(HTTP_STATUS.OK).json({
-    success: true,
-    data: {
-      service: APP_CONSTANTS.API_NAME,
-      status: "healthy",
-      timestamp: new Date().toISOString(),
-    },
+  sendSuccess(res, {
+    service: APP_CONSTANTS.API_NAME,
+    status: "healthy",
+    timestamp: new Date().toISOString(),
   });
 };
 
-// Database readiness check
+// ==========================================
+// DATABASE READINESS CHECK
+// ==========================================
+
 export const getReadiness = (
   _req: Request,
   res: Response,
@@ -36,21 +42,21 @@ export const getReadiness = (
 
   const databaseConnected = isDatabaseConnected();
 
-  res.status(
-    databaseConnected
-      ? HTTP_STATUS.OK
-      : HTTP_STATUS.SERVICE_UNAVAILABLE,
-  ).json({
-    success: databaseConnected,
-    data: {
-      service: APP_CONSTANTS.API_NAME,
-      status: databaseConnected
-        ? "ready"
-        : "not_ready",
-      database: databaseConnected
-        ? "connected"
-        : "disconnected",
-      timestamp: new Date().toISOString(),
-    },
+  if (!databaseConnected) {
+    sendError(
+      res,
+      HTTP_STATUS.SERVICE_UNAVAILABLE,
+      "SERVICE_UNAVAILABLE",
+      "Database is not ready.",
+    );
+
+    return;
+  }
+
+  sendSuccess(res, {
+    service: APP_CONSTANTS.API_NAME,
+    status: "ready",
+    database: "connected",
+    timestamp: new Date().toISOString(),
   });
 };

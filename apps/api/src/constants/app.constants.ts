@@ -1,9 +1,16 @@
 
+import {
+  API_VERSION,
+  API_PREFIX,
+} from "./api.constants.js";
+
 export const APP_CONSTANTS = {
   NAME: "OpenMed Solutions",
   API_NAME: "OpenMed API",
-  API_VERSION: "v1",
-  API_PREFIX: "/api/v1",
+
+  API_VERSION,
+  API_PREFIX,
+
   BODY_LIMIT: "100kb",
   SHUTDOWN_TIMEOUT_MS: 10_000,
 } as const;
