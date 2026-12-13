@@ -1,10 +1,9 @@
 # OpenMed CMS database architecture
 
-Phase 03 is approved in principle with the owner's corrections. Step 3.1
-is complete. Step 3.2 has completed offline authentication schemas.
-Steps 3.3–3.5 are complete at the offline schema level.
-Steps 3.6–3.8 passed offline review. No database objects have been provisioned
-by the model work.
+Phase 03 passed its approved persistence boundary with the test-only
+Windows replica set. See [Database operations](DATABASE_OPERATIONS.md)
+for index enforcement, isolated seed execution and limitations. No
+development or production execution is authorized by this checkpoint.
 
 ## Permanent database safety policy
 
@@ -33,7 +32,7 @@ These requirements apply in every future phase, including maintenance.
 | Target and tests | Configuration rejects conflicting names. Startup and readiness check both handles. Tests use synthetic loopback settings and mock Mongoose. | Provision separate environments. Staging has no dedicated runtime mode. Deny test jobs production credentials and network routes. Verify deployment identity outside the application. |
 | Production connection | Explicit name, TLS, certificate checks and disabled autoCreate and autoIndex on the default connection. | Verify Atlas network rules and separate runtime and migration roles. Mongoose settings do not prohibit explicit writes or DDL. |
 | Credentials | API-only Turbo dev forwarding, ignored environment files, safe startup errors and allowlisted logging. | Enforce secret handling in CI and deployment, scan history and reports, and rotate exposed secrets. Git ignore rules cannot prevent intentional disclosure. |
-| Operations | Only offline planners exist. No database executor or startup hook. | Approval gates, production testing limits, destructive operation bans, migration review, backup evidence and isolated restore drills are mandatory policy. They are not automated here. |
+| Operations | Offline planners and a disposable-only seed writer. No migration executor or startup hook. | Approval gates, production testing limits, destructive operation bans, migration review, backup evidence and isolated restore drills are mandatory policy. They are not automated here. |
 
 ## Design boundaries
 

@@ -11,6 +11,7 @@
     "lint": "eslint src && pnpm run lint:tests",
     "lint:tests": "eslint tests scripts vitest.config.ts",
     "test": "vitest run",
+    "test:database": "tsx tests/database/run.ts --disposable",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",

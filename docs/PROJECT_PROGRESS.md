@@ -1,6 +1,34 @@
 # OpenMed CMS project progress
 
-## Baseline on 2026-12-13
+## Phase 03 persistence verification
+
+Phase 03 is complete at the approved persistence boundary. The final
+runner review strengthened spawn failure handling and storage cleanup.
+The repeat suite passed with TTL observations of 57,182 and 57,184 ms,
+exit zero, successful cleanup and all three regression scripts passing.
+See Git history for the integration milestone following c02fd29. See [Database operations](DATABASE_OPERATIONS.md)
+for setup, safety checks, artifact hashes and the separate test command.
+
+MongoDB Community 8.0.40 passed the disposable suite on Windows x64.
+Verified 41 collections, 82 explicit and 41 automatic indexes, duplicate
+keys, partial filtering, TTL, transactions, sensitive projections and
+immutable snapshots. Seeds inserted 30, preserved all 30 on repeat and
+deferred seven. Initial bootstrap privileges required correction. The
+final process exited zero, released port 37017 and removed its run data.
+No Atlas, real business data, migrations or persistent services were used.
+
+Fresh formatting, typecheck, lint, build, 358 offline tests, regression
+scripts, dedicated test checks and whitespace checks passed. Coverage
+remained 92.45% statements, 88.35% branches, 92.34% functions and 93.40%
+lines. The separate database suite is excluded from these counts.
+
+Phase 04 owns session rotation, revocation and atomic reset and MFA
+recovery consumption. Phases 06–07 own publishing concurrency, Phase 08
+theme activation, Phases 06–11 reference integrity and Phase 11 lead
+idempotency. Verify audit grants in Phase 17, representative workloads
+in Phases 18–19, migration locks, recovery, backup and restore in Phase 20.
+
+## Historical baseline on 2026-12-13
 
 Phase 03 has **8 of 8 offline steps reviewed**. The Step 3.1 completion commit
 follows `8b3d5fa` and is titled `feat(api): validate MongoDB configuration and database identity`.
@@ -9,7 +37,7 @@ Counting core environment setup as agreed, **3 of 23 phase milestones**
 have been reached. Phase 02 is **complete (10/10)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
 
-## Current Phase 03 checkpoint
+## Earlier Phase 03 checkpoint
 
 Steps 3.6–3.8 were pushed as 0986f17, 35437da and 5197354.
 The remote SHA matched 51973546adefd7d6d125cf39196550e49220e281 and
@@ -65,18 +93,15 @@ Final verification repeated all six API and web static/build tasks with
 Turbo caching bypassed. All six passed. Fresh tests passed 358/358 again
 with the same post-refactor coverage. Format verification, security 14/14,
 logging 3/3 groups, OpenAPI 6/6, test/script typecheck and lint passed.
-The isolated MongoDB proposal remains unimplemented.
+The isolated MongoDB work followed this checkpoint.
 
-### Phase 03 completion boundary proposed for owner approval
+### Approved Phase 03 completion boundary
 
-All eight offline steps have Git milestones. Keep the phase open until
-the owner confirms the interpretation of safe seed scripts and accepts
-the isolated persistence evidence below. Step 3.8 provides deterministic
-definitions and dry-run planning. If a write-capable script is required
-for this milestone, scope and approve that separately. No requirement
-for seeding or actual database indexes has been silently waived.
+Eight Git milestones and the local disposable persistence suite satisfy
+the technical boundary. The controlled writer is test-only. Deployment
+provisioning remains separate and requires approval.
 
-| Eligible once an isolated deployment is approved | Evidence required |
+| Verified in the disposable deployment | Evidence required |
 |---|---|
 | Collections and index manifest | Explicit creation of the 41 model collections and 82 declared indexes. Compare installed names, order, options, filters and TTL separately from implicit _id indexes. |
 | Uniqueness and partial filters | Assert duplicate-key failures, normalized email collisions, repeat inquiries with the same digest, and inclusion of string digests only. |

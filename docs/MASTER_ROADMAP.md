@@ -272,7 +272,11 @@ Design and implement the MongoDB data architecture.
 - [x] 3.5 Lead models (offline)
 - [x] 3.6 News and popup models (offline)
 - [x] 3.7 AI and SEO models (offline)
-- [x] 3.8 Indexes and seed data (offline)
+- [x] 3.8 Indexes and seed data (offline and disposable verification)
+
+Phase 03 is technically complete at the approved persistence boundary.
+The owner approved finalization. See [Database operations](DATABASE_OPERATIONS.md).
+Later services, production permissions and deployment remain separate.
 
 ## Deliverables
 

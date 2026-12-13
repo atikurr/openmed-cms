@@ -1,4 +1,4 @@
-# Offline database inventory and operations
+# Database inventory and operations
 
 This review snapshot covers 41 model declarations and 82 explicit indexes.
 The authoritative definitions are Mongoose schemas. Inspect indexManifest
@@ -6,7 +6,7 @@ in apps/api/src/database/registry.ts after schema changes. No live state
 is read. Duplicate model names, collections, key patterns or index names
 within a collection fail registry inspection. Automatic _id indexes are
 excluded. There are 33 unique, 53 compound, two TTL and one partial index.
-These categories overlap. No query latency or installed index was measured.
+These categories overlap. See isolated verification below for installed index evidence.
 
 ## Model inventory
 
@@ -184,7 +184,7 @@ node --input-type=module -e "import {planMigrations} from './dist/database/migra
 Only explicit dryRun true with test/openmed_isolated or development/openmed_cms
 is accepted. This is input validation, never evidence of isolation or
 permission to connect. Execution, production and staging are unavailable.
-No server startup hook, migration executor or seed writer exists.
+There is no startup hook or migration executor. Only the disposable test suite writes seeds.
 
 ### Migration workflow
 
@@ -228,7 +228,84 @@ SEO is non-indexable, and WhatsApp, chat and promotions are disabled.
 No contact details, prices, provider keys, credentials or business records
 are seeded. Keep plan errors sanitized and never print supplied record bodies.
 
-## Isolated integration testing proposal
+## Windows disposable verification
+
+Run `pnpm.cmd --filter api test:database` explicitly from the root on an
+approved Windows x64 workstation. It is not a Vitest file or Turbo test task.
+Keep the existing offline fixtures unchanged. Do not supply NODE_ENV other
+than test, MONGODB_URI or MONGODB_DB_NAME. The runner imports no dotenv
+configuration. Child processes receive only SystemRoot. Never supply Atlas
+credentials or repurpose this runner for an existing server.
+
+Use [Community 8.0.40](https://www.mongodb.com/docs/v8.0/release-notes/8.0/)
+under SSPL, Mongoose 9.13.4 and driver 7.9.1. Verify the
+[Windows ZIP](https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-8.0.40.zip)
+against the [official manifest](https://downloads.mongodb.org/current.json)
+before extracting only mongod.exe to the ignored .turbo/mongo840 directory.
+Recheck advisories and review both pins before changing releases.
+
+- ZIP SHA-256 `24f564e8287ffde78bf7504452ca077f81e3f9f80412fac52b278691da9b2720`
+- EXE SHA-256 `5dbbe39532f8b6d7b97159b918c283ab0ddb86f09a2c836b10bab2b01fff7da0`
+
+Reserve port 37017, more than 1.5 GiB free RAM and 5 GiB free disk.
+Run separately from builds. The 256 MiB WiredTiger cache is not an RSS
+limit. Use a trusted single-user workspace. Do not expose the loopback
+transport. There is no firewall modification or OS-level egress sandbox.
+
+1. Verify the binary digest and empty port. Create a UUID directory and
+   random keyfile. Start only this child on 127.0.0.1 with an isolated
+   replica name. Check path, filesystem identity and listening PID before
+   bootstrap. Check the uninitialized server, then initiate localhost as
+   its only member. Wait for primary with a 45-second polling deadline.
+2. Use the localhost exception for the first disposable setup identity.
+   Assign user administration first, then monitoring and host management.
+   Confirm server PID and version. Use a separate random readWrite identity
+   on openmed_isolated, direct connection and matching replica name.
+   Never use these test roles as a production permission template.
+3. Disable automatic DDL. Explicitly create collections and apply schema
+   indexes. Compare ordered keys, names, uniqueness, sparse, TTL and partial
+   options. Check ownership between stages and before seed inserts.
+4. The test-only seed writer follows the dry planner in dependency order.
+   Compare stable keys, validate new models and save only missing records.
+   Abort on failure with counts, never raw database errors. One writer per
+   instance. Concurrent provisioning and full batch atomicity are untested.
+5. End sessions and disconnect. Request shutdown, wait for the child and
+   require exit zero and no listener. Spawn errors fail readiness. Cleanup requires child closure before
+   removing run storage. Forced child termination is a failure.
+   Remove only the owned directory after identity checks. After abrupt host
+   failure, manually verify ownership before any recovery. Never bulk-clean.
+
+### Evidence from the isolated run
+
+All 41 collections and 82 explicit indexes matched plus 41 implicit _id
+indexes. Duplicate keys failed for normalized user email, role, permission,
+session and reset digests, page path, revision, site singleton, SEO pair,
+redirect and AI request. Raw synthetic probes isolate server enforcement.
+The partial lead index included both equal string digests and excluded null
+and missing values. Lead idempotency remains a service concern.
+
+Two-document commit and deliberate rollback passed. Mongoose rejected
+unknown fields, invalid email, invalid snapshots, query updates and saved
+revision changes. Default credential projections, lean user reads, JSON
+redaction and snapshot isolation passed. These are application protections.
+TTL observed at 57,187 ms for sessions and 57,188 ms for resets with a
+150-second polling bound. Authentication must still check expiry immediately.
+
+Dry run planned 30 inserts and wrote none. First pass inserted 22 permissions,
+six system roles with no grants, global SEO and disabled chat. Repeat preserved
+30 including a customized permission description. Both deferred seven and
+failed zero. Theme, site, three menus, disabled WhatsApp and disabled popup
+await actors, publication or approved business inputs. Production and wrong
+database inputs were rejected. No migrations ran.
+
+The server reported 157 MiB resident and 380,928 bytes of database storage
+at sampling, excluding journals and other instance files. Shutdown returned
+zero and temporary storage was removed. A future Windows CI job needs its
+own trusted runner, verified artifact and exclusive port. Rework PID and
+filesystem checks before a Linux port. Single-member tests cannot prove
+failover, production authorization or representative performance.
+
+## Historical environment comparison
 
 | Option | Windows and transaction support | Cost and isolation |
 |---|---|---|

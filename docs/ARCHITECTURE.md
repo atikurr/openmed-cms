@@ -1134,8 +1134,8 @@ All phases follow [Coding standards](CODING_STANDARDS.md) for maintained
 application code, scripts, tests and configuration. The root Prettier
 configuration controls layout and ESLint checks code quality. Review
 formatting separately from changes to validation, data contracts and
-middleware. Phase 03 has eight reviewed offline steps. Database enforcement
-still requires the isolated verification in [Database operations](DATABASE_OPERATIONS.md).
+middleware. Phase 03 passed all eight offline steps and the approved
+isolated persistence checks. See the evidence in [Database operations](DATABASE_OPERATIONS.md).
 
 This document defines the approved technical
 direction for OpenMed CMS.
