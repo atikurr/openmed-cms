@@ -15,7 +15,14 @@ import {
 } from "node:fs";
 
 import { Session } from "../../src/modules/auth/credential.model.js";
-import { User } from "../../src/modules/auth/identity.model.js";
+import { TOTP } from "otpauth";
+import { randomToken } from "../../src/modules/auth/auth.tokens.js";
+import { mfaVault } from "../../src/modules/auth/mfa.crypto.js";
+import { disposableMfa } from "../../src/modules/auth/mfa.service.js";
+import { hashPassword } from "../../src/modules/auth/password.js";
+import { matrix } from "../../src/modules/auth/permissions.js";
+import { disposableGuard } from "../../src/modules/auth/disposable.js";
+import { Role, User } from "../../src/modules/auth/identity.model.js";
 import {
   applyFixturePlan,
   provisionFixture,
@@ -34,7 +41,7 @@ function webProcess(directory: string) {
   } = process.env;
   return fork(resolve("../web/tests/full-stack.mjs"), [], {
     cwd: directory,
-    execArgv: [],
+    execArgv: ["--experimental-strip-types"],
     stdio: ["ignore", "ignore", "ignore", "ipc"],
     env: {
       SystemRoot,
@@ -67,16 +74,59 @@ async function removeWebCopy(directory: string, modules: string) {
   assert(!existsSync(directory));
 }
 
+// Additional role contexts use real MFA-issued sessions. The original
+// browser lifecycle still exercises the complete password and MFA routes.
+async function roleSessions(replica: string, owned: () => void, key: Buffer) {
+  const guard = disposableGuard(replica, owned);
+  const mfa = disposableMfa(replica, owned, mfaVault(key, 1));
+  const fixtures = [];
+  for (const [slug, expected] of Object.entries(matrix)) {
+    guard();
+    const role = await Role.findOne({ slug, isSystem: true }).orFail();
+    const email = randomUUID() + "@example.test";
+    const password = randomUUID();
+    const passwordHash = await hashPassword(password);
+    guard();
+    await new User({
+      email,
+      passwordHash,
+      displayName: "Synthetic reviewer",
+      status: "active",
+      emailVerifiedAt: new Date(),
+      passwordChangedAt: new Date(),
+      roleIds: [role._id],
+    }).save();
+    const browser = randomToken();
+    const challenge = await mfa.begin(
+      { email, password },
+      browser,
+      randomUUID(),
+    );
+    assert(challenge?.secret);
+    const code = new TOTP({ secret: challenge.secret }).generate();
+    const result = await mfa.finish(
+      { id: challenge.id, proof: challenge.proof, code },
+      browser,
+      "enroll",
+      randomUUID(),
+    );
+    assert(result);
+    fixtures.push({ slug, expected, token: result.issued.token });
+  }
+  return fixtures;
+}
+
 export async function verifyBrowser(replica: string, owned: () => void) {
   owned();
   await import("../environment.js");
   process.env.CLIENT_URL = "http://localhost:3000";
   const { createDisposableApplication } = await import("../../src/app.js");
+  const key = randomBytes(32);
   const app = await createDisposableApplication(
     {
       mode: "disposable",
       origin: process.env.CLIENT_URL,
-      key: randomBytes(32),
+      key,
       version: 1,
     },
     replica,
@@ -101,6 +151,7 @@ export async function verifyBrowser(replica: string, owned: () => void) {
     "created",
   );
   const operator = await User.findOne({ email }).orFail();
+  const fixtures = await roleSessions(replica, owned, key);
   const server = createServer(app);
   const directory = mkdtempSync(resolve("../../.turbo/web-auth-"));
   const modules = resolve(directory, "node_modules");
@@ -121,7 +172,7 @@ export async function verifyBrowser(replica: string, owned: () => void) {
     await once(server, "listening");
     const child = webProcess(directory);
     const closed = once(child, "close");
-    const timeout = setTimeout(() => child.kill(), 180000);
+    const timeout = setTimeout(() => child.kill(), 300000);
     let passed = false;
     child.on("message", async (message: unknown) => {
       if (typeof message === "string" && /^[a-z0-9 -]{1,80}$/i.test(message)) {
@@ -147,7 +198,7 @@ export async function verifyBrowser(replica: string, owned: () => void) {
       }
     });
     try {
-      child.send({ email, password });
+      child.send({ email, password, fixtures });
       const [code] = await closed;
       assert.equal(code, 0);
       assert(passed);

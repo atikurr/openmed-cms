@@ -309,7 +309,11 @@ export async function verifyBatchC(replica: string, owned: () => void) {
       codes: result.codes,
     };
   };
+  const changed = await authorize();
   const left = await authorize();
+  assert(await changes(left.token, changed.id, [admin._id], randomUUID()));
+  assert.equal(await sessions.validate(changed.token), null);
+  assert.equal(await atomic((tx) => principal(changed.token, tx)), null);
   const right = await authorize();
   assert(!(await changes(left.token, left.id, [root._id], randomUUID())));
   assert(await changes(left.token, firstId, [admin._id], randomUUID()));
@@ -353,6 +357,10 @@ export async function verifyBatchC(replica: string, owned: () => void) {
   await editor.save();
   assert(await atomic((tx) => resolveRoles([editor._id], tx)));
   editor.disabledAt = new Date();
+  await editor.save();
+  assert.equal(await atomic((tx) => resolveRoles([editor._id], tx)), null);
+  editor.disabledAt = undefined;
+  editor.deletedAt = new Date();
   await editor.save();
   assert.equal(await atomic((tx) => resolveRoles([editor._id], tx)), null);
   const custom = await new Role({

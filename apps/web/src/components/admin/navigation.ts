@@ -1,6 +1,7 @@
+import type { Permission } from "../../lib/contracts";
 export type ModuleLink = {
   label: string;
-  permission?: string;
+  permission?: Permission;
   href?: string;
 };
 
@@ -77,4 +78,23 @@ export function activeModule(path: string, groups = navigation) {
 export function breadcrumbs(path: string, children: readonly string[] = []) {
   const page = activeModule(path);
   return page ? ["Workspace", page.label, ...children] : ["Workspace"];
+}
+
+// Self-service security is available independently of business grants.
+export function workspaceNavigation(grants: readonly Permission[]) {
+  return navigation
+    .map((group) => ({
+      label: group.label,
+      items: group.items.flatMap((item): ModuleLink[] => {
+        if (item.label === "Dashboard" || item.label === "Security") {
+          return [
+            { label: item.label, href: "/admin/" + item.label.toLowerCase() },
+          ];
+        }
+        return item.permission && grants.includes(item.permission)
+          ? [item]
+          : [];
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
 }

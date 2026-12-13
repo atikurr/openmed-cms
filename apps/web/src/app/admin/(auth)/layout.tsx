@@ -1,3 +1,4 @@
+import { ThemeSwitcher } from "@/components/admin/theme";
 import { Activity } from "lucide-react";
 import type { ReactNode } from "react";
 import { SignIn } from "@/components/account/sign-in";
@@ -11,6 +12,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className={styles.brand}>
           <Activity aria-hidden="true" />
           OpenMed Solutions
+          <span className="ml-auto">
+            <ThemeSwitcher />
+          </span>
         </div>
         <SignIn enabled={isolated()} />
         {children}

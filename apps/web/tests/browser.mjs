@@ -6,6 +6,8 @@ import { mkdir } from "node:fs/promises";
 import next from "next";
 import { chromium } from "playwright-core";
 
+import { checkPreferences, verifyThemes } from "./appearance.mjs";
+
 const dev = !process.argv.includes("--production");
 const directory = "../../.turbo/admin-review";
 const host = "127.0.0.1";
@@ -54,7 +56,10 @@ async function verifyWidth(page, width) {
       await dialog.evaluate((node) => node.contains(document.activeElement)),
     );
     if (width === 390)
-      await page.screenshot({ path: directory + "/drawer.png" });
+      await page.screenshot({
+        caret: "initial",
+        path: directory + "/drawer.png",
+      });
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await page.waitForFunction(
@@ -93,7 +98,10 @@ async function verifyWidth(page, width) {
   }
   await page.mouse.move(0, 0);
   if (width === 1440 || width === 390)
-    await page.screenshot({ path: directory + "/" + width + ".png" });
+    await page.screenshot({
+      caret: "initial",
+      path: directory + "/" + width + ".png",
+    });
   console.log("PASS viewport", width);
 }
 
@@ -104,9 +112,24 @@ try {
   await once(server, "listening");
   const origin = "http://" + host + ":" + server.address().port;
   browser = await chromium.launch({ channel: "msedge", headless: true });
-  const page = await browser.newPage({ reducedMotion: "reduce" });
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
   page.setDefaultTimeout(6000);
+  // A fresh Next build can compile the protected tree on first navigation.
+  page.setDefaultNavigationTimeout(120000);
   const errors = [];
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      !message.text().startsWith("Failed to load resource:")
+    )
+      errors.push(message.text().slice(0, 180));
+    if (
+      message.type() === "warning" &&
+      /hydration|did not match/i.test(message.text())
+    )
+      errors.push("hydration warning");
+  });
   page.on("pageerror", (error) => errors.push(error.name));
   await page.goto(origin + "/admin/dashboard?next=https://foreign.test/");
   await page.waitForURL(origin + "/admin/login");
@@ -119,21 +142,61 @@ try {
       .getByRole("button", { name: "Sign in", exact: true })
       .isDisabled(),
   );
-  await page.screenshot({ path: directory + "/login.png" });
+  // Playwright's default caret hiding mutates both inputs during hydration.
+  await page.evaluate(() => {
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (
+          record.target.matches("input") &&
+          record.target.style.caretColor === "transparent"
+        ) {
+          console.error("Login input style changed during capture");
+        }
+      }
+    });
+    observer.observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+    window.addEventListener("pagehide", () => observer.disconnect(), {
+      once: true,
+    });
+  });
+  await page.screenshot({ caret: "initial", path: directory + "/login.png" });
+  if (dev) await checkPreferences(page, directory);
   await page.goto(origin + "/wp-admin");
   await page.waitForURL(origin + "/admin/login");
   for (const path of ["forgot-password", "reset-password"]) {
     await page.goto(origin + "/admin/" + path);
     await page.getByText(/Password reset is unavailable/).waitFor();
     assert.equal(await page.locator("input").count(), 0);
+    for (const colorScheme of ["dark", "light"]) {
+      await page.emulateMedia({ colorScheme });
+      await page.waitForFunction(
+        (mode) =>
+          getComputedStyle(document.documentElement).colorScheme === mode,
+        colorScheme,
+      );
+    }
   }
   const preview = await page.goto(origin + "/design-preview");
   if (dev) {
     assert.equal(preview.status(), 200);
     await page.waitForFunction(() => document.fonts.status === "loaded");
-    await page.waitForTimeout(1200);
+    const appearance = page.getByRole("button", { name: "Appearance" });
+    await appearance.click();
+    await page.getByRole("menu").waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => document.activeElement?.getAttribute("aria-label") === "Appearance",
+    );
     for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920, 2560]) {
-      await verifyWidth(page, width);
+      await verifyThemes(page, width, directory);
+      for (const colorScheme of ["dark", "light"]) {
+        await page.emulateMedia({ colorScheme });
+        await verifyWidth(page, width);
+      }
     }
     await page.getByRole("button", { name: "Preview options" }).click();
     await page.getByRole("menu").waitFor();

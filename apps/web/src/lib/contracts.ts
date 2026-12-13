@@ -1,11 +1,68 @@
 import { z } from "zod";
 
+// Compared with the server catalog by the web contract tests.
+export const permission = z.enum([
+  "users.read",
+  "users.manage",
+  "roles.manage",
+  "audit.read",
+  "pages.read",
+  "pages.edit",
+  "pages.publish",
+  "media.manage",
+  "themes.manage",
+  "menus.manage",
+  "settings.manage",
+  "forms.manage",
+  "leads.read",
+  "leads.assign",
+  "leads.update",
+  "leads.export",
+  "notes.manage",
+  "news.publish",
+  "campaigns.manage",
+  "seo.manage",
+  "knowledge.approve",
+  "chatbot.manage",
+]);
+export type Permission = z.infer<typeof permission>;
+type Requirement =
+  Permission | { all: readonly Permission[] } | { any: readonly Permission[] };
+
+export function permits(
+  grants: readonly Permission[] | undefined,
+  requirement: Requirement,
+) {
+  if (
+    !grants?.length ||
+    !grants.every((key) => permission.safeParse(key).success)
+  )
+    return false;
+  if (typeof requirement === "string") return grants.includes(requirement);
+  const keys = "all" in requirement ? requirement.all : requirement.any;
+  if (!keys.length || !keys.every((key) => permission.safeParse(key).success))
+    return false;
+  const granted = (key: Permission) => grants.includes(key);
+  return "all" in requirement ? keys.every(granted) : keys.some(granted);
+}
+
 const id = z.string().regex(/^[a-f0-9]{24}$/);
 const proof = z.string().regex(/^[\w-]{43}$/);
 export const account = z.strictObject({
   id,
-  roles: z.array(z.string()).min(1),
-  permissions: z.array(z.string()).min(1),
+  roles: z
+    .array(
+      z
+        .string()
+        .max(64)
+        .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/),
+    )
+    .min(1)
+    .max(32),
+  permissions: z
+    .array(permission)
+    .min(1)
+    .refine((keys) => new Set(keys).size === keys.length),
   recent: z.boolean(),
 });
 export type Account = z.infer<typeof account>;

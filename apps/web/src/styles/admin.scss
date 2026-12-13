@@ -1,7 +1,13 @@
 @use "tokens";
 
 :root:has([data-admin])
-  :where(button, a, summary, [role="menuitem"]):focus-visible {
+  :where(
+    button,
+    a,
+    summary,
+    [role="menuitem"],
+    [role="menuitemradio"]
+  ):focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
 }

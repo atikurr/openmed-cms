@@ -1,3 +1,4 @@
+import { AdminTheme } from "@/components/admin/theme";
 import { notFound } from "next/navigation";
 
 import { AdminShell } from "@/components/admin/shell";
@@ -12,8 +13,10 @@ export const metadata = {
 export default function Preview() {
   if (process.env.NODE_ENV !== "development") notFound();
   return (
-    <AdminShell>
-      <EmptyState />
-    </AdminShell>
+    <AdminTheme>
+      <AdminShell>
+        <EmptyState />
+      </AdminShell>
+    </AdminTheme>
   );
 }

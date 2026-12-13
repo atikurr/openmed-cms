@@ -6,6 +6,7 @@ import {
   breadcrumbs,
   navigation,
   previewPath,
+  workspaceNavigation,
 } from "../src/components/admin/navigation.ts";
 
 const modules = navigation.flatMap((group) => group.items);
@@ -32,4 +33,24 @@ test("breadcrumbs use approved display labels and never disclose path IDs", () =
     "Details",
   ]);
   assert.deepEqual(breadcrumbs("/private-id"), ["Workspace"]);
+});
+
+test("self-service remains available without business grants", () => {
+  const groups = workspaceNavigation([]);
+  assert.deepEqual(
+    groups.flatMap((group) => group.items.map((item) => item.href)),
+    ["/admin/dashboard", "/admin/security"],
+  );
+  assert(groups.every((group) => group.items.length > 0));
+});
+
+test("support sees only assigned lead navigation and self-service", () => {
+  const items = workspaceNavigation(["leads.read", "notes.manage"]).flatMap(
+    (group) => group.items,
+  );
+  assert.deepEqual(
+    items.map((item) => item.label),
+    ["Dashboard", "Leads and CRM", "Security"],
+  );
+  assert(!items[1].href);
 });

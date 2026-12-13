@@ -57,8 +57,8 @@
   place-items: center;
   padding: clamp(12px, 4vw, 64px);
   background:
-    radial-gradient(ellipse at top left, var(--lavender), transparent 65%),
-    radial-gradient(ellipse at bottom right, var(--mint), transparent 55%),
+    radial-gradient(ellipse at top left, var(--accent), transparent 65%),
+    radial-gradient(ellipse at bottom right, var(--secondary), transparent 55%),
     var(--background);
 }
 .panel,
@@ -98,7 +98,7 @@
   margin-bottom: 8px;
   svg {
     background: var(--success);
-    color: var(--white);
+    color: var(--surface);
     border-radius: 10px;
     padding: 7px;
     width: 39px;

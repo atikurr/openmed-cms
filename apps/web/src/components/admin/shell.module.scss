@@ -65,7 +65,7 @@
   height: 36px;
   border-radius: 11px;
   background: var(--success);
-  color: var(--white);
+  color: var(--surface);
 }
 .menu {
   overflow-y: auto;
@@ -179,6 +179,7 @@
   color: var(--muted-foreground);
 }
 .options {
+  color: var(--foreground);
   z-index: 30;
   background: var(--surface);
   border: 1px solid var(--border);

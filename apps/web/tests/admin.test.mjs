@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  permission,
+  permits,
   account,
   login,
   sessionPath,
@@ -69,4 +72,45 @@ test("table filters and sorts before pagination without mutating input", () => {
   );
   assert.deepEqual(result, { total: 2, items: ["Row 10"] });
   assert.equal(rows[0], "Row 2");
+});
+
+test("effective grants match the explicit server catalog", () => {
+  const source = readFileSync(
+    new URL("../../api/src/modules/auth/permissions.ts", import.meta.url),
+    "utf8",
+  );
+  const catalog = source.match(/"super-admin": \[([^\]]+)\]/);
+  assert(catalog);
+  const keys = [...catalog[1].matchAll(/"([\w.]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(permission.options, keys);
+  assert.equal(keys.length, 22);
+});
+
+test("reject missing, unknown or duplicate grants and malformed roles", () => {
+  const actor = {
+    id: "a".repeat(24),
+    roles: ["support-agent"],
+    permissions: ["leads.read"],
+    recent: true,
+  };
+  assert(account.safeParse(actor).success);
+  for (const permissions of [
+    undefined,
+    [],
+    ["root"],
+    ["leads.read", "leads.read"],
+  ])
+    assert(!account.safeParse({ ...actor, permissions }).success);
+  assert(!account.safeParse({ ...actor, roles: ["admin--root"] }).success);
+});
+
+test("permission requirements reject empty and unknown alternatives", () => {
+  const grants = ["pages.read", "pages.edit"];
+  assert(permits(grants, "pages.read"));
+  assert(permits(grants, { any: ["pages.read", "leads.read"] }));
+  assert(permits(grants, { all: grants }));
+  assert(!permits(grants, { all: ["pages.read", "news.publish"] }));
+  assert(!permits(grants, { any: ["pages.read", "unknown"] }));
+  assert(!permits(grants, { all: [] }));
+  assert(!permits(undefined, "pages.read"));
 });

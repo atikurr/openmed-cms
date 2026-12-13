@@ -1,3 +1,4 @@
+import { AdminTheme } from "@/components/admin/theme";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "@/styles/admin.scss";
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <div data-admin="">{children}</div>;
+  return <AdminTheme>{children}</AdminTheme>;
 }

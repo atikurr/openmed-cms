@@ -7,10 +7,13 @@ async function Verified({ children }: { children: ReactNode }) {
   const actor = await requireAccount();
   return (
     <SessionBoundary actor={actor}>
-      <AdminShell>{children}</AdminShell>
+      <AdminShell grants={actor.permissions}>{children}</AdminShell>
     </SessionBoundary>
   );
 }
+
+// This segment must wait for the current session or redirect.
+export const instant = false;
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
   return (

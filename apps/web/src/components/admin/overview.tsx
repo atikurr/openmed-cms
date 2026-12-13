@@ -1,7 +1,23 @@
 import { ArrowUpRight, ChartNoAxesCombined, History } from "lucide-react";
 
+import { permits, type Permission } from "@/lib/contracts";
 import styles from "../account/account.module.scss";
 
+const requirements: Record<string, Permission> = {
+  "Total pages": "pages.read",
+  "Published pages": "pages.read",
+  Services: "pages.read",
+  Technologies: "pages.read",
+  "Blog posts": "pages.read",
+  News: "news.publish",
+  "New leads": "leads.read",
+  "Qualified leads": "leads.read",
+  "Media assets": "media.manage",
+  "Lead trends": "leads.read",
+  "Publishing activity": "pages.read",
+  "Lead conversion": "leads.read",
+  "Campaign performance": "campaigns.manage",
+};
 const metrics = [
   "Total pages",
   "Published pages",
@@ -61,10 +77,22 @@ export function MetricCard({
 }
 
 export function Overview({
+  grants,
   values = {},
 }: {
+  grants: readonly Permission[];
   values?: Partial<Record<string, Metric>>;
 }) {
+  const visibleReports = reports.filter(
+    (label) => !requirements[label] || permits(grants, requirements[label]),
+  );
+  function metricFor(title: string): Metric {
+    const key = requirements[title];
+    // No visitor or traffic contract exists. Never forward a value for these.
+    if (!key) return { state: "unavailable" };
+    if (!permits(grants, key)) return { state: "denied" };
+    return values[title] ?? { state: "unavailable" };
+  }
   return (
     <>
       <section className={styles.section}>
@@ -83,11 +111,7 @@ export function Overview({
         <p>Metrics will appear when their data sources are connected.</p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {metrics.map((title) => (
-            <MetricCard
-              key={title}
-              title={title}
-              metric={values[title] ?? { state: "unavailable" }}
-            />
+            <MetricCard key={title} title={title} metric={metricFor(title)} />
           ))}
         </div>
       </section>
@@ -97,7 +121,7 @@ export function Overview({
           Analytics
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {reports.map((label) => (
+          {visibleReports.map((label) => (
             <article className={styles.metric} key={label}>
               <h3>{label}</h3>
               <p>Reporting unavailable</p>
@@ -105,12 +129,14 @@ export function Overview({
           ))}
         </div>
       </section>
-      <section className={styles.section}>
-        <h2>
-          <History className="inline" aria-hidden="true" /> Recent activity
-        </h2>
-        <p>Activity feed unavailable</p>
-      </section>
+      {permits(grants, "audit.read") && (
+        <section className={styles.section}>
+          <h2>
+            <History className="inline" aria-hidden="true" /> Recent activity
+          </h2>
+          <p>Activity feed unavailable</p>
+        </section>
+      )}
     </>
   );
 }

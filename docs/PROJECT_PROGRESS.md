@@ -1,9 +1,35 @@
 # OpenMed CMS project progress
 
-## Phase 05 Batch B — locally verified, awaiting review
+## Phase 05 — technically accepted in isolation
+
+Steps 5.1–5.5 were finalized in Batch A. Step 5.6 supports isolated MFA,
+session management and read-only profile information. Steps 5.7–5.8 are
+UI foundations. Steps 5.9–5.10 add admin appearance and permission-aware
+navigation. Technical acceptance covers only isolated functionality and
+excludes operational deployment.
+
+Fresh offline results include 486 API and 13 web tests, 23 regression
+checks and unchanged API coverage (93.31% lines). The disposable database
+suite verified role reassignment invalidation and disabled and deleted
+role denial. Observed session/reset TTL times were 46,615/46,616 ms.
+On final source the full-stack test passed interactive authentication,
+session expiry, six profile role and grant comparisons, navigation,
+analytics and computed colors. First navigation took 58,474 ms. Both
+runners shut down cleanly. Three consecutive Edge development runs and
+one production boundary run passed. Each development run exercised 27
+preference/width combinations and 18 shell checks. The corrected
+screenshot and profile checks are documented in ADMIN_DASHBOARD_ARCHITECTURE.md.
+
+Still pending: real operator provisioning, reset email, authorized profile
+fields and edits, production MFA keys and rotation, administrator recovery
+policy, HTTPS, browser and trusted proxy validation, distributed limiting,
+shared CSRF state, actual metrics and analytics, production activation,
+physical devices and screen reader testing.
+
+## Phase 05 Batch B — finalized
 
 Batch A was pushed to main as ff6f6b871b3b6917c547487eef18d47f6f18d4aa.
-Batch B remains unstaged. Step 5.6 covers isolated authentication, read-only
+Batch B was pushed as c72e25978fe231ceeda74318f21d96764501d174. Step 5.6 covers isolated authentication, read-only
 roles and permissions, and owned session management. The current account
 contract omits name, email and account status. Editing and email delivery
 remain unavailable. Steps 5.7 and 5.8 provide ten metric cards, five

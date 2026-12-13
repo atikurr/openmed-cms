@@ -7,15 +7,16 @@ import {
   ChevronRight,
   CircleUserRound,
   Menu,
-  Moon,
   PanelLeft,
   Search,
 } from "lucide-react";
 import { DropdownMenu, Tooltip } from "radix-ui";
 
+import type { Permission } from "@/lib/contracts";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
+import { ThemeSwitcher } from "./theme";
 import { breadcrumbs } from "./navigation";
 import { AdminSidebar } from "./sidebar";
 import styles from "./shell.module.scss";
@@ -54,9 +55,11 @@ function AdminHeader({
   path,
   compact,
   toggle,
+  grants,
 }: {
   path: string;
   compact: boolean;
+  grants: readonly Permission[];
   toggle: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -84,7 +87,11 @@ function AdminHeader({
           </Button>
         </SheetTrigger>
         <SheetContent className={styles.drawer}>
-          <AdminSidebar path={path} close={() => setOpen(false)} />
+          <AdminSidebar
+            grants={grants}
+            path={path}
+            close={() => setOpen(false)}
+          />
         </SheetContent>
       </Sheet>
       <AdminBreadcrumbs path={path} />
@@ -96,13 +103,7 @@ function AdminHeader({
         >
           <Search size={18} />
         </Button>
-        <Button
-          disabled
-          aria-label="Theme switching unavailable"
-          className="hidden sm:inline-flex"
-        >
-          <Moon size={18} />
-        </Button>
+        <ThemeSwitcher />
         <Button
           disabled
           aria-label="Notifications unavailable"
@@ -157,7 +158,13 @@ function AdminHeader({
   );
 }
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({
+  children,
+  grants = [],
+}: {
+  children: ReactNode;
+  grants?: readonly Permission[];
+}) {
   const path = usePathname();
   const [compact, setCompact] = useState(false);
   return (
@@ -167,10 +174,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
           Skip to workspace
         </a>
         <aside id="sidebar" className={styles.sidebar}>
-          <AdminSidebar path={path} compact={compact} />
+          <AdminSidebar grants={grants} path={path} compact={compact} />
         </aside>
         <div className="min-w-0">
           <AdminHeader
+            grants={grants}
             path={path}
             compact={compact}
             toggle={() => setCompact(!compact)}

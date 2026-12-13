@@ -254,6 +254,24 @@ tests. Real provisioning and delivery need separate approvals.
   Keep encryption keys, database credentials and real operator inputs out
   of the repository, frontend, API responses, logs and test reports.
 
+## Phase 05 authorization and browser state
+
+The frontend validates /me against a strict DTO. Unknown, missing, empty
+or duplicate grants fail closed. The web contract test compares all keys
+with the explicit server catalog. Only server-resolved effective grants
+reach workspace navigation. There is no grant derived from a role label.
+Permission checks support one, all or any known keys. Current navigation
+uses one key per mapped item. Account routes require the authenticated
+owner and remain independent of business grants. Disabled, deleted and
+invalid roles fail server resolution. Role assignment transactions advance
+credential version and revoke sessions.
+
+Hiding a control provides no authorization. Future business pages must
+check access before rendering and require a fresh backend object policy
+for every request. Do not expose protected counts through page props.
+No business routes were added. The only persistent frontend preference
+is appearance. No account permissions are stored as browser authority.
+
 ## Phase 05 Batch B Next.js contract
 
 The disposable runner starts Next development on localhost:3000 and

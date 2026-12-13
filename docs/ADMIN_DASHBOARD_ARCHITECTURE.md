@@ -51,20 +51,18 @@ Next local fonts package Latin Poppins 600 and variable Inter at build
 time. Use system fallbacks for other scripts. Review Bangla typography
 before localization. Tailwind handles composition and responsive utilities.
 SCSS modules own layout. The admin.scss entry uses @use and scopes runtime
-properties to the preview document, including portaled controls. Extend
-the scope deliberately for authenticated routes. _tokens.scss defines
+properties to admin and preview pages, including portaled controls. _tokens.scss defines
 purple, green, lavender, mint, white, accessible green and both text colors,
 surface, background, foreground, muted, primary, secondary, accent, border,
-input, focus, status, sidebar and chart roles. Dark overrides are foundations
-only. The preview mark is illustrative and does not replace an approved logo.
+input, focus, status, sidebar and chart roles. Dark overrides follow the admin preference. The preview mark is illustrative and does not replace an approved logo.
 
 ## Composition and accessibility
 
 The server page passes EmptyState into the interactive AdminShell.
 LoadingState is available for future real loading. AdminHeader contains
-AdminBreadcrumbs, the disclosure controls, a preview menu and disabled
-search, theme and notification controls. AdminSidebar renders the same
-typed data on desktop and mobile. Six groups contain 27 items. Dashboard
+AdminBreadcrumbs, the disclosure controls, an appearance menu and disabled
+search and notification controls. AdminSidebar renders the same
+typed data on desktop and mobile. Six groups contain 27 items. In preview, Dashboard
 alone links to the preview. Other items announce unavailable and have no
 handlers. Permission hints never authorize access. Resolve the longest
 segment-boundary match and supply only human-readable child labels.
@@ -80,7 +78,7 @@ acceptance still requires assistive technology, zoom and device review.
 
 ## Verification and future work
 
-Run `pnpm.cmd --filter web test` for four navigation and four additional admin tests.
+Run `pnpm.cmd --filter web test` for six navigation and seven additional admin tests.
 With Edge installed and no competing Next process, run
 `pnpm.cmd --filter web test:browser` for a temporary loopback server.
 After building, use `pnpm.cmd --filter web test:browser --production`.
@@ -135,5 +133,140 @@ synthetic session by exact ID for rejection testing. The runner removes
 the dependency junction before removing its own directory. Run separately
 from builds and the regular database suite. This is not OS egress isolation.
 
-Batch C remains pending approval for steps 5.9 and 5.10 only.
+Batch C is local and pending owner review.
 No production activation or Phase 06 work is authorized.
+## Admin appearance and access (Phase 05 Batch C)
+
+AdminTheme wraps admin pages and the isolated design preview only. Radix
+radio items support keyboard selection, checkmarks and focus return.
+The root inherits semantic tokens when an admin marker is present, so
+body-level portals receive the same palette. Public pages have no marker.
+This does not modify Phase 08 website themes. No package was added.
+
+The first server render uses system CSS. A layout effect reads only
+`openmed.admin.appearance` (light, dark or system) from local storage.
+Invalid values resolve to system. Storage failures leave tab-local state.
+Media query and storage listeners are removed on unmount. Explicit choices
+may briefly show the OS palette before hydration on slow initial loads.
+No inline bootstrap, CSP exception or account preference API is required.
+
+Calculated text/surface contrast in light and dark respectively is 14.55
+and 15.34 for foreground, 5.74 and 9.62 for muted text, 11.46 and 9.65
+for primary text, 6.22 and 7.97 for error text. Input borders measure
+4.65 and 6.20, focus rings 6.54 and 8.96. These are selected token
+pairs only. Labels, checkmarks and locks convey status independently.
+
+### Navigation inventory
+
+IDs below are documentation slugs derived from the stable display labels.
+A dash means there is no operational route. Locked items appear only
+with the listed key. Analytics and Automation lack an approved key.
+Preview retains all 27 labels separately. Profile is a self-service
+account action outside the inventory at /admin/profile.
+
+| ID | Label | Group | Route | Requirement | State | Scope |
+| --- | --- | --- | --- | --- | --- | --- |
+| dashboard | Dashboard | Overview | /admin/dashboard | MFA session | Isolated | Own workspace |
+| analytics | Analytics | Overview | — | None | Hidden | No approved mapping |
+| pages | Pages | Content management | — | pages.read | Locked | In-scope resources |
+| page-builder | Page Builder | Content management | — | pages.edit | Locked | In-scope resources |
+| services | Services | Content management | — | pages.read | Locked | In-scope resources |
+| technologies | Technologies | Content management | — | pages.read | Locked | In-scope resources |
+| market-access | Market Access | Content management | — | pages.read | Locked | In-scope resources |
+| blog | Blog | Content management | — | pages.read | Locked | In-scope resources |
+| news | News | Content management | — | news.publish | Locked | Approved publication |
+| case-studies | Case Studies | Content management | — | pages.read | Locked | In-scope resources |
+| academy | Academy | Content management | — | pages.read | Locked | In-scope resources |
+| faqs | FAQs | Content management | — | pages.read | Locked | In-scope resources |
+| media-library | Media Library | Content management | — | media.manage | Locked | Approved assets |
+| themes | Themes | Appearance | — | themes.manage | Locked | In-scope resources |
+| navigation | Navigation | Appearance | — | menus.manage | Locked | In-scope resources |
+| header-and-footer | Header and Footer | Appearance | — | settings.manage | Locked | Public settings only |
+| leads-and-crm | Leads and CRM | Business | — | leads.read | Locked | Assigned leads for Support, scoped otherwise |
+| forms | Forms | Business | — | forms.manage | Locked | In-scope resources |
+| campaigns | Campaigns | Business | — | campaigns.manage | Locked | Approved campaign |
+| ai-chatbot | AI Chatbot | AI and marketing | — | chatbot.manage | Locked | Recent authentication and approval |
+| whatsapp | WhatsApp | AI and marketing | — | settings.manage | Locked | Public settings only |
+| seo | SEO | AI and marketing | — | seo.manage | Locked | In-scope resources |
+| automation | Automation | AI and marketing | — | None | Hidden | No approved mapping |
+| users-and-roles | Users and Roles | System | — | users.read | Locked | Read only, no assignment |
+| security | Security | System | /admin/security | MFA session | Isolated | Own sessions |
+| audit-logs | Audit Logs | System | — | audit.read | Locked | In-scope resources |
+| settings | Settings | System | — | settings.manage | Locked | Public settings only |
+
+### Disposable role verification
+
+| Role | Expected | Actual | Visible | Hidden | Locked | Exact keys compared |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| super-admin | 22 | 22 | 25 | 2 | 23 | users.read, users.manage, roles.manage, audit.read, pages.read, pages.edit, pages.publish, media.manage, themes.manage, menus.manage, settings.manage, forms.manage, leads.read, leads.assign, leads.update, leads.export, notes.manage, news.publish, campaigns.manage, seo.manage, knowledge.approve, chatbot.manage |
+| administrator | 12 | 12 | 22 | 5 | 20 | users.read, pages.read, pages.edit, pages.publish, media.manage, themes.manage, menus.manage, settings.manage, forms.manage, news.publish, campaigns.manage, seo.manage |
+| content-editor | 3 | 3 | 12 | 15 | 10 | pages.read, pages.edit, media.manage |
+| seo-manager | 2 | 2 | 11 | 16 | 9 | pages.read, seo.manage |
+| sales-manager | 4 | 4 | 3 | 24 | 1 | leads.read, leads.assign, leads.update, notes.manage |
+| support-agent | 2 | 2 | 3 | 24 | 1 | leads.read, notes.manage |
+
+Hidden includes the two unmapped entries. The role test authenticates
+synthetic fixtures through real password and MFA services, transfers
+ephemeral sessions via private IPC and uses distinct Edge contexts.
+It compares SSR profile keys to the backend matrix and checks navigation,
+report visibility, restricted cards and recent activity. The separate
+main lifecycle performs the interactive login. No role switcher exists.
+
+`pages.read` covers five editorial cards and
+publishing activity. News, media and campaigns use their navigation keys.
+Lead cards and two reports require leads.read. Any future counts must be
+scoped on the server, including Support assignments. Visitor and traffic
+containers never accept data without a contract. Restricted values are
+discarded before rendering. Audit activity requires audit.read. Quick
+actions lead only to the user's own profile and session management.
+
+The protected layout and its three pages set `instant = false`. These
+segments can block for a session check or redirect. Instant validation
+of the denied dashboard previously produced a development console error.
+The browser assertion remains in place. Other routes retain the default.
+
+The final isolated preview copy passed 27 mode/width selections and
+18 light/dark shell checks across the nine widths above. Edge also tested
+keyboard selection, focus return, reload, invalid storage, two-tab sync,
+system changes and reset screen appearance. These combinations apply to
+the preview, not every account state. The earlier authenticated run
+covered nine widths with both system color preferences. The extended
+authenticated report-count and computed color assertions also passed.
+
+### Screenshot isolation
+
+Playwright Core 1.66.0 hides the caret by temporarily setting inline
+styles. During the first dashboard redirect, the inactive sign-in form
+could be visible before React hydrated its email and password inputs.
+In three controlled Edge rounds, the default early screenshot changed
+both input styles and caused three hydration errors during capture.
+No screenshot and caret: "initial" produced no changes or errors. A
+default screenshot after opening and dismissing the hydrated Radix menu
+still mutated both inputs but produced no hydration errors. The original
+failure was timing-dependent. No theme or SSR change was needed.
+
+Use caret: "initial" for every capture. The login test observes input
+style changes and keeps the browser error assertion. The preview waits for
+fonts and a keyboard-dismissed menu to restore focus. The first full-stack
+navigation allows up to 120 seconds for fresh compilation. Subsequent
+navigation keeps its existing timeout.
+
+Use `pnpm.cmd --filter web test:browser` for preference, keyboard and
+responsive checks, then the production variant for boundary checks.
+Screenshots remain under ignored .turbo/admin-review. No account screens
+containing credentials or enrollment material should be captured.
+
+### Profile test scope
+
+The original page-wide role text query reported intermittent ambiguity.
+The failure log did not retain the matched nodes. At 390, 1440 and
+2560 pixels, and in eight additional immediate dashboard-to-profile
+transitions, Edge returned one visible paragraph in a section under main.
+No hidden copy or separate mobile profile was observed. The historical
+second element remains unidentified.
+
+The profile now names its Assigned roles and Effective permissions
+regions via their headings. Both browser suites require exactly one
+visible paragraph with the expected role in the first region. Role
+fixtures compare the list items from the second region to the full
+server matrix. No positional selection or relaxed strictness is used.

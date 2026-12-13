@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 
 import { chromium } from "playwright-core";
+import { verifyRoles, verifyProfile } from "./roles.mjs";
 
 assert(process.send && process.env.OPENMED_DISPOSABLE_UI === "1");
 const receive = once(process, "message");
@@ -24,16 +25,23 @@ const report = (label) => process.send(label);
 const widths = [320, 375, 390, 768, 1024, 1280, 1440, 1920, 2560];
 
 async function responsive(page) {
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 850 });
-    await page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => resolve())),
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    await page.waitForFunction(
+      (mode) => getComputedStyle(document.documentElement).colorScheme === mode,
+      colorScheme,
     );
-    assert(
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 850 });
       await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    );
+        () => new Promise((resolve) => requestAnimationFrame(() => resolve())),
+      );
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
   }
 }
 
@@ -63,7 +71,12 @@ async function lifecycle(page, credentials) {
     await button("Confirm").click();
   }
   report("anonymous guard");
-  await open("dashboard?next=https://example.invalid/");
+  // Only this first visit compiles the protected tree in a fresh Next copy.
+  const started = Date.now();
+  await page.goto(origin + "/admin/dashboard?next=https://example.invalid/", {
+    timeout: 120000,
+  });
+  report("first navigation ms " + (Date.now() - started));
   await at("login");
   await heading("Sign in");
   await responsive(page);
@@ -102,7 +115,7 @@ async function lifecycle(page, credentials) {
   report("enrolled dashboard");
   await page.getByText("View profile").click();
   await heading("Profile");
-  await page.getByText("super-admin", { exact: true }).waitFor();
+  await verifyProfile(page, "super-admin");
   await responsive(page);
   await page.getByText("Manage sessions").click();
   await heading("Account security");
@@ -213,6 +226,7 @@ try {
   await page.goto(origin + "/admin/security");
   await page.waitForURL(origin + "/admin/login?expired=1");
   await page.getByText(/security check expired/).waitFor();
+  await verifyRoles(browser, credentials.fixtures, origin);
   report("complete");
 } catch (error) {
   if (error.message.includes("strict mode")) report("ambiguous locator");

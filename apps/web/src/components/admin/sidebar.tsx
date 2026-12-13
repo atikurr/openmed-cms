@@ -35,7 +35,8 @@ import {
 
 import { Hint } from "@/components/ui/tooltip";
 
-import { activeModule, navigation } from "./navigation";
+import type { Permission } from "@/lib/contracts";
+import { activeModule, navigation, workspaceNavigation } from "./navigation";
 import styles from "./shell.module.scss";
 
 const icons: Record<string, LucideIcon> = {
@@ -70,17 +71,18 @@ const icons: Record<string, LucideIcon> = {
 
 export function AdminSidebar({
   path,
+  grants,
   compact = false,
   close,
 }: {
   path: string;
+  grants: readonly Permission[];
   compact?: boolean;
   close?: () => void;
 }) {
   const workspace = path.startsWith("/admin/");
-  const active = activeModule(
-    workspace && path === "/admin/dashboard" ? "/design-preview" : path,
-  );
+  const groups = workspace ? workspaceNavigation(grants) : navigation;
+  const active = activeModule(path, groups);
   return (
     <>
       <div className={styles.brand} aria-label="OpenMed Solutions">
@@ -94,7 +96,7 @@ export function AdminSidebar({
         )}
       </div>
       <nav aria-label="Main navigation" className={styles.menu}>
-        {navigation.map((group) => {
+        {groups.map((group) => {
           const items = group.items.map((item) => {
             const Icon = icons[item.label];
             const label = item.label + (item.href ? "" : " — unavailable");
@@ -109,7 +111,7 @@ export function AdminSidebar({
                 <Hint label={compact ? label : undefined}>
                   {item.href ? (
                     <a
-                      href={workspace ? "/admin/dashboard" : item.href}
+                      href={item.href}
                       onClick={close}
                       aria-current={active === item ? "page" : undefined}
                       aria-label={label}

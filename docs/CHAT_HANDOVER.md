@@ -2,10 +2,22 @@
 
 ## Resume here
 
-## Phase 05 Batch B — owner review pending
+Phase 05 is technically accepted in isolation. See PROJECT_PROGRESS.md for evidence and
+ADMIN_DASHBOARD_ARCHITECTURE.md for the six-role matrix. No new packages
+or business routes were needed. The full-stack suite requires exclusive
+use of localhost ports 3000, 5000 and the isolated MongoDB port 37017.
+Never reuse another server, stop unrelated processes or send test
+credentials to an unverified API. Keep the owned runner separate from
+builds. The Edge login screenshots contain empty disabled fields only.
 
-Start from ff6f6b871b3b6917c547487eef18d47f6f18d4aa plus the local
-unstaged changes. Review steps 5.6–5.8 before committing. See
+Final checks passed after the screenshot and profile test corrections.
+Keep operational activation separately blocked. Phase 06 steps 6.1–6.4
+are authorized locally only after Git synchronization. Retain revision
+integrity before enabling writes. Later steps are outside this approval.
+
+## Phase 05 Batch B — historical checkpoint
+
+Batch B was finalized as c72e25978fe231ceeda74318f21d96764501d174. See
 ADMIN_DASHBOARD_ARCHITECTURE.md for the isolated browser procedure and
 PROJECT_PROGRESS.md for current evidence. Use only the guarded runner.
 Run test:database and test:full-stack separately. The full-stack suite
@@ -17,8 +29,7 @@ the fixed login redirect, server guards, current-session cookie clearing
 and rejection of stale cookies without replaying mutations. Profile edits,
 real metrics, production security infrastructure, real provisioning and
 email delivery remain pending. No changes to RBAC grants or indexes.
-Wait for owner approval before 5.9 theme switching or 5.10 permission
-navigation. Phase 06 is outside this scope.
+Steps 5.9 and 5.10 were subsequently authorized for local work. Phase 06 is outside this scope.
 
 ## Phase 05 Batch A — accepted
 

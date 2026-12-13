@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { workspaceNavigation } from "../src/components/admin/navigation.ts";
+
+const review = fileURLToPath(
+  new URL("../../../.turbo/admin-review/", import.meta.url),
+);
+
+async function dashboardImages(page) {
+  await mkdir(review, { recursive: true });
+  assert.equal(new URL(page.url()).pathname, "/admin/dashboard");
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const device = width === 390 ? "mobile" : "desktop";
+      await page.screenshot({
+        caret: "initial",
+        path: review + device + "-" + colorScheme + ".png",
+        fullPage: true,
+      });
+    }
+  }
+}
+
+export async function verifyProfile(page, slug) {
+  const main = page.getByRole("main");
+  const assigned = main.getByRole("region", {
+    name: "Assigned roles",
+    exact: true,
+  });
+  const role = assigned
+    .getByRole("paragraph")
+    .and(assigned.getByText(slug, { exact: true }));
+  await role.waitFor({ state: "visible" });
+  assert.equal(await role.count(), 1);
+  const permissions = main.getByRole("region", {
+    name: "Effective permissions",
+    exact: true,
+  });
+  await permissions.getByRole("list").waitFor({ state: "visible" });
+  return permissions.getByRole("listitem").allTextContents();
+}
+
+export async function verifyRoles(browser, fixtures, origin) {
+  assert.equal(fixtures.length, 6);
+  for (const { slug, token, expected } of fixtures) {
+    const context = await browser.newContext({
+      reducedMotion: "reduce",
+      viewport: { width: 1440, height: 900 },
+    });
+    try {
+      await context.route("**/*", (route) =>
+        [origin, "http://localhost:5000"].includes(
+          new URL(route.request().url()).origin,
+        )
+          ? route.continue()
+          : route.abort(),
+      );
+      await context.addCookies([
+        {
+          name: "openmed_dev_session",
+          value: token,
+          url: origin,
+          httpOnly: true,
+          sameSite: "Lax",
+        },
+      ]);
+      const page = await context.newPage();
+      await page.goto(origin + "/admin/profile");
+      const actual = await verifyProfile(page, slug);
+      assert.deepEqual(actual.sort(), [...expected].sort());
+      await page.goto(origin + "/admin/dashboard");
+      await page
+        .getByRole("heading", { name: "Dashboard", exact: true })
+        .waitFor();
+      const nav = page.locator("aside nav");
+      const labels = await nav
+        .locator("li [aria-label]")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("aria-label")),
+        );
+      const items = workspaceNavigation(expected).flatMap(
+        (group) => group.items,
+      );
+      assert.deepEqual(
+        labels,
+        items.map((item) => item.label + (item.href ? "" : " — unavailable")),
+      );
+      assert.equal(await nav.locator("a").count(), 2);
+      const reporting = await page
+        .getByText("Reporting unavailable", { exact: true })
+        .count();
+      const reports =
+        1 +
+        Number(expected.includes("pages.read")) +
+        2 * Number(expected.includes("leads.read")) +
+        Number(expected.includes("campaigns.manage"));
+      assert.equal(reporting, reports);
+      const restricted = await page
+        .getByText("Access restricted", { exact: true })
+        .count();
+      const allowedCounts = {
+        "super-admin": 9,
+        administrator: 7,
+        "content-editor": 6,
+        "seo-manager": 5,
+        "sales-manager": 2,
+        "support-agent": 2,
+      };
+      assert.equal(restricted, 9 - allowedCounts[slug]);
+      assert.equal(
+        await page.getByText("Activity feed unavailable").count(),
+        Number(expected.includes("audit.read")),
+      );
+      if (slug === "super-admin") await dashboardImages(page);
+      if (slug === "support-agent")
+        await page.screenshot({
+          caret: "initial",
+          path: review + "filtered.png",
+        });
+      process.send(
+        "verified " +
+          slug +
+          " visible " +
+          items.length +
+          " denied metrics " +
+          restricted,
+      );
+    } finally {
+      await context.close();
+    }
+  }
+}

@@ -357,11 +357,11 @@ Build a professional SaaS-style administration interface.
 - [x] 5.3 Dashboard layout
 - [x] 5.4 Sidebar
 - [x] 5.5 Header and breadcrumbs
-- [ ] 5.6 Profile settings (isolated sign-in and read-only profile verified locally, editing deferred)
-- [ ] 5.7 Dashboard cards (local foundation verified, awaiting review)
-- [ ] 5.8 Analytics and data tables (local foundation verified, live metrics unavailable)
-- [ ] 5.9 Dark and light mode
-- [ ] 5.10 Permission-based navigation
+- [x] 5.6 Profile settings (isolated sign-in and read-only profile verified locally, editing deferred)
+- [x] 5.7 Dashboard cards (foundation finalized, operational sources pending)
+- [x] 5.8 Analytics and data tables (foundation finalized, live metrics unavailable)
+- [x] 5.9 Light, dark and system mode (verified in isolation)
+- [x] 5.10 Permission-based navigation (verified in isolation)
 
 ## Deliverables
 
@@ -374,6 +374,8 @@ Build a professional SaaS-style administration interface.
 - Permission-aware interface
 
 Dashboard statistics must use actual available data.
+Phase 05 acceptance is limited to isolated functionality and foundations.
+Profile editing, production activation and live data integrations remain pending.
 
 ---
 

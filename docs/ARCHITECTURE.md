@@ -1158,6 +1158,10 @@ Batch B adds guarded dashboard, profile and security routes. Only the
 isolated full-stack runner can complete sign-in. Default and production
 startup redirect protected requests to the inactive login interface.
 Metrics and analytics are unavailable until authorized sources exist.
+Batch C adds admin-only light, dark and system preferences and filters
+workspace navigation by validated effective permissions. Public site
+themes remain separate. Account actions require server authentication.
+Future business operations must enforce backend scope and ownership.
 
 ## Phase 04 authentication boundary
 
