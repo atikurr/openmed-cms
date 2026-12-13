@@ -1,4 +1,5 @@
 
+import { loggerMiddleware } from "./middlewares/logger.middleware.js";
 import express from "express";
 import type { Application } from "express";
 
@@ -56,6 +57,7 @@ app.set(
 // ==========================================
 
 app.use(requestIdMiddleware);
+app.use(loggerMiddleware);
 
 // ==========================================
 // SECURITY HEADERS

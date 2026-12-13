@@ -24,6 +24,7 @@
       "env": [
         "NODE_ENV",
         "PORT",
+        "LOG_LEVEL",
         "CLIENT_URL",
         "NEXT_PUBLIC_API_URL"
       ]

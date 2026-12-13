@@ -1,4 +1,5 @@
 
+import { logger } from "../config/logger.js";
 import type { ErrorRequestHandler } from "express";
 
 import { HTTP_STATUS } from "../constants/app.constants.js";
@@ -97,7 +98,7 @@ export const errorMiddleware: ErrorRequestHandler = (
     !appError.isOperational ||
     appError.statusCode >= 500
   ) {
-    console.error("Application error", {
+    logger.error({
       requestId: res.locals.requestId,
 
       code: appError.code,
@@ -105,7 +106,7 @@ export const errorMiddleware: ErrorRequestHandler = (
       statusCode: appError.statusCode,
 
       isOperational: appError.isOperational,
-    });
+    }, "Application error");
   }
 
   // Hide internal application errors.

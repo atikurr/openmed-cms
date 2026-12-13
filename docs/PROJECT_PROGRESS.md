@@ -2,12 +2,11 @@
 
 ## Baseline on 2026-12-13
 
-Branch `main` at `c4a8ec3` (feat(api): implement security middleware and regression tests).
-The working tree was clean before documentation setup. The local origin/main
-reference matched HEAD. The last successful push was previously reported.
+Documentation commit `86fb51b` was pushed to origin/main after the security
+baseline `c4a8ec3`. Step 2.8 is verified locally and awaits Git approval.
 
 The project owner counts **2 of 23 phases** through core environment setup.
-Phase 02 has **7 of 10 steps complete (70%)**. Counts measure milestones,
+Phase 02 has **8 of 10 steps complete (80%)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
 
 ## Completed work and evidence
@@ -23,8 +22,25 @@ not engineering effort. Phase 01 still has open documentation and audit work.
 | 2.5 | Standard responses and pagination | 579fcee |
 | 2.6 | Centralized error handling and safe responses | bc72df4 |
 | 2.7 | Security middleware and regression script | c4a8ec3 |
+| 2.8 | Structured logging and sensitive field exclusion | Local implementation and regression results below |
 
 ## Verification record
+
+### Step 2.8 local checks on 2026-12-13
+
+- Node.js 22.23.3 with pnpm 11.13.1. Registry latest MIT packages pinned
+  to pino 10.4.0, pino-http 11.0.0 (requires pino ^10.0.0) and development
+  dependency pino-pretty 13.2.0. Engine-strict installation succeeded.
+- Typecheck, lint and build each passed for 2/2 apps. The web build needed
+  Google Fonts access. The final rerun reused the successful web cache.
+- Security regression passed 14/14. Logging regression passed all three
+  groups covering modes and filtering, HTTP and privacy, and lifecycle.
+  The new script also passed standalone strict TypeScript and ESLint checks.
+- Isolated loopback tests used synthetic credentials, mocked Mongoose methods
+  and an in-process shutdown signal. Live Atlas and full shutdown verification
+  remain separate. Git whitespace and environment path checks passed.
+
+### Prior baseline
 
 Previously verified results supplied by the project owner at the baseline
 
@@ -46,8 +62,8 @@ covered paths only. Application checks were not rerun during documentation setup
 - Step 1.8 has evidence for template tracking, initial commit and prior push.
   Final workspace cleanup verification, remaining documentation, final secret
   exclusion audit and repository privacy verification remain open.
-- **2.8 Professional Pino Logging System** is approved for local implementation.
-- 2.9 Swagger/OpenAPI documentation and 2.10 backend foundation testing
-  (Postman testing in the roadmap) remain pending.
+- Obtain approval before committing and pushing Step 2.8.
+- 2.9 Swagger/OpenAPI documentation and 2.10 Postman testing and broader
+  backend foundation testing remain pending.
 - Follow [the roadmap](MASTER_ROADMAP.md) for phases 03–21 including 13A.
   See [handover](CHAT_HANDOVER.md) for deferred work and decisions.

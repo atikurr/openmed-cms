@@ -347,6 +347,10 @@ provide meaningful separation of responsibilities.
 
     HTTP Request
          |
+    Server-generated request ID
+         |
+    HTTP logging middleware (completion or abort)
+         |
     Security Middleware
          |
     Rate Limiting
@@ -372,6 +376,22 @@ protected endpoints.
 
 Public endpoints must still enforce input validation,
 appropriate rate limits, and data access restrictions.
+
+#### API logging
+
+Pino emits JSON to stdout in production. Development uses pino-pretty.
+LOG_LEVEL accepts trace, debug, info, warn, error, fatal or silent.
+The default is info except in tests, which default to silent. Invalid
+configuration emits a synchronous fatal record with field names to stderr
+before startup exits.
+
+pino-http reuses the trusted request ID. Completion events contain the method,
+allowlisted route, status when available and duration in milliseconds.
+Success uses info, 4xx and client aborts use warn, and 5xx uses error.
+Unknown paths map to unclassified. Extend LOG_ROUTES only with safe static
+labels. Never include raw URLs, headers, query values, payloads or customer data.
+Use fixed LOG_MESSAGES and allowlisted fields. Log safe error codes only.
+Application error events share the request ID with HTTP summaries.
 
 ### 8.4 Planned Backend Modules
 
@@ -980,6 +1000,7 @@ Implemented and previously verified:
 - Standard 404 response
 - Request IDs, Helmet, CORS, rate limits, request validation and JSON controls
 - API security regression script with 14 previously passing cases
+- Pino lifecycle and HTTP logging with isolated logging regression tests
 - Frontend and backend lint checks
 - Frontend and backend production builds
 - Git remote configuration

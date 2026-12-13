@@ -5,11 +5,11 @@
 Open `C:\Projects\openmed-cms` on Windows. Repository
 [atikurr/openmed-cms](https://github.com/atikurr/openmed-cms.git).
 Read [AGENTS.md](../AGENTS.md) and [progress](PROJECT_PROGRESS.md).
-Check current Git status and history against the last verified application
-commit `c4a8ec3` on main. Preserve any uncommitted documentation work.
+Check Git status and history against documentation commit `86fb51b` pushed
+to main after `c4a8ec3`. Preserve local Step 2.8 changes.
 
-Phase 02 is complete through 2.7. Step 2.8 is approved for local
-implementation only. Request separate approval for its commit and push.
+Phase 02 is complete through 2.8 (8/10). Wait for approval before committing
+or pushing Step 2.8. Step 2.9 Swagger/OpenAPI needs separate authorization.
 
 ## Architecture and current behavior
 
@@ -21,7 +21,7 @@ implementation only. Request separate approval for its commit and push.
   src/server.ts manages startup and shutdown. src/config/database.ts
   handles MongoDB connectivity. GET /api/v1/health reports liveness and
   GET /api/v1/health/ready checks readiness.
-- Preserve src/app.ts order. Server-generated request ID precedes Helmet,
+- Preserve src/app.ts order. Server-generated request ID precedes Pino HTTP logging, Helmet,
   Vary Origin, strict CORS, global rate limiting, content-type checks,
   strict size-limited JSON parsing with inflation disabled, versioned routes,
   404 handling and centralized error handling. Reusable Zod validation and
@@ -31,16 +31,22 @@ implementation only. Request separate approval for its commit and push.
   coverage. Phase 01 core setup counts toward the owner’s milestone total
   while roadmap step 1.8 remains open.
 
-## Next approved work
+## Logging maintenance
 
-For 2.8, review console calls under apps/api/src in server.ts, config/env.ts,
-config/database.ts and middlewares/error.middleware.ts. Pino is absent from
-the API manifest at the baseline. Verify compatibility first. Plan structured
-events with existing request IDs and safe fields. Keep request bodies,
-credentials, cookies, tokens, connection strings and private data out of logs.
-Verify redaction, correlation and unchanged API behavior. Follow the checks
-in AGENTS.md including the standalone regression command. Record actual
-results and update both progress and handover before requesting Git approval.
+Use src/config/logger.ts with the message and route allowlists in
+src/constants/logger.constants.ts. See architecture section 8.3 for LOG_LEVEL,
+output formats and privacy rules. New routes default to unclassified.
+Never log raw errors, URLs, headers, payloads or credentials.
+
+From apps/api run both regression commands after relevant changes
+
+```powershell
+pnpm.cmd exec tsx scripts/security-regression.ts
+pnpm.cmd exec tsx scripts/logging-regression.ts
+```
+
+The logging script runs isolated subprocesses with synthetic input and mocks
+database calls. See the progress record for results and verification limits.
 
 ## Deferred work and decisions
 

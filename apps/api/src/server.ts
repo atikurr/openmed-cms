@@ -1,4 +1,5 @@
 
+import { logger } from "./config/logger.js";
 import type { Server } from "node:http";
 
 import app from "./app.js";
@@ -26,10 +27,10 @@ const shutdown = async (
 
   isShuttingDown = true;
 
-  console.log(`${signal} received. Shutting down...`);
+  logger.info({ signal }, "Shutdown started");
 
   const timeout = setTimeout(() => {
-    console.error("Forced server shutdown");
+    logger.fatal("Shutdown timed out");
     process.exit(1);
   }, APP_CONSTANTS.SHUTDOWN_TIMEOUT_MS);
 
@@ -50,16 +51,16 @@ const shutdown = async (
         });
       });
 
-      console.log("HTTP server closed successfully");
+      logger.info("HTTP server closed");
     }
 
     await disconnectDatabase();
 
-    console.log("Application closed successfully");
+    logger.info("Shutdown complete");
 
     process.exitCode = exitCode;
-  } catch {
-    console.error("Application shutdown failed");
+  } catch (err) {
+    logger.error({ err }, "Shutdown failed");
 
     process.exitCode = 1;
   } finally {
@@ -73,7 +74,7 @@ const shutdown = async (
 
 const startServer = async (): Promise<void> => {
   try {
-    console.log("Connecting to MongoDB...");
+    logger.info("Database connecting");
 
     await connectDatabase();
 
@@ -87,51 +88,16 @@ const startServer = async (): Promise<void> => {
 
     // Handle server startup errors
     server.on("error", (error: NodeJS.ErrnoException) => {
-      console.error("Failed to start API server");
-
-      console.error(
-        "Error Code:",
-        error.code ?? "UNKNOWN_ERROR",
-      );
-
-      if (env.NODE_ENV === "development") {
-        console.error("Error Message:", error.message);
-      }
-
-      if (error.code === "EADDRINUSE") {
-        console.error(
-          `Port ${env.PORT} is already in use.`,
-        );
-      }
-
-      if (error.code === "EACCES") {
-        console.error(
-          `Permission denied for port ${env.PORT}.`,
-        );
-      }
-
+      logger.error({ err: error, port: env.PORT }, "Server listen failed");
       void shutdown("SERVER_ERROR", 1);
     });
 
     // Log only after successful server startup
     server.once("listening", () => {
-      console.log("=================================");
-      console.log(APP_CONSTANTS.NAME);
-      console.log(`Environment: ${env.NODE_ENV}`);
-      console.log(`Server: http://localhost:${env.PORT}`);
-
-      console.log(
-        `Health: http://localhost:${env.PORT}${APP_CONSTANTS.API_PREFIX}/health`,
-      );
-
-      console.log(
-        `Readiness: http://localhost:${env.PORT}${APP_CONSTANTS.API_PREFIX}/health/ready`,
-      );
-
-      console.log("=================================");
+      logger.info({ port: env.PORT }, "Server listening");
     });
-  } catch {
-    console.error("Application startup failed");
+  } catch (err) {
+    logger.fatal({ err }, "Startup failed");
 
     await shutdown("STARTUP_ERROR", 1);
   }

@@ -1,5 +1,7 @@
 
 import "dotenv/config";
+import { pino } from "pino";
+import { LOG_LEVELS } from "../constants/logger.constants.js";
 import { z } from "zod";
 
 // ==========================================
@@ -29,6 +31,8 @@ const envSchema = z
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
+
+    LOG_LEVEL: z.enum(LOG_LEVELS).optional(),
 
     PORT: z.coerce
       .number()
@@ -77,12 +81,11 @@ const envSchema = z
 const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
-  console.error(
-    "Invalid environment configuration:",
-    result.error.issues.map((issue) => ({
-      field: issue.path.join("."),
-      message: issue.message,
-    })),
+  // Validation runs before the configured logger can be initialized.
+  const bootstrap = pino({ base: null }, pino.destination({ dest: 2, sync: true }));
+  bootstrap.fatal(
+    { fields: result.error.issues.map((issue) => issue.path[0]) },
+    "Invalid environment configuration",
   );
 
   process.exit(1);

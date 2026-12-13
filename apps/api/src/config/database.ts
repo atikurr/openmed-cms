@@ -1,4 +1,5 @@
 
+import { logger } from "./logger.js";
 import mongoose from "mongoose";
 
 import { env } from "./env.js";
@@ -19,24 +20,9 @@ export const connectDatabase = async (): Promise<void> => {
       autoCreate: env.NODE_ENV !== "production",
     });
 
-    console.log("MongoDB connected successfully");
+    logger.info("Database connected");
   } catch (error: unknown) {
-    console.error("MongoDB connection failed");
-
-    // Development-only error diagnostics
-    if (
-      env.NODE_ENV === "development" &&
-      error instanceof Error
-    ) {
-      console.error("Error Name:", error.name);
-
-      const safeMessage = error.message.replace(
-        /mongodb(?:\+srv)?:\/\/[^\s]+/gi,
-        "[REDACTED_MONGODB_URI]",
-      );
-
-      console.error("Error Message:", safeMessage);
-    }
+    logger.error({ err: error }, "Database connection failed");
 
     // Preserve the original error
     throw new Error("Database connection failed", {
@@ -49,7 +35,7 @@ export const connectDatabase = async (): Promise<void> => {
 export const disconnectDatabase = async (): Promise<void> => {
   await mongoose.disconnect();
 
-  console.log("MongoDB disconnected successfully");
+  logger.info("Database disconnected");
 };
 
 // Check MongoDB connection state
