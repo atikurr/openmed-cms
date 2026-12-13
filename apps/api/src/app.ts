@@ -1,12 +1,6 @@
 
 import express from "express";
-
-import type {
-  Application,
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import type { Application } from "express";
 
 import cors from "cors";
 import helmet from "helmet";
@@ -20,7 +14,17 @@ import {
   RATE_LIMIT_CONSTANTS,
 } from "./constants/app.constants.js";
 
+import { ERROR_CODES } from "./constants/error.constants.js";
+
 import { sendError } from "./utils/api-response.js";
+
+import {
+  notFoundMiddleware,
+} from "./middlewares/not-found.middleware.js";
+
+import {
+  errorMiddleware,
+} from "./middlewares/error.middleware.js";
 
 import apiRouter from "./routes/index.js";
 
@@ -80,10 +84,12 @@ app.use(
     legacyHeaders: false,
 
     handler: (_req, res): void => {
+      res.setHeader("Cache-Control", "no-store");
+
       sendError(
         res,
         HTTP_STATUS.TOO_MANY_REQUESTS,
-        "TOO_MANY_REQUESTS",
+        ERROR_CODES.TOO_MANY_REQUESTS,
         "Too many requests. Try again later.",
       );
     },
@@ -114,73 +120,16 @@ app.use(
 app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 
 // ==========================================
-// NOT FOUND HANDLER
+// NOT FOUND MIDDLEWARE
 // ==========================================
 
-app.use((_req: Request, res: Response): void => {
-  sendError(
-    res,
-    HTTP_STATUS.NOT_FOUND,
-    "NOT_FOUND",
-    "The requested resource was not found.",
-  );
-});
+app.use(notFoundMiddleware);
 
 // ==========================================
-// GLOBAL ERROR HANDLER
+// GLOBAL ERROR MIDDLEWARE
 // ==========================================
 
-app.use(
-  (
-    error: unknown,
-    _req: Request,
-    res: Response,
-    next: NextFunction,
-  ): void => {
-    if (res.headersSent) {
-      next(error);
-      return;
-    }
-
-    const status =
-      typeof error === "object" &&
-      error !== null &&
-      "status" in error
-        ? error.status
-        : HTTP_STATUS.INTERNAL_SERVER_ERROR;
-
-    if (status === HTTP_STATUS.BAD_REQUEST) {
-      sendError(
-        res,
-        HTTP_STATUS.BAD_REQUEST,
-        "BAD_REQUEST",
-        "Invalid request.",
-      );
-
-      return;
-    }
-
-    if (status === HTTP_STATUS.PAYLOAD_TOO_LARGE) {
-      sendError(
-        res,
-        HTTP_STATUS.PAYLOAD_TOO_LARGE,
-        "PAYLOAD_TOO_LARGE",
-        "Request body is too large.",
-      );
-
-      return;
-    }
-
-    console.error("Unhandled application error");
-
-    sendError(
-      res,
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      "INTERNAL_SERVER_ERROR",
-      "An unexpected error occurred.",
-    );
-  },
-);
+app.use(errorMiddleware);
 
 // ==========================================
 // EXPORT APPLICATION
