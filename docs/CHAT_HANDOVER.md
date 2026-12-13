@@ -5,14 +5,16 @@
 Open `C:\Projects\openmed-cms` on Windows. Repository
 [atikurr/openmed-cms](https://github.com/atikurr/openmed-cms.git).
 Read [AGENTS.md](../AGENTS.md) and [progress](PROJECT_PROGRESS.md).
-Check Git status and history. The Step 3.1 commit follows `8b3d5fa`
-and is titled `feat(api): validate MongoDB configuration and database identity`.
-
-Phase 02 is accepted (10/10). Read [the corrected Phase 03 plan](DATABASE_ARCHITECTURE.md).
-Step 3.1 is complete (1/8). All 116 Vitest tests and three regression
-suites passed on final review. Step 3.2 requires separate authorization.
-The exact 21 approved block labels are in DATABASE_ARCHITECTURE.md.
-No block or business model has been implemented.
+Check Git status against the accepted Step 3.1 baseline a9fd490.
+Phase 02 is accepted (10/10). Phase 03 has two completed steps of eight.
+Step 3.2 is complete. Query updates and bulk writes are blocked.
+Review apps/api/src/modules/auth and tests/unit/auth.test.ts in the API
+workspace against [the database contract](DATABASE_ARCHITECTURE.md).
+All 165 Vitest tests, three regression suites and static/build checks
+passed. See PROJECT_PROGRESS.md for coverage and offline limits.
+The eight models include embedded recovery codes. No live connection,
+index deployment, seed, API, cryptographic service or account creation
+was performed. Reserve runtime enforcement for Phase 04. Continue only within authorized scope. Preserve the 21 approved block labels.
 
 The isolated Step 3.1 development preflight verified identity, TLS, ping,
 readiness 200, disconnect and readiness 503. Both automatic creation flags
@@ -69,7 +71,7 @@ database calls. See the progress record for results and verification limits.
 ## Historical Step 2.10 verification
 
 See architecture sections 23.1 and 23.2 for commands and Postman setup.
-The 55 Vitest tests, all three regression suites, Newman run and static
+In Phase 02 the 55 Vitest tests, all three regression suites, Newman run and static
 checks passed. See PROJECT_PROGRESS.md for exact coverage and security
 findings. Keep the corrected readiness service field and maximum page
 behavior. Test configuration includes the regression scripts. Production

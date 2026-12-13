@@ -2,12 +2,44 @@
 
 ## Baseline on 2026-12-13
 
-Phase 03 has **1 of 8 steps complete**. The Step 3.1 completion commit
+Phase 03 has **2 of 8 steps complete**. The Step 3.1 completion commit
 follows `8b3d5fa` and is titled `feat(api): validate MongoDB configuration and database identity`.
 
 Counting core environment setup as agreed, **3 of 23 phase milestones**
 have been reached. Phase 02 is **complete (10/10)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
+
+## Step 3.2 final verification
+
+The offline update regression reproduced a credential format bypass.
+Authentication models now reject query updates, replacements, bulk writes,
+insertMany and distinct. The mocked driver received no invalid update.
+Fresh Vitest and coverage runs passed 165/165 including 49 auth cases.
+V8 statements 87.97%, branches 84.95%, functions 84.61%, lines 88.58%.
+All regression groups and static checks passed, including the build
+(web cached). No live database operations. Earlier results follow.
+
+## Step 3.2 local review on 2026-12-13
+
+Baseline a9fd490. Eight authentication models include embedded recovery
+codes. No runtime routes, provisioning, database connection or index rollout.
+The original review preceded update hardening.
+
+- Monorepo typecheck, lint and build passed (2/2 each, web cached).
+  Dedicated API typecheck:tests and lint:tests passed.
+- Both test and test:coverage passed 164/164 (144 unit including 48 new
+  authentication tests, 20 integration). Security 14/14, logging 3/3
+  groups and OpenAPI 6/6 scenarios passed via test:regression.
+- Tests used synthetic data, document validation, mocked query execution
+  and index inspection. No live uniqueness, TTL, permissions, concurrency
+  or relationship enforcement was verified.
+
+| V8 metric | Step 3.1 | Step 3.2 | Change (percentage points) |
+|---|---|---|---|
+| Statements | 84.30% | 87.77% (481/548) | +3.47 |
+| Branches | 83.94% | 85.35% (303/355) | +1.41 |
+| Functions | 78.57% | 84.15% (85/101) | +5.58 |
+| Lines | 84.53% | 88.43% (451/510) | +3.90 |
 
 ## Completed work and evidence
 
@@ -192,7 +224,7 @@ covered paths only. Application checks were not rerun during documentation setup
 - Step 1.8 has evidence for template tracking, initial commit and prior push.
   Final workspace cleanup verification, remaining documentation, final secret
   exclusion audit and repository privacy verification remain open.
-- Step 3.2 has not started. The owner supplied the 21 exact block labels
+- Step 3.2 offline models are complete. The owner supplied the 21 exact block labels
   recorded in DATABASE_ARCHITECTURE.md. Production
   infrastructure, restore drills, retention and operational testing remain open.
 - Follow [the roadmap](MASTER_ROADMAP.md) for phases 03–21 including 13A.

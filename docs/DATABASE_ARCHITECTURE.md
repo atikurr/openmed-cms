@@ -1,9 +1,9 @@
 # OpenMed CMS database architecture
 
 Phase 03 is approved in principle with the owner's corrections. Step 3.1
-is complete. Sections 3.2–3.8 are design requirements
-and proposals for review. No business collections, indexes, authentication
-endpoints or seed data are delivered by this step.
+is complete. Step 3.2 has completed offline authentication schemas.
+Sections 3.3–3.8 remain plans. No database objects have been provisioned
+by the model work.
 
 ## Permanent database safety policy
 
@@ -98,31 +98,98 @@ requires state 1 and both matching names. It returns 503 when the handle
 is missing or mismatched. Liveness remains independent. This is a state
 check, not a database ping. Connection errors use a fixed safe message.
 
-## 3.2 Authentication and authorization (P0, plan only)
+## 3.2 Authentication and authorization (P0)
 
-- `users` holds normalized unique email, display name, protected Argon2id
-  hash, status, role IDs, email verification and password-change timestamps.
-  No public admin registration. Account provisioning belongs to Phase 04.
-- `roles` has a unique slug, protected system flag and permission IDs.
-  `permissions` has a unique resource/action key. Preserve Super Admin,
-  Administrator, Content Editor, SEO Manager, Sales Manager and Support Agent.
-  Deny by default. Recheck granular permissions and resource scope server-side.
-- `sessions` references users and stores unique token digests, issued time,
-  last activity, idle and absolute expiry, rotation and revocation metadata.
-  Rotate on sign-in and privilege changes. Revoke on logout, credential
-  reset or suspension. Enforce expiry on access independent of TTL cleanup.
-  Use secure HttpOnly cookies, appropriate SameSite and CSRF controls.
-  Final session storage selection remains a Phase 04 decision.
-- Proposed `passwordResets` stores a single-use token digest, user ID,
-  expiry and consumption time. Rate-limit requests and consume atomically.
-  Protect MFA enrollment, changes and removal with reauthentication.
-  Keep encrypted MFA secrets separate from keys. Store one-way digests of
-  single-use recovery codes, invalidate replaced codes and audit recovery.
-  Never return credential material in ordinary projections.
-- Proposed `loginHistory` and `auditLogs` record minimized events, outcome,
-  time and safe context. Index user or actor with time. Restrict access
-  and approve retention. Test reset replay, MFA recovery, role escalation,
-  stale sessions, login throttling and secret exclusion.
+### Local persistence contract
+
+The models in apps/api/src/modules/auth use ObjectId primary keys and
+explicit collections. Mutable records have createdAt and updatedAt.
+Events have createdAt only. All index entries below are declarations.
+Automatic creation, indexing and command buffering are disabled on these
+schemas. Importing them does not open a connection.
+
+| Collection | Fields and relationships | Declared indexes |
+|---|---|---|
+| users | Trimmed displayName (1–100), lowercase trimmed email (max 254), Argon2id passwordHash, up to 32 distinct roleIds → roles, status (disabled by default, active or suspended), emailVerifiedAt, passwordChangedAt, lastLoginAt, credentialVersion starting at 1 | unique email, (roleIds, status) |
+| roles | name, immutable kebab-case slug and isSystem flag, up to 512 distinct permissionIds → permissions | unique slug |
+| permissions | Immutable key and isSystem flag, optional description up to 240 characters | unique key |
+| sessions | userId → users, tokenHash, credentialVersion, lastActivityAt, idleExpiresAt, immutable absoluteExpiresAt, optional revokedAt and deviceClass | unique tokenHash, (userId, revokedAt, idleExpiresAt), absoluteExpiresAt TTL 0 |
+| passwordResets | userId → users, tokenHash, immutable expiresAt, optional consumedAt | unique tokenHash, (userId, consumedAt), expiresAt TTL 0 |
+| mfaCredentials | userId → users, pending or verified state, verifiedAt, encryptedTotp, recoveryCodes | unique userId |
+| loginHistory | Optional userId → users (required on success), success or failure, failureCategory on failure only, optional deviceClass, UUIDv4 requestId | (userId, createdAt descending), requestId |
+| auditLogs | Optional actorId → users, action, resourceType, resourceId (ObjectId), UUIDv4 requestId, success/denied/failure, optional metadata | (actorId, createdAt descending), (resourceType, resourceId, createdAt descending), requestId |
+
+Roles and permissions are shared independently of accounts. The six reserved
+definitions are Super Admin, Administrator, Content Editor, SEO Manager,
+Sales Manager and Support Agent. Custom roles use other slugs. Permission
+keys and audit actions use resource.action with two lowercase snake_case
+segments of at most 48 characters each. The audit resource must match.
+No roles, permissions or users are provisioned.
+
+Separate session and reset records allow multiple issuances and independent
+expiry. Activity cannot precede creation or follow revocation. Idle expiry
+must follow activity and cannot exceed the absolute deadline. Reset
+consumption must fall within the lifetime, excluding expiry.
+
+MFA material has a narrower read boundary than the user profile. One
+enrollment embeds an AES-256-GCM envelope (base64url ciphertext, 12-byte
+nonce, 16-byte tag and positive keyVersion) and up to 20 recovery entries
+(Argon2id codeHash and optional consumedAt). Embedding supports atomic
+single-document consumption and set replacement. Only verified enrollment
+can carry codes. Optimistic concurrency is enabled on this document.
+
+Events have separate query and retention needs. Device metadata is limited
+to desktop, mobile, tablet or unknown. Failure categories are credentials,
+account, mfa, rate_limit or other. Audit metadata allows only channel
+(admin or system) and reason (policy, user_request, security or maintenance).
+No raw IPs, headers, error text or arbitrary payloads. Approve retention,
+reader permissions and controlled disposal separately for each stream.
+No retention duration is assumed.
+
+### Enforcement boundaries and Phase 04 obligations
+
+- The strict Zod profile input accepts displayName only. The output parser
+  emits only string id and displayName. Use explicit mapping from _id.
+  Never bind client payloads to models or accept query operators from clients.
+  No public administrator registration. Internal Mongoose types and document
+  validation govern storage. Hash and encryption format checks cannot prove
+  cryptographic strength or provenance.
+- Default selection and normal JSON/object transforms exclude hashes,
+  credential versions and MFA material. Lean find operations force positive
+  projections and reject protected paths and expressions. Aggregations
+  originating on these models are blocked. Repositories must prohibit raw
+  driver access, projection overrides, distinct on secrets, unreviewed
+  populate or cross-collection lookups, disabled transforms and raw error
+  logging. Require explicit safe output mapping even for lean results and
+  reviewed allowlisted projections before enabling any aggregation.
+- MongoDB enforces uniqueness only after controlled index installation.
+  MongoDB does not enforce foreign keys. Services must check references,
+  update invariants and concurrent changes. Authentication query updates,
+  replacements, bulk writes, insertMany and distinct are blocked. Use validated
+  document saves only. Phase 04 must introduce separately reviewed atomic
+  operations without reopening generic updates. Never bypass middleware,
+  validation or transforms (including transform:false). Test duplicate keys, TTL and integrity later
+  on a separately approved disposable isolated database with synthetic data.
+- Phase 04 must deny by default, check resource scope server-side, protect
+  system roles and prevent concurrent loss of the last active Super Admin.
+  Require active status and current permissions. Hash passwords with
+  reviewed Argon2id parameters. Never persist plaintext credentials.
+- Generate high-entropy opaque tokens and store only 256-bit digests as
+  lowercase hex. Check revocation, idle and absolute expiry and credential
+  version on access. [TTL deletion is asynchronous](https://www.mongodb.com/docs/manual/core/index-ttl/).
+  Rotate on sign-in and privilege changes. Revoke on logout, password reset,
+  suspension or disabling. Use Secure HttpOnly cookies, SameSite and CSRF
+  controls. Rate-limit login and reset. Atomically consume unexpired unused
+  reset tokens and coordinate password change with session invalidation.
+- Reauthenticate before MFA changes. Manage versioned encryption keys
+  outside MongoDB, rotate and rewrap under access controls, never reuse a
+  nonce with a key, bind ciphertext to the account and verify the tag.
+  Verify recovery hashes, atomically mark a matching unused entry consumed,
+  invalidate replaced sets and audit recovery. Test replay, stale sessions,
+  throttling, privilege escalation and secret exclusion in Phase 04.
+- History hooks reject ordinary edits, deletes and bulk writes. They cannot
+  guarantee tamper resistance. Grant production audit writers insert only,
+  separate readers and retention operators, and monitor privileged changes.
 
 ## 3.3 Content, page builder and media (P1)
 

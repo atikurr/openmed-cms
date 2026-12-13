@@ -265,7 +265,7 @@ Design and implement the MongoDB data architecture.
 ## Development Steps
 
 - [x] 3.1 MongoDB Atlas and database configuration
-- [ ] 3.2 Authentication models
+- [x] 3.2 Authentication models (offline)
 - [ ] 3.3 Content models
 - [ ] 3.4 Appearance models
 - [ ] 3.5 Lead models
@@ -1115,7 +1115,7 @@ dependencies earlier.
 | 00 | Project Analysis | Approved |
 | 01 | Development Environment | In Progress |
 | 02 | Backend Foundation | Completed |
-| 03 | Database Architecture | In progress, 1/8 complete |
+| 03 | Database Architecture | In progress, 2/8 complete |
 | 04 | Authentication and Authorization | Pending |
 | 05 | Administration Dashboard | Pending |
 | 06 | CMS Content Management | Pending |

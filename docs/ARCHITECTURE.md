@@ -529,6 +529,9 @@ AGENTS.md and DATABASE_ARCHITECTURE.md apply to all phases.
 - roles
 - permissions
 - sessions
+- passwordResets
+- mfaCredentials (embedded recovery codes)
+- loginHistory
 - pages
 - pageSections
 - pageRevisions
@@ -575,6 +578,11 @@ the database architecture phase.
 - Auditable administrative operations
 
 ## 11. Authentication and Authorization
+
+Step 3.2 defines eight offline Mongoose schemas, including audit logs.
+See [the authentication persistence contract](DATABASE_ARCHITECTURE.md#32-authentication-and-authorization-p0)
+for visibility, index declarations and Phase 04 responsibilities.
+Services, runtime authorization and administrator provisioning remain pending.
 
 ### 11.1 Authentication
 
@@ -1075,6 +1083,7 @@ Implemented and previously verified:
 - Turborepo task execution
 - Versioned health and readiness endpoints
 - MongoDB connection lifecycle via Mongoose
+- Step 3.2 authentication schemas and offline tests
 - Step 3.1 identity, TLS and pool validation with separate read-only
   development verification of ping, readiness and disconnection
 - Phase 02 backend foundation, including Vitest, Supertest and Postman checks
