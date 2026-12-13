@@ -1149,4 +1149,11 @@ are evaluated.
 
 ---
 
+## Phase 04 authentication boundary
+
+[Authentication architecture](AUTHENTICATION_ARCHITECTURE.md) defines
+Batch A. The password stage cannot authenticate an HTTP client. The
+real API and OpenAPI retain their existing routes. Keep administrator
+creation private, activation blocked and authorization default-deny.
+
 End of System Architecture Document.

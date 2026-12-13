@@ -302,10 +302,10 @@ Implement secure administrator access and permissions.
 
 ## Development Steps
 
-- [ ] 4.1 Authentication module
-- [ ] 4.2 Argon2id password hashing
-- [ ] 4.3 Super Admin creation
-- [ ] 4.4 Login API
+- [x] 4.1 Authentication module (local verification)
+- [x] 4.2 Argon2id password hashing (local verification)
+- [ ] 4.3 Super Admin creation (disposable preparation only)
+- [ ] 4.4 Login API (internal password check only, route unmounted)
 - [ ] 4.5 Secure server-side sessions
 - [ ] 4.6 Cookie configuration
 - [ ] 4.7 Logout

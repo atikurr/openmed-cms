@@ -5,6 +5,15 @@ Windows replica set. See [Database operations](DATABASE_OPERATIONS.md)
 for index enforcement, isolated seed execution and limitations. No
 development or production execution is authorized by this checkpoint.
 
+## Batch A usage of authentication collections
+
+The [Batch A contract](AUTHENTICATION_ARCHITECTURE.md) uses a narrow
+credential read. Password-stage audit and login history share a transaction.
+Disposable preparation verifies the seeded role and saves a disabled
+synthetic account with its audit event atomically. No changes to the 41
+models, 82 explicit indexes or 37 seed definitions. No application startup
+provisioning. Sessions, resets, MFA and permission grants remain gated.
+
 ## Permanent database safety policy
 
 These requirements apply in every future phase, including maintenance.

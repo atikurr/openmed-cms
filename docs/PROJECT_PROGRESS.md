@@ -1,5 +1,45 @@
 # OpenMed CMS project progress
 
+Phase 03 finalized in 8a9c43389448fbba6e363326862b31586afac0dd.
+Remote main matched local HEAD and the tree was clean before Batch A.
+Four of 23 phase milestones reached under the existing counting convention.
+
+## Phase 04 Batch A — local review
+
+Read [Authentication architecture](AUTHENTICATION_ARCHITECTURE.md).
+Steps 4.1 and 4.2 are implemented locally. Steps 4.3 and 4.4 are partial.
+Only disposable disabled provisioning is available. The main app returns
+404 for the proposed login path. No permission grants, sessions or cookies.
+Final review verified both npm integrity pins and repeated the disposable
+suite with invalid authorization and identity cases. Simulated audit failure
+rolled back login history and account creation in separate transactions.
+The runner exited zero and removed its storage. Steps 4.3 and 4.4 remain partial.
+
+Fresh pnpm verification passed formatting, both apps' typecheck, lint
+and build, Vitest 381/381 (358 retained, 18 new unit and five new HTTP
+tests), coverage, all three regression scripts, dedicated test typecheck
+and lint and whitespace checks. Turbo reported zero cache hits.
+HTTP contract tests use mocked credential reads and audit writes.
+Offline coverage includes the new service files but excludes the separate
+database process. In particular auth.audit.ts had zero offline line
+coverage and provisioning.ts had 42.3%. See disposable evidence below.
+
+| Metric | Phase 03 | Batch A |
+| --- | ---: | ---: |
+| Statements | 92.45% | 90.86% |
+| Branches | 88.35% | 86.87% |
+| Functions | 92.34% | 90.86% |
+| Lines | 93.40% | 91.98% |
+
+The separate Windows database suite passed. It verified role and target
+rejections, blocked activation, a hashed disabled account, repeat
+preservation, actual password-only decisions and correlated history and
+audit records. A simulated audit save failure triggered real transaction
+rollback. The active fixture had no roles. The final run repeated the
+manifest, seed, unique, partial, transaction, snapshot and projection
+checks. TTL observations were 57,191 and 57,192 ms. Shutdown exited zero
+and removed owned storage. No Atlas access or real provisioning occurred.
+
 ## Phase 03 persistence verification
 
 Phase 03 is complete at the approved persistence boundary. The final
@@ -127,8 +167,7 @@ changes, backups, a tested restore and a recovery plan.
 Pushed 00db02f (content), 81eb35d (appearance) and 4debcb1 (forms and
 leads). The remote tip matched local HEAD and the tree was clean before
 Step 3.6. Steps 3.6–3.8 passed final offline review.
-Do not mark Phase 03 complete or begin Phase 04. See DATABASE_OPERATIONS.md
-for the proposed isolated deployment and checks that depend on future services.
+The later isolated verification supersedes this preliminary checkpoint.
 
 | V8 metric | 275-test baseline | 358-test result | Percentage point change |
 |---|---|---|---|
