@@ -1084,6 +1084,9 @@ Implemented and previously verified:
 - Versioned health and readiness endpoints
 - MongoDB connection lifecycle via Mongoose
 - Step 3.2 authentication schemas and offline tests
+- Step 3.6 News and promotional models (offline, see DATABASE_ARCHITECTURE.md)
+- Step 3.7 AI and SEO persistence (offline, see DATABASE_ARCHITECTURE.md)
+- Step 3.8 index registry and dry-run planners (offline, see [inventory](DATABASE_OPERATIONS.md))
 - Step 3.3 CMS content models (offline)
 - Step 3.4 Theme and appearance models (offline)
 - Step 3.5 form versions, consent, leads and CRM history models (offline). See DATABASE_ARCHITECTURE.md for the 23 new

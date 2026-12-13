@@ -269,9 +269,9 @@ Design and implement the MongoDB data architecture.
 - [x] 3.3 Content models (offline)
 - [x] 3.4 Appearance models (offline)
 - [x] 3.5 Lead models (offline)
-- [ ] 3.6 News and popup models
-- [ ] 3.7 AI and SEO models
-- [ ] 3.8 Indexes and seed data
+- [x] 3.6 News and popup models (offline)
+- [x] 3.7 AI and SEO models (offline)
+- [x] 3.8 Indexes and seed data (offline)
 
 ## Deliverables
 
@@ -1115,7 +1115,7 @@ dependencies earlier.
 | 00 | Project Analysis | Approved |
 | 01 | Development Environment | In Progress |
 | 02 | Backend Foundation | Completed |
-| 03 | Database Architecture | In progress, 5/8 complete |
+| 03 | Database Architecture | 8/8 offline steps, isolated verification pending |
 | 04 | Authentication and Authorization | Pending |
 | 05 | Administration Dashboard | Pending |
 | 06 | CMS Content Management | Pending |

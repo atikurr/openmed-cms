@@ -30,7 +30,8 @@ export const Lead = persistence("Lead", "leads", lead, {
 }, {
   privateFields: ["contactName", "email", "phone", "organization", "country", "submitted", "submissionDigest"],
   indexes: [[{ reference: 1 }, { unique: true }], [{ assignedTo: 1, status: 1, nextFollowUpAt: 1 }],
-    [{ formId: 1, createdAt: -1 }], [{ submissionDigest: 1, createdAt: -1 }, { sparse: true }]],
+    [{ formId: 1, createdAt: -1 }],
+    [{ submissionDigest: 1, createdAt: -1 }, { partialFilterExpression: { submissionDigest: { $type: "string" } } }]],
 });
 
 const leadId = ref("Lead");

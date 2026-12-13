@@ -2,6 +2,15 @@
 
 ## Resume here
 
+Stop before Phase 04. The synchronized baseline is 4debcb1 (Step 3.5).
+Steps 3.6–3.8 passed final offline review. Review the 26 news cases,
+30 AI/SEO cases and 26 database planning cases. Full verification passed
+358/358, static checks, build and regression suites. See PROJECT_PROGRESS.md
+for cache details and DATABASE_OPERATIONS.md for the 41 models, 82 indexes
+and isolated testing proposal. Keep the lead partial index with Step 3.8.
+There is no execution path in either planner. Obtain separate authorization
+before provisioning or connecting any test infrastructure.
+
 Steps 3.3–3.5 passed final offline review including 276 Vitest tests,
 API typecheck, lint, build and all regression groups. There are 31 declared
 collections through Step 3.5. No live database work is authorized.
@@ -10,7 +19,7 @@ Open `C:\Projects\openmed-cms` on Windows. Repository
 [atikurr/openmed-cms](https://github.com/atikurr/openmed-cms.git).
 Read [AGENTS.md](../AGENTS.md) and [progress](PROJECT_PROGRESS.md).
 Check Git status and history before proceeding.
-Phase 02 is accepted (10/10). Phase 03 has five completed steps of eight.
+Phase 02 is accepted (10/10). Phase 03 has eight offline steps reviewed and isolated testing pending.
 Step 3.2 is complete. Query updates and bulk writes are blocked.
 Review apps/api/src/modules/auth and tests/unit/auth.test.ts in the API
 workspace against [the database contract](DATABASE_ARCHITECTURE.md).

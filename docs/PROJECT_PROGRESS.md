@@ -2,12 +2,39 @@
 
 ## Baseline on 2026-12-13
 
-Phase 03 has **5 of 8 steps complete**. The Step 3.1 completion commit
+Phase 03 has **8 of 8 offline steps reviewed**. The Step 3.1 completion commit
 follows `8b3d5fa` and is titled `feat(api): validate MongoDB configuration and database identity`.
 
 Counting core environment setup as agreed, **3 of 23 phase milestones**
 have been reached. Phase 02 is **complete (10/10)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
+
+## Current Phase 03 checkpoint
+
+Pushed 00db02f (content), 81eb35d (appearance) and 4debcb1 (forms and
+leads). The remote tip matched local HEAD and the tree was clean before
+Step 3.6. Steps 3.6–3.8 passed final offline review.
+Do not mark Phase 03 complete or begin Phase 04. See DATABASE_OPERATIONS.md
+for the proposed isolated deployment and checks that depend on future services.
+
+| V8 metric | 275-test baseline | 358-test result | Percentage point change |
+|---|---|---|---|
+| Statements | 91.04% | 92.44% (881/953) | +1.40 |
+| Branches | 84.77% | 87.90% (538/612) | +3.13 |
+| Functions | 89.41% | 91.82% (191/208) | +2.41 |
+| Lines | 91.66% | 93.06% (805/865) | +1.40 |
+
+Final suite passed 338 unit and 20 integration tests in 16 files.
+The 83 added cases cover one nested mutation regression, 26 news,
+30 AI/SEO and 26 planning cases. Monorepo typecheck, lint and build
+passed 2/2 each (fresh API, cached web). Test, coverage, 14 security
+checks, 3 logging groups, 6 OpenAPI scenarios, typecheck:tests and
+lint:tests ran fresh. An additional sandbox run hit the known tsx
+uv_os_get_passwd limitation. The unrestricted offline rerun passed.
+Security review added activation, consent, projection and sanitized
+planning-error tests. Remaining gaps include successful save hooks,
+internal seed conflict paths, production operations and real concurrency.
+Server lifecycle runs in a child process outside the main coverage report.
 
 ## Steps 3.3–3.5 final review
 
@@ -15,15 +42,27 @@ The additional mutation and write-path regression passed. API typecheck,
 lint, build, 276/276 Vitest cases and 14 security, 3 logging and 6 OpenAPI
 checks passed. The prior 275-case coverage run remains the batch baseline.
 
-## Step 3.3 CMS content models (local)
+## Step 3.6 News and promotional models (offline)
+
+26 new cases, 302/302 Vitest, API typecheck and lint, 14 security checks, 3 logging groups and 6 OpenAPI scenarios passed offline.
+
+## Step 3.7 AI and SEO persistence (offline)
+
+28 new cases, 330/330 Vitest, API typecheck and lint, 14 security checks, 3 logging groups and 6 OpenAPI scenarios passed offline.
+
+## Step 3.8 Index registry and dry-run planners (offline)
+
+26 database planning cases passed. Final fresh Vitest and coverage runs passed 358/358. See DATABASE_OPERATIONS.md. No live verification for Steps 3.6–3.8.
+
+## Step 3.3 CMS content models (offline)
 
 43/43 content tests, API typecheck, lint and security/logging/OpenAPI regressions passed after fixing optional parentId cast handling. No live database work. Offline review complete.
 
-## Step 3.4 Theme and appearance models (local)
+## Step 3.4 Theme and appearance models (offline)
 
 25/25 appearance tests and 43/43 content tests passed. API typecheck, lint and security/logging/OpenAPI regressions passed. No live database work. Offline review complete.
 
-## Step 3.5 Forms and lead management models (local)
+## Step 3.5 Forms and lead management models (offline)
 
 42/42 targeted tests passed. The seven collection declarations cover
 versioned form definitions, leads, notes, activity, follow-ups, consent
@@ -33,7 +72,7 @@ indexes and service responsibilities. Offline review complete.
 ### Batch verification on 2026-12-13
 
 Step 3.2 commit 37dc4c51a09706cded4e14897279672218106401 was pushed to
-origin/main and remote HEAD matched. Steps 3.3–3.5 are local only.
+origin/main and remote HEAD matched. Steps 3.3–3.5 were local at that checkpoint.
 Five of eight Phase 03 steps passed offline review.
 
 - API typecheck and lint passed at each step. Final monorepo typecheck,

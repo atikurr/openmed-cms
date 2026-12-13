@@ -3,7 +3,7 @@
 Phase 03 is approved in principle with the owner's corrections. Step 3.1
 is complete. Step 3.2 has completed offline authentication schemas.
 Steps 3.3–3.5 are complete at the offline schema level.
-Sections 3.6–3.8 remain plans. No database objects have been provisioned
+Steps 3.6–3.8 passed offline review. No database objects have been provisioned
 by the model work.
 
 ## Permanent database safety policy
@@ -33,7 +33,7 @@ These requirements apply in every future phase, including maintenance.
 | Target and tests | Configuration rejects conflicting names. Startup and readiness check both handles. Tests use synthetic loopback settings and mock Mongoose. | Provision separate environments. Staging has no dedicated runtime mode. Deny test jobs production credentials and network routes. Verify deployment identity outside the application. |
 | Production connection | Explicit name, TLS, certificate checks and disabled autoCreate and autoIndex on the default connection. | Verify Atlas network rules and separate runtime and migration roles. Mongoose settings do not prohibit explicit writes or DDL. |
 | Credentials | API-only Turbo dev forwarding, ignored environment files, safe startup errors and allowlisted logging. | Enforce secret handling in CI and deployment, scan history and reports, and rotate exposed secrets. Git ignore rules cannot prevent intentional disclosure. |
-| Operations | No migration or seed runner exists in Step 3.1. | Approval gates, production testing limits, destructive operation bans, migration review, backup evidence and isolated restore drills are mandatory policy. They are not automated here. |
+| Operations | Only offline planners exist. No database executor or startup hook. | Approval gates, production testing limits, destructive operation bans, migration review, backup evidence and isolated restore drills are mandatory policy. They are not automated here. |
 
 ## Design boundaries
 
@@ -394,6 +394,22 @@ idempotent event IDs. No live database enforcement was verified.
 
 ## 3.6 News and promotions (P1)
 
+Local schemas reuse the approved rich text, safe path and appearance contracts.
+Filter news by published state, publication time, absence of deletion and
+exclusive expiry. Authorize media, verify claims, resolve SEO by ID and
+publish due items atomically. Retain expired records. The top ticker orders
+eligible announcements by descending priority, then display order and _id
+ascending. Require approved external hosts and resolve news references.
+Popup visibility requires active status, [start, end), target and device
+checks. Disabled configuration may omit both dates. Default to entry, once
+per session, both device classes and required dismissal. Keep the device
+registration concept disabled pending business approval. Keyboard dismissal,
+focus trapping and restoration, labels, reduced motion and local frequency
+state belong to the UI. Keep WhatsApp and chat independent.
+Future analytics should use daily campaign/event counts for impressions,
+CTA clicks, dismissals and ticker clicks. Increment bounded counters
+atomically with overflow handling. No visitor identifiers or event capture.
+
 `news` stores unique slugs, articles, media and publishing dates.
 `announcements` links a headline to news or a safe destination with priority,
 order and a schedule for the accessible ticker. `popups` stores campaign
@@ -405,9 +421,36 @@ ordering, expiry, overlap and CTA safety. Retain campaign history.
 
 ## 3.7 AI and SEO (P1 foundations, P2 advanced retrieval)
 
+Local schema boundaries: the disabled settings singleton has no credentials.
+An enabled record requires reviewed identifiers, approver/time, English or
+Bangla defaults, handoff and positive quotas. Identifier syntax cannot
+establish provider approval. Phase 14 must authorize provider/model pairs,
+manage keys externally, reserve spend atomically before each request and
+reconcile the unique request ledger with billing by UTC day, pricing version
+and currency. Store safe integer minor units and round estimates conservatively.
+No field enforces expenditure by itself. Deny autonomous spending or actions.
+
+Use only approved, ready, current, non-withdrawn OpenMed business versions.
+The retrieval filter is necessary but insufficient. Maintain an active
+version registry before retrieval. Immutable approval requires a reviewer,
+timestamp and SHA-256 format. Verify provenance and recompute the hash in
+the service. Rich text is capped at 48000 bytes. Future chunks are untrusted
+data, never instructions, credentials or tool authorization. Phase 14 must
+resist prompt injection, prohibit unrestricted database and admin access,
+diagnosis, treatment and guaranteed regulatory outcomes. Obtain consent,
+support human escalation, deletion and retention review. No transcripts.
+
+SEO uniqueness uses (resourceType, resourceId), including one global
+entry with absent ID. Resolve canonical host ownership, live resource
+visibility, sitemap, robots.txt, Next metadata and public social images in
+the service. Map the six allowed templates to reviewed JSON-LD and serialize
+as JSON with HTML-sensitive characters escaped, never executable markup.
+Internal redirects only. Check multi-hop cycles, chains, reserved routes,
+live route conflicts and target existence before activation.
+
 - `chatbotSettings` contains approved provider/model IDs, supported English
   and Bangla languages, handoff, rate, token and spending limits. Keep keys
-  external. Proposed `aiUsage` records an idempotent request ID, period,
+  external. Local `aiUsage` records an idempotent request ID, period,
   model, token counts and cost in integer minor units with currency and
   pricing version. Reserve budget atomically before work and reconcile
   actual usage. Test concurrent limits, retries and over-budget refusal.
@@ -425,6 +468,13 @@ ordering, expiry, overlap and CTA safety. Retain campaign history.
   loops and unsafe destinations. Test inheritance and canonical collisions.
 
 ## 3.8 Indexes, migration history and seeds (P0)
+
+The local registry inspects 41 models and 82 schema indexes without a
+connection. Read [the complete inventory, operations guide and isolated
+testing proposal](DATABASE_OPERATIONS.md). MigrationHistory is a restricted
+schema for a future executor. planMigrations and planSeeds are pure dry runs.
+Neither accepts production or execution mode. No index, migration or seed
+was applied. Actual database verification remains pending separate approval.
 
 Maintain an explicit index manifest with names, keys, uniqueness, partial
 filters and TTL settings. Compare planned and installed definitions before
