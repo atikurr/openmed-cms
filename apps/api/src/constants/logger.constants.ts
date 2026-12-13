@@ -1,7 +1,13 @@
 import { API_ENDPOINTS, API_PREFIX, DOC_PATHS } from "./api.constants.js";
 
 export const LOG_LEVELS = [
-  "trace", "debug", "info", "warn", "error", "fatal", "silent",
+  "trace",
+  "debug",
+  "info",
+  "warn",
+  "error",
+  "fatal",
+  "silent",
 ] as const;
 
 export const LOG_ROUTES = new Set<string>([
@@ -11,9 +17,20 @@ export const LOG_ROUTES = new Set<string>([
 ]);
 
 export const LOG_MESSAGES = new Set([
-  "HTTP completed", "HTTP failed", "HTTP aborted", "Application error",
-  "Database connecting", "Database connected", "Database connection failed",
-  "Database disconnected", "Server listening", "Server listen failed",
-  "Startup failed", "Shutdown started", "Shutdown timed out",
-  "HTTP server closed", "Shutdown complete", "Shutdown failed",
+  "HTTP completed",
+  "HTTP failed",
+  "HTTP aborted",
+  "Application error",
+  "Database connecting",
+  "Database connected",
+  "Database connection failed",
+  "Database disconnected",
+  "Server listening",
+  "Server listen failed",
+  "Startup failed",
+  "Shutdown started",
+  "Shutdown timed out",
+  "HTTP server closed",
+  "Shutdown complete",
+  "Shutdown failed",
 ]);

@@ -7,8 +7,13 @@ import { fileURLToPath } from "node:url";
 import SwaggerParser from "@apidevtools/swagger-parser";
 import type { OpenAPIV3 } from "openapi-types";
 
-const paths = ["/docs", "/openapi.json", "/docs/init.js",
-  "/docs/swagger-ui.css", "/docs/swagger-ui-bundle.js"];
+const paths = [
+  "/docs",
+  "/openapi.json",
+  "/docs/init.js",
+  "/docs/swagger-ui.css",
+  "/docs/swagger-ui-bundle.js",
+];
 const marker = "PRIVATE_DOCS_TEST";
 const script = fileURLToPath(import.meta.url);
 
@@ -20,7 +25,11 @@ async function check(enabled: boolean) {
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const base = "http://127.0.0.1:" + address.port + "/api/v1";
-    async function get(path: string, status: number, headers?: RequestInit["headers"]) {
+    async function get(
+      path: string,
+      status: number,
+      headers?: RequestInit["headers"],
+    ) {
       const res = await fetch(base + path, { headers });
       assert.equal(res.status, status, path);
       assert.match(res.headers.get("x-request-id") ?? "", /^[a-f0-9-]{36}$/);
@@ -58,7 +67,10 @@ async function check(enabled: boolean) {
     for (const path of paths.slice(2)) {
       assert.ok(html.includes('"/api/v1' + path + '"'));
       const asset = await get(path, 200);
-      assert.match(asset.headers.get("content-type") ?? "", path.endsWith(".css") ? /css/ : /javascript/);
+      assert.match(
+        asset.headers.get("content-type") ?? "",
+        path.endsWith(".css") ? /css/ : /javascript/,
+      );
       const source = await asset.text();
       assert.ok(source.length > 100);
       if (path.endsWith("init.js")) {
@@ -72,21 +84,36 @@ async function check(enabled: boolean) {
     const spec = await get("/openapi.json", 200);
     assert.match(spec.headers.get("content-type") ?? "", /application\/json/);
     const raw = await spec.text();
-    assert.doesNotMatch(raw, /mongodb|PRIVATE_DOCS_TEST|localhost|127\.0\.0\.1|https?:|password|authorization/i);
+    assert.doesNotMatch(
+      raw,
+      /mongodb|PRIVATE_DOCS_TEST|localhost|127\.0\.0\.1|https?:|password|authorization/i,
+    );
     const doc = JSON.parse(raw);
-    assert.deepEqual(Object.keys(doc.paths).sort(), ["/api/v1/health", "/api/v1/health/ready"]);
+    assert.deepEqual(Object.keys(doc.paths).sort(), [
+      "/api/v1/health",
+      "/api/v1/health/ready",
+    ]);
     assert.equal(doc.info.version, "v1");
     assert.equal(doc.openapi, "3.0.4");
     for (const path of Object.keys(doc.paths)) {
       assert.deepEqual(Object.keys(doc.paths[path]), ["get"]);
       const responses = doc.paths[path].get.responses;
-      for (const status of [200, 400, 403, 413, 415, 429, 500]) assert.ok(responses[status]);
+      for (const status of [200, 400, 403, 413, 415, 429, 500])
+        assert.ok(responses[status]);
     }
     assert.ok(doc.paths["/api/v1/health/ready"].get.responses[503]);
-    for (const response of Object.values(doc.components.responses) as OpenAPIV3.ResponseObject[]) {
+    for (const response of Object.values(
+      doc.components.responses,
+    ) as OpenAPIV3.ResponseObject[]) {
       assert.ok(response.headers?.["X-Request-ID"]);
     }
-    for (const name of ["Success", "Error", "ValidationIssue", "Pagination", "PaginatedSuccess"]) {
+    for (const name of [
+      "Success",
+      "Error",
+      "ValidationIssue",
+      "Pagination",
+      "PaginatedSuccess",
+    ]) {
       assert.ok(doc.components.schemas[name]);
     }
     await SwaggerParser.validate(doc, { resolve: { external: false } });
@@ -103,14 +130,24 @@ if (process.argv[2]) {
   await check(process.argv[2] === "enabled");
 } else {
   function run(mode: string, flag: string | undefined, enabled: boolean) {
-    const result = spawnSync(process.execPath,
-      ["--import", "tsx", script, enabled ? "enabled" : "disabled"], {
-        encoding: "utf8", timeout: 20000,
-        env: { ...process.env, NODE_ENV: mode, API_DOCS_ENABLED: flag,
-          DOTENV_CONFIG_PATH: script + ".missing", LOG_LEVEL: "info",
-          PORT: "5000", CLIENT_URL: "https://example.test",
-          ...databaseFixture(mode, marker) },
-      });
+    const result = spawnSync(
+      process.execPath,
+      ["--import", "tsx", script, enabled ? "enabled" : "disabled"],
+      {
+        encoding: "utf8",
+        timeout: 20000,
+        env: {
+          ...process.env,
+          NODE_ENV: mode,
+          API_DOCS_ENABLED: flag,
+          DOTENV_CONFIG_PATH: script + ".missing",
+          LOG_LEVEL: "info",
+          PORT: "5000",
+          CLIENT_URL: "https://example.test",
+          ...databaseFixture(mode, marker),
+        },
+      },
+    );
     if (result.error) throw result.error;
     assert.ok(!(result.stdout + result.stderr).includes(marker));
     if (flag === "invalid") {
@@ -119,9 +156,16 @@ if (process.argv[2]) {
     } else {
       assert.equal(result.status, 0, result.stderr);
       if (mode === "production" && enabled) {
-        const logs = result.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line));
+        const logs = result.stdout
+          .trim()
+          .split(/\r?\n/)
+          .map((line) => JSON.parse(line));
         for (const path of paths) {
-          assert.ok(logs.some(row => row.route === "/api/v1" + path && row.statusCode === 200));
+          assert.ok(
+            logs.some(
+              (row) => row.route === "/api/v1" + path && row.statusCode === 200,
+            ),
+          );
         }
       }
     }

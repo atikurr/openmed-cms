@@ -1,5 +1,3 @@
-
-
 import helmet from "helmet";
 
 import { securityConfig } from "../config/security.js";
@@ -37,9 +35,7 @@ export const helmetMiddleware = helmet({
 
       imgSrc: ["'none'"],
 
-      upgradeInsecureRequests: isProduction
-        ? []
-        : null,
+      upgradeInsecureRequests: isProduction ? [] : null,
     },
   },
 

@@ -1,4 +1,3 @@
-
 import { logger } from "./logger.js";
 import mongoose from "mongoose";
 
@@ -7,9 +6,11 @@ import { env } from "./env.js";
 // Recheck the active handle on every readiness request, including after reconnects.
 export const isDatabaseConnected = (): boolean => {
   const connection = mongoose.connection;
-  return connection.readyState === 1 &&
+  return (
+    connection.readyState === 1 &&
     connection.name === env.MONGODB_DB_NAME &&
-    connection.db?.databaseName === env.MONGODB_DB_NAME;
+    connection.db?.databaseName === env.MONGODB_DB_NAME
+  );
 };
 
 export const connectDatabase = async (): Promise<void> => {

@@ -10,25 +10,48 @@ const signals = new Set(["SIGINT", "SIGTERM", "SERVER_ERROR", "STARTUP_ERROR"]);
 // Discard messages, stacks, causes and driver-specific fields.
 function serializeError(error: unknown) {
   const code = (error as NodeJS.ErrnoException | null)?.code;
-  return { code: code === "EADDRINUSE" || code === "EACCES" ? code : "UNKNOWN" };
+  return {
+    code: code === "EADDRINUSE" || code === "EACCES" ? code : "UNKNOWN",
+  };
 }
 
 function safeFields(fields: Record<string, unknown>) {
-  const { requestId, method, route, code, signal, port, statusCode,
-    durationMs, isOperational, err } = fields;
+  const {
+    requestId,
+    method,
+    route,
+    code,
+    signal,
+    port,
+    statusCode,
+    durationMs,
+    isOperational,
+    err,
+  } = fields;
   return {
-    requestId: typeof requestId === "string" &&
+    requestId:
+      typeof requestId === "string" &&
       /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(requestId)
-      ? requestId : undefined,
-    method: typeof method === "string" && METHODS.includes(method) ? method : undefined,
-    route: typeof route === "string" && LOG_ROUTES.has(route) ? route :
-      route === "unclassified" ? route : undefined,
+        ? requestId
+        : undefined,
+    method:
+      typeof method === "string" && METHODS.includes(method)
+        ? method
+        : undefined,
+    route:
+      typeof route === "string" && LOG_ROUTES.has(route)
+        ? route
+        : route === "unclassified"
+          ? route
+          : undefined,
     code: typeof code === "string" && codes.has(code) ? code : undefined,
-    signal: typeof signal === "string" && signals.has(signal) ? signal : undefined,
+    signal:
+      typeof signal === "string" && signals.has(signal) ? signal : undefined,
     port: Number.isInteger(port) ? port : undefined,
     statusCode: Number.isInteger(statusCode) ? statusCode : undefined,
     durationMs: Number.isFinite(durationMs) ? durationMs : undefined,
-    isOperational: typeof isOperational === "boolean" ? isOperational : undefined,
+    isOperational:
+      typeof isOperational === "boolean" ? isOperational : undefined,
     err: err instanceof Error ? err : undefined,
   };
 }
@@ -36,12 +59,27 @@ function safeFields(fields: Record<string, unknown>) {
 export const loggerOptions: LoggerOptions = {
   base: null,
   level: env.LOG_LEVEL ?? (env.NODE_ENV === "test" ? "silent" : "info"),
-  transport: env.NODE_ENV === "development"
-    ? { target: "pino-pretty", options: { singleLine: true, colorize: false } }
-    : undefined,
+  transport:
+    env.NODE_ENV === "development"
+      ? {
+          target: "pino-pretty",
+          options: { singleLine: true, colorize: false },
+        }
+      : undefined,
   redact: {
-    paths: ["password", "token", "cookie", "authorization", "apiKey",
-      "MONGODB_URI", "headers", "body", "query", "req", "res"],
+    paths: [
+      "password",
+      "token",
+      "cookie",
+      "authorization",
+      "apiKey",
+      "MONGODB_URI",
+      "headers",
+      "body",
+      "query",
+      "req",
+      "res",
+    ],
     remove: true,
   },
   serializers: { err: serializeError },
@@ -52,8 +90,13 @@ export const loggerOptions: LoggerOptions = {
       const [first, second] = args;
       const fields = typeof first === "object" && first !== null ? first : {};
       const message = typeof first === "string" ? first : second;
-      method.call(this, fields, typeof message === "string" && LOG_MESSAGES.has(message)
-        ? message : "Application event");
+      method.call(
+        this,
+        fields,
+        typeof message === "string" && LOG_MESSAGES.has(message)
+          ? message
+          : "Application event",
+      );
     },
   },
 };

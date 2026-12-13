@@ -1,4 +1,3 @@
-
 /**
  * Central API version and namespace configuration.
  *
@@ -10,8 +9,7 @@ export const API_VERSION = "v1" as const;
 
 export const API_BASE_PATH = "/api" as const;
 
-export const API_PREFIX =
-  `${API_BASE_PATH}/${API_VERSION}` as const;
+export const API_PREFIX = `${API_BASE_PATH}/${API_VERSION}` as const;
 
 export const API_NAMESPACES = {
   PUBLIC: "/public",
@@ -38,5 +36,4 @@ export const DOC_PATHS = {
   INIT: "/docs/init.js",
 } as const;
 
-export type ApiNamespace =
-  (typeof API_NAMESPACES)[keyof typeof API_NAMESPACES];
+export type ApiNamespace = (typeof API_NAMESPACES)[keyof typeof API_NAMESPACES];

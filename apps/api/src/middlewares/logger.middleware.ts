@@ -3,7 +3,11 @@ import { pinoHttp } from "pino-http";
 import { logger } from "../config/logger.js";
 import { LOG_ROUTES } from "../constants/logger.constants.js";
 
-function summary(req: Request, res: Response, timing: { responseTime: number }) {
+function summary(
+  req: Request,
+  res: Response,
+  timing: { responseTime: number },
+) {
   const path = req.originalUrl.split("?", 1)[0];
   return {
     requestId: res.locals.requestId,

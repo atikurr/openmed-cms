@@ -1,4 +1,3 @@
-
 import type { ZodType } from "zod";
 
 // ==========================================
@@ -25,7 +24,4 @@ export interface ValidatedRequestData {
 // VALIDATION SOURCE
 // ==========================================
 
-export type ValidationSource =
-  | "body"
-  | "query"
-  | "params";
+export type ValidationSource = "body" | "query" | "params";

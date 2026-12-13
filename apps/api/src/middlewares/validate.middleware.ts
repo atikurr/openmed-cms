@@ -1,4 +1,3 @@
-
 import type { RequestHandler } from "express";
 
 import type { ZodType } from "zod";
@@ -9,9 +8,7 @@ import { ERROR_CODES } from "../constants/error.constants.js";
 
 import { AppError } from "../errors/app.error.js";
 
-import type {
-  ApiValidationError,
-} from "../types/api-response.types.js";
+import type { ApiValidationError } from "../types/api-response.types.js";
 
 import type {
   RequestValidationSchema,
@@ -36,14 +33,10 @@ const validateSource = async (
   }
 
   for (const issue of result.error.issues) {
-    const path = issue.path
-      .map(String)
-      .join(".");
+    const path = issue.path.map(String).join(".");
 
     errors.push({
-      field: path
-        ? `${source}.${path}`
-        : source,
+      field: path ? `${source}.${path}` : source,
 
       message: "Invalid field value.",
     });
@@ -56,9 +49,7 @@ const validateSource = async (
 // REQUEST VALIDATION MIDDLEWARE FACTORY
 // ==========================================
 
-export const validate = (
-  schemas: RequestValidationSchema,
-): RequestHandler => {
+export const validate = (schemas: RequestValidationSchema): RequestHandler => {
   return async (req, res, next): Promise<void> => {
     try {
       const errors: ApiValidationError[] = [];
@@ -102,19 +93,15 @@ export const validate = (
 
       if (errors.length > 0) {
         next(
-          new AppError(
-            "Request validation failed.",
-            {
-              statusCode:
-                HTTP_STATUS.UNPROCESSABLE_ENTITY,
+          new AppError("Request validation failed.", {
+            statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
 
-              code: ERROR_CODES.VALIDATION_ERROR,
+            code: ERROR_CODES.VALIDATION_ERROR,
 
-              details: errors,
+            details: errors,
 
-              isOperational: true,
-            },
-          ),
+            isOperational: true,
+          }),
         );
 
         return;

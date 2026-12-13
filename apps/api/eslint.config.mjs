@@ -1,16 +1,10 @@
-
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
 
 export default [
   {
-    ignores: [
-      "dist/**",
-      "node_modules/**",
-      "coverage/**",
-      "**/*.d.ts",
-    ],
+    ignores: ["dist/**", "node_modules/**", "coverage/**", "**/*.d.ts"],
   },
 
   js.configs.recommended,
@@ -18,7 +12,12 @@ export default [
   ...tseslint.configs.recommended,
 
   {
-    files: ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+    files: [
+      "src/**/*.ts",
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "vitest.config.ts",
+    ],
 
     languageOptions: {
       ecmaVersion: "latest",
@@ -43,7 +42,7 @@ export default [
         },
       ],
 
-      "eqeqeq": ["error", "always"],
+      eqeqeq: ["error", "always"],
       "prefer-const": "error",
     },
   },

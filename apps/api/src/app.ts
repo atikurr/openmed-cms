@@ -1,41 +1,24 @@
-
 import { loggerMiddleware } from "./middlewares/logger.middleware.js";
 import express from "express";
 import type { Application } from "express";
 
 import { securityConfig } from "./config/security.js";
 
-import {
-  APP_CONSTANTS,
-} from "./constants/app.constants.js";
+import { APP_CONSTANTS } from "./constants/app.constants.js";
 
-import {
-  requestIdMiddleware,
-} from "./middlewares/request-id.middleware.js";
+import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 
-import {
-  helmetMiddleware,
-} from "./middlewares/helmet.middleware.js";
+import { helmetMiddleware } from "./middlewares/helmet.middleware.js";
 
-import {
-  corsMiddleware,
-} from "./middlewares/cors.middleware.js";
+import { corsMiddleware } from "./middlewares/cors.middleware.js";
 
-import {
-  globalRateLimiter,
-} from "./middlewares/rate-limit.middleware.js";
+import { globalRateLimiter } from "./middlewares/rate-limit.middleware.js";
 
-import {
-  contentTypeMiddleware,
-} from "./middlewares/content-type.middleware.js";
+import { contentTypeMiddleware } from "./middlewares/content-type.middleware.js";
 
-import {
-  notFoundMiddleware,
-} from "./middlewares/not-found.middleware.js";
+import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 
-import {
-  errorMiddleware,
-} from "./middlewares/error.middleware.js";
+import { errorMiddleware } from "./middlewares/error.middleware.js";
 
 import apiRouter from "./routes/index.js";
 
@@ -47,10 +30,7 @@ const app: Application = express();
 
 app.disable("x-powered-by");
 
-app.set(
-  "trust proxy",
-  securityConfig.proxy.trustProxy,
-);
+app.set("trust proxy", securityConfig.proxy.trustProxy);
 
 // ==========================================
 // REQUEST IDENTIFICATION

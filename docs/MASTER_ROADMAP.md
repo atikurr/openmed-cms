@@ -11,6 +11,7 @@
 - Development Approach: Phase-by-phase
 - Architecture: Modular Full-Stack Monorepo
 - Architecture Reference: ARCHITECTURE.md
+- Required across all phases: [Coding standards](CODING_STANDARDS.md)
 
 ## 2. Project Mission
 

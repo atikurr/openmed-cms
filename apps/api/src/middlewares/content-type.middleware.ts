@@ -1,4 +1,3 @@
-
 import type { RequestHandler } from "express";
 
 import { AppError } from "../errors/app.error.js";
@@ -14,18 +13,13 @@ export const contentTypeMiddleware: RequestHandler = (
   _res,
   next,
 ): void => {
-  const contentLength =
-    req.headers["content-length"];
+  const contentLength = req.headers["content-length"];
 
-  const transferEncoding =
-    req.headers["transfer-encoding"];
+  const transferEncoding = req.headers["transfer-encoding"];
 
   const hasBody =
     transferEncoding !== undefined ||
-    (
-      contentLength !== undefined &&
-      Number(contentLength) > 0
-    );
+    (contentLength !== undefined && Number(contentLength) > 0);
 
   // Allow requests without a body.
 
@@ -44,15 +38,12 @@ export const contentTypeMiddleware: RequestHandler = (
   // Reject unsupported request content types.
 
   next(
-    new AppError(
-      "Only application/json request bodies are supported.",
-      {
-        statusCode: 415,
+    new AppError("Only application/json request bodies are supported.", {
+      statusCode: 415,
 
-        code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
+      code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
 
-        isOperational: true,
-      },
-    ),
+      isOperational: true,
+    }),
   );
 };

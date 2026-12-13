@@ -1,23 +1,10 @@
-
 export const SECURITY_CONSTANTS = {
   BODY_LIMIT: "100kb",
 
   CORS: {
-    METHODS: [
-      "GET",
-      "HEAD",
-      "POST",
-      "PUT",
-      "PATCH",
-      "DELETE",
-      "OPTIONS",
-    ],
+    METHODS: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
-    ALLOWED_HEADERS: [
-      "Content-Type",
-      "Authorization",
-      "X-CSRF-Token",
-    ],
+    ALLOWED_HEADERS: ["Content-Type", "Authorization", "X-CSRF-Token"],
 
     EXPOSED_HEADERS: [
       "X-Request-ID",

@@ -1,13 +1,10 @@
-
 import mongoose from "mongoose";
 import { ZodError } from "zod";
 
 import { HTTP_STATUS } from "../constants/app.constants.js";
 import { ERROR_CODES } from "../constants/error.constants.js";
 
-import type {
-  ApiValidationError,
-} from "../types/api-response.types.js";
+import type { ApiValidationError } from "../types/api-response.types.js";
 
 import { AppError } from "./app.error.js";
 
@@ -15,9 +12,7 @@ import { AppError } from "./app.error.js";
 // NORMALIZE APPLICATION ERRORS
 // ==========================================
 
-export const normalizeError = (
-  error: unknown,
-): AppError => {
+export const normalizeError = (error: unknown): AppError => {
   // Existing application errors
   if (error instanceof AppError) {
     return error;
@@ -25,11 +20,10 @@ export const normalizeError = (
 
   // Zod validation errors
   if (error instanceof ZodError) {
-    const details: ApiValidationError[] =
-      error.issues.map((issue) => ({
-        field: issue.path.map(String).join(".") || "body",
-        message: "Invalid field value.",
-      }));
+    const details: ApiValidationError[] = error.issues.map((issue) => ({
+      field: issue.path.map(String).join(".") || "body",
+      message: "Invalid field value.",
+    }));
 
     return new AppError("Request validation failed.", {
       statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
@@ -42,11 +36,12 @@ export const normalizeError = (
 
   // Mongoose validation errors
   if (error instanceof mongoose.Error.ValidationError) {
-    const details: ApiValidationError[] =
-      Object.keys(error.errors).map((field) => ({
+    const details: ApiValidationError[] = Object.keys(error.errors).map(
+      (field) => ({
         field,
         message: "Invalid field value.",
-      }));
+      }),
+    );
 
     return new AppError("Data validation failed.", {
       statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,

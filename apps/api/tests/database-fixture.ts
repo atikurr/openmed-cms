@@ -2,8 +2,12 @@ import type mongoose from "mongoose";
 
 // Every mode uses a synthetic loopback target, including production-mode probes.
 export function databaseFixture(mode: string, marker = "") {
-  const name = mode === "production" ? "openmed_cms_production" :
-    mode === "test" ? "openmed_isolated" : "openmed_cms";
+  const name =
+    mode === "production"
+      ? "openmed_cms_production"
+      : mode === "test"
+        ? "openmed_isolated"
+        : "openmed_cms";
   const auth = mode !== "test" && marker ? "user:" + marker + "@" : "";
   return {
     MONGODB_URI: "mongodb://" + auth + "127.0.0.1:1/" + name,

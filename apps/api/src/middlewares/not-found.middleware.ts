@@ -1,9 +1,4 @@
-
-import type {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import type { Request, Response, NextFunction } from "express";
 
 import { HTTP_STATUS } from "../constants/app.constants.js";
 
@@ -21,13 +16,10 @@ export const notFoundMiddleware = (
   next: NextFunction,
 ): void => {
   next(
-    new AppError(
-      "The requested resource was not found.",
-      {
-        statusCode: HTTP_STATUS.NOT_FOUND,
-        code: ERROR_CODES.NOT_FOUND,
-        isOperational: true,
-      },
-    ),
+    new AppError("The requested resource was not found.", {
+      statusCode: HTTP_STATUS.NOT_FOUND,
+      code: ERROR_CODES.NOT_FOUND,
+      isOperational: true,
+    }),
   );
 };

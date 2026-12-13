@@ -8,6 +8,10 @@ WhatsApp, chatbot settings and SEO. Plan /wp-admin as a redirect to
 
 ## Before changing files
 
+- Follow [Coding standards](docs/CODING_STANDARDS.md) on every task in
+  every phase, including frontend, backend, shared code, configuration,
+  scripts and tests. Read the standards before editing. Separate mechanical
+  formatting from semantic refactoring and preserve existing contracts.
 - Read [architecture](docs/ARCHITECTURE.md), [roadmap](docs/MASTER_ROADMAP.md),
   [database architecture](docs/DATABASE_ARCHITECTURE.md),
   [progress](docs/PROJECT_PROGRESS.md) and [handover](docs/CHAT_HANDOVER.md).
@@ -78,7 +82,7 @@ Keep AGENTS.md and docs/DATABASE_ARCHITECTURE.md consistent.
    phase, step, objective and relevant paths. Keep unrelated debt separate.
 2. Implement related changes together in the workspace. Preserve existing
    contracts. Pause at required approval checkpoints.
-3. Run relevant functional tests. From the root use Windows PowerShell with
+3. Run `pnpm.cmd format:check` and relevant functional tests. From the root use Windows PowerShell with
    `pnpm.cmd typecheck`, `pnpm.cmd lint` and `pnpm.cmd build`. From apps/api
    run `pnpm.cmd exec tsx scripts/security-regression.ts`. Check individual
    results. Fix issues and rerun affected checks.

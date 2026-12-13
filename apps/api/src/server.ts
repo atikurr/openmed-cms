@@ -1,14 +1,10 @@
-
 import { logger } from "./config/logger.js";
 import type { Server } from "node:http";
 
 import app from "./app.js";
 import { env } from "./config/env.js";
 
-import {
-  connectDatabase,
-  disconnectDatabase,
-} from "./config/database.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
 import { APP_CONSTANTS } from "./constants/app.constants.js";
 
@@ -19,10 +15,7 @@ let isShuttingDown = false;
 // GRACEFUL APPLICATION SHUTDOWN
 // ==========================================
 
-const shutdown = async (
-  signal: string,
-  exitCode = 0,
-): Promise<void> => {
+const shutdown = async (signal: string, exitCode = 0): Promise<void> => {
   if (isShuttingDown) return;
 
   isShuttingDown = true;

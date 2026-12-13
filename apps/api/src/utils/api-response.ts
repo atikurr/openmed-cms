@@ -1,4 +1,3 @@
-
 import type { Response } from "express";
 
 import { HTTP_STATUS } from "../constants/app.constants.js";
@@ -42,12 +41,7 @@ export const sendCreated = <T>(
   data: T,
   message?: string,
 ): void => {
-  sendSuccess(
-    res,
-    data,
-    message,
-    HTTP_STATUS.CREATED,
-  );
+  sendSuccess(res, data, message, HTTP_STATUS.CREATED);
 };
 
 // ==========================================
@@ -103,8 +97,6 @@ export const sendPaginated = <T>(
 // NO CONTENT RESPONSE
 // ==========================================
 
-export const sendNoContent = (
-  res: Response,
-): void => {
+export const sendNoContent = (res: Response): void => {
   res.status(HTTP_STATUS.NO_CONTENT).end();
 };

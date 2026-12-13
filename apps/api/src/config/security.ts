@@ -1,31 +1,22 @@
-
 import { env } from "./env.js";
 
-import {
-  SECURITY_CONSTANTS,
-} from "../constants/security.constants.js";
+import { SECURITY_CONSTANTS } from "../constants/security.constants.js";
 
 // ==========================================
 // ENVIRONMENT CONFIGURATION
 // ==========================================
 
-const isProduction =
-  env.NODE_ENV === "production";
+const isProduction = env.NODE_ENV === "production";
 
-const isDevelopment =
-  env.NODE_ENV === "development";
+const isDevelopment = env.NODE_ENV === "development";
 
-const isTest =
-  env.NODE_ENV === "test";
+const isTest = env.NODE_ENV === "test";
 
 // ==========================================
 // RATE LIMIT POLICY FACTORY
 // ==========================================
 
-const createRateLimitPolicy = (
-  windowMs: number,
-  limit: number,
-) => ({
+const createRateLimitPolicy = (windowMs: number, limit: number) => ({
   windowMs,
   limit,
   standardHeaders: "draft-8" as const,
@@ -53,20 +44,13 @@ export const securityConfig = {
 
     credentials: true,
 
-    methods: [
-      ...SECURITY_CONSTANTS.CORS.METHODS,
-    ],
+    methods: [...SECURITY_CONSTANTS.CORS.METHODS],
 
-    allowedHeaders: [
-      ...SECURITY_CONSTANTS.CORS.ALLOWED_HEADERS,
-    ],
+    allowedHeaders: [...SECURITY_CONSTANTS.CORS.ALLOWED_HEADERS],
 
-    exposedHeaders: [
-      ...SECURITY_CONSTANTS.CORS.EXPOSED_HEADERS,
-    ],
+    exposedHeaders: [...SECURITY_CONSTANTS.CORS.EXPOSED_HEADERS],
 
-    maxAge:
-      SECURITY_CONSTANTS.CORS.MAX_AGE_SECONDS,
+    maxAge: SECURITY_CONSTANTS.CORS.MAX_AGE_SECONDS,
   },
 
   rateLimit: {
@@ -107,19 +91,16 @@ export const securityConfig = {
   },
 
   requestId: {
-    headerName:
-      SECURITY_CONSTANTS.REQUEST_ID.HEADER_NAME,
+    headerName: SECURITY_CONSTANTS.REQUEST_ID.HEADER_NAME,
   },
 
   headers: {
-    cacheControl:
-      SECURITY_CONSTANTS.HEADERS.CACHE_CONTROL_NO_STORE,
+    cacheControl: SECURITY_CONSTANTS.HEADERS.CACHE_CONTROL_NO_STORE,
 
     hsts: {
       enabled: isProduction,
 
-      maxAge:
-        SECURITY_CONSTANTS.HEADERS.HSTS_MAX_AGE_SECONDS,
+      maxAge: SECURITY_CONSTANTS.HEADERS.HSTS_MAX_AGE_SECONDS,
 
       includeSubDomains: true,
 

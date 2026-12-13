@@ -1,0 +1,17 @@
+# Keep formatter inputs stable on Windows without renormalizing the repository.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.json text eol=lf
+*.jsonc text eol=lf
+pnpm-workspace.yaml text eol=lf
+.editorconfig text eol=lf
+.prettierignore text eol=lf
+.gitattributes text eol=lf
+AGENTS.md text eol=lf
+docs/*.md text eol=lf

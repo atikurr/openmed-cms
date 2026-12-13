@@ -7,7 +7,9 @@ import { openapi } from "../config/openapi.js";
 import { env } from "../config/env.js";
 
 export const docsRouter: Router = Router();
-const assetRoot = dirname(createRequire(import.meta.url).resolve("swagger-ui-dist"));
+const assetRoot = dirname(
+  createRequire(import.meta.url).resolve("swagger-ui-dist"),
+);
 
 // Override the global deny-all policy only for the HTML document.
 const uiPolicy = helmet.contentSecurityPolicy({

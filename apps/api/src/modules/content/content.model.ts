@@ -1,81 +1,248 @@
 import { z } from "zod";
-import { bounded, id, normalize, persistence, position, ref, structured, text, unique, version } from "../shared/persistence.js";
-import { appearance, block, path, payload, publicSlug, richText, visibility } from "./blocks.js";
+import {
+  bounded,
+  id,
+  normalize,
+  persistence,
+  position,
+  ref,
+  structured,
+  text,
+  unique,
+  version,
+} from "../shared/persistence.js";
+import {
+  appearance,
+  block,
+  path,
+  payload,
+  publicSlug,
+  richText,
+  visibility,
+} from "./blocks.js";
 
 const title = text(160);
 const template = z.enum(["home", "standard", "landing", "listing", "detail"]);
 const identity = { title, slug: publicSlug, canonicalPath: path, template };
-const identityFields = { title: String, slug: normalize, canonicalPath: normalize, template: String };
-export const pageInput = z.strictObject(identity).refine(v =>
-  v.canonicalPath === "/" ? v.template === "home" : v.canonicalPath.endsWith("/" + v.slug));
+const identityFields = {
+  title: String,
+  slug: normalize,
+  canonicalPath: normalize,
+  template: String,
+};
+export const pageInput = z
+  .strictObject(identity)
+  .refine((v) =>
+    v.canonicalPath === "/"
+      ? v.template === "home"
+      : v.canonicalPath.endsWith("/" + v.slug),
+  );
 const lifecycle = {
   status: z.enum(["draft", "in_review", "scheduled", "published", "archived"]),
-  sortOrder: position, createdBy: id, updatedBy: id, deletedAt: z.date().optional(), deletedBy: id.optional(),
-  publishedAt: z.date().optional(), scheduledAt: z.date().optional(),
+  sortOrder: position,
+  createdBy: id,
+  updatedBy: id,
+  deletedAt: z.date().optional(),
+  deletedBy: id.optional(),
+  publishedAt: z.date().optional(),
+  scheduledAt: z.date().optional(),
 };
 const lifeFields = {
-  status: String, sortOrder: Number, createdBy: ref("User"), updatedBy: ref("User"),
-  deletedAt: Date, deletedBy: ref("User"), publishedAt: Date, scheduledAt: Date,
+  status: String,
+  sortOrder: Number,
+  createdBy: ref("User"),
+  updatedBy: ref("User"),
+  deletedAt: Date,
+  deletedBy: ref("User"),
+  publishedAt: Date,
+  scheduledAt: Date,
 };
 function validState(v: z.infer<z.ZodObject<typeof lifecycle>>) {
-  return Boolean(v.deletedAt) === Boolean(v.deletedBy) && (!v.deletedAt || v.status === "archived")
-    && (v.status === "scheduled") === Boolean(v.scheduledAt) && (v.status !== "published" || Boolean(v.publishedAt));
+  return (
+    Boolean(v.deletedAt) === Boolean(v.deletedBy) &&
+    (!v.deletedAt || v.status === "archived") &&
+    (v.status === "scheduled") === Boolean(v.scheduledAt) &&
+    (v.status !== "published" || Boolean(v.publishedAt))
+  );
 }
 
+export const pageRecord = z
+  .strictObject({
+    ...identity,
+    ...lifecycle,
+    parentId: id.optional(),
+    draftVersion: version,
+    publishedRevisionId: id.optional(),
+    scheduledRevisionId: id.optional(),
+  })
+  .refine(validState)
+  .refine(
+    (v) =>
+      pageInput.safeParse({
+        title: v.title,
+        slug: v.slug,
+        canonicalPath: v.canonicalPath,
+        template: v.template,
+      }).success &&
+      Boolean(v.publishedAt) === Boolean(v.publishedRevisionId) &&
+      Boolean(v.scheduledAt) === Boolean(v.scheduledRevisionId),
+  );
+export const Page = persistence(
+  "Page",
+  "pages",
+  pageRecord,
+  {
+    ...identityFields,
+    ...lifeFields,
+    parentId: ref("Page"),
+    draftVersion: Number,
+    publishedRevisionId: ref("PageRevision"),
+    scheduledRevisionId: ref("PageRevision"),
+  },
+  {
+    indexes: [
+      [{ canonicalPath: 1 }, { unique: true }],
+      [{ parentId: 1, sortOrder: 1 }],
+      [{ status: 1, scheduledAt: 1 }],
+    ],
+  },
+);
 
-export const pageRecord = z.strictObject({
-  ...identity, ...lifecycle, parentId: id.optional(), draftVersion: version,
-  publishedRevisionId: id.optional(), scheduledRevisionId: id.optional(),
-}).refine(validState).refine(v => pageInput.safeParse({
-  title: v.title, slug: v.slug, canonicalPath: v.canonicalPath, template: v.template,
-}).success && Boolean(v.publishedAt) === Boolean(v.publishedRevisionId)
-  && Boolean(v.scheduledAt) === Boolean(v.scheduledRevisionId));
-export const Page = persistence("Page", "pages", pageRecord, {
-  ...identityFields, ...lifeFields, parentId: ref("Page"), draftVersion: Number,
-  publishedRevisionId: ref("PageRevision"), scheduledRevisionId: ref("PageRevision"),
-}, { indexes: [[{ canonicalPath: 1 }, { unique: true }], [{ parentId: 1, sortOrder: 1 }], [{ status: 1, scheduledAt: 1 }]] });
+export const PageSection = persistence(
+  "PageSection",
+  "pageSections",
+  block.safeExtend({ pageId: id }),
+  {
+    pageId: ref("Page"),
+    blockId: String,
+    schemaVersion: Number,
+    position: Number,
+    enabled: Boolean,
+    payload: structured(payload),
+    appearance: structured(appearance),
+    visibility: structured(visibility),
+  },
+  {
+    indexes: [
+      [{ pageId: 1, blockId: 1 }, { unique: true }],
+      [{ pageId: 1, position: 1 }],
+    ],
+  },
+);
 
-export const PageSection = persistence("PageSection", "pageSections", block.safeExtend({ pageId: id }), {
-  pageId: ref("Page"), blockId: String, schemaVersion: Number, position: Number, enabled: Boolean,
-  payload: structured(payload), appearance: structured(appearance), visibility: structured(visibility),
-}, { indexes: [[{ pageId: 1, blockId: 1 }, { unique: true }], [{ pageId: 1, position: 1 }]] });
-
-const blocks = z.array(block).max(100).refine(items => unique(items.map(i => i.blockId)) &&
-  items.every((b, i) => i === 0 || items[i - 1]!.position < b.position));
-export const snapshot = z.strictObject({ page: pageInput, blocks }).refine(v => bounded(v, 2 * 1024 * 1024));
+const blocks = z
+  .array(block)
+  .max(100)
+  .refine(
+    (items) =>
+      unique(items.map((i) => i.blockId)) &&
+      items.every((b, i) => i === 0 || items[i - 1]!.position < b.position),
+  );
+export const snapshot = z
+  .strictObject({ page: pageInput, blocks })
+  .refine((v) => bounded(v, 2 * 1024 * 1024));
 export type PublishedPage = z.output<typeof snapshot>;
-export const PageRevision = persistence("PageRevision", "pageRevisions", z.strictObject({
-  pageId: id, revisionNumber: version, schemaVersion: z.literal(1), snapshot, createdBy: id, summary: text(500),
-}), {
-  pageId: ref("Page"), revisionNumber: Number, schemaVersion: Number, snapshot: structured(snapshot, 2 * 1024 * 1024),
-  createdBy: ref("User"), summary: String,
-}, { frozen: true, indexes: [[{ pageId: 1, revisionNumber: 1 }, { unique: true }]] });
+export const PageRevision = persistence(
+  "PageRevision",
+  "pageRevisions",
+  z.strictObject({
+    pageId: id,
+    revisionNumber: version,
+    schemaVersion: z.literal(1),
+    snapshot,
+    createdBy: id,
+    summary: text(500),
+  }),
+  {
+    pageId: ref("Page"),
+    revisionNumber: Number,
+    schemaVersion: Number,
+    snapshot: structured(snapshot, 2 * 1024 * 1024),
+    createdBy: ref("User"),
+    summary: String,
+  },
+  {
+    frozen: true,
+    indexes: [[{ pageId: 1, revisionNumber: 1 }, { unique: true }]],
+  },
+);
 
 const details = {
-  Service: z.strictObject({ category: z.enum(["medical_device_registration", "manufacturer_market_access",
-    "bangladesh_desk", "regulatory", "tender_project", "traders_epc", "technical_after_sales", "healthcare_ai", "academy"]) }),
+  Service: z.strictObject({
+    category: z.enum([
+      "medical_device_registration",
+      "manufacturer_market_access",
+      "bangladesh_desk",
+      "regulatory",
+      "tender_project",
+      "traders_epc",
+      "technical_after_sales",
+      "healthcare_ai",
+      "academy",
+    ]),
+  }),
   Technology: z.strictObject({ application: text(500) }),
   Program: z.strictObject({ modules: z.array(title).min(1).max(40) }),
   Package: z.strictObject({
-    tier: z.enum(["Starter", "Growth", "Complete"]), features: z.array(title).min(1).max(40),
-    price: z.strictObject({ minorUnits: z.int().nonnegative(), currency: z.string().regex(/^[A-Z]{3}$/) }).optional(),
+    tier: z.enum(["Starter", "Growth", "Complete"]),
+    features: z.array(title).min(1).max(40),
+    price: z
+      .strictObject({
+        minorUnits: z.int().nonnegative(),
+        currency: z.string().regex(/^[A-Z]{3}$/),
+      })
+      .optional(),
   }),
   Post: z.strictObject({ tags: z.array(publicSlug).max(12).refine(unique) }),
   Faq: z.strictObject({ question: text(300) }),
   CaseStudy: z.strictObject({ challenge: text(1000), outcome: text(1000) }),
-  TrainingProgram: z.strictObject({ audience: title, durationMinutes: z.int().min(1).max(100000).optional() }),
+  TrainingProgram: z.strictObject({
+    audience: title,
+    durationMinutes: z.int().min(1).max(100000).optional(),
+  }),
 };
-const related = z.array(z.string().regex(/^[a-f0-9]{24}$/)).max(24).refine(unique);
-export const resourceInput = z.strictObject({ title, slug: publicSlug, summary: text(700), body: richText, relatedServiceIds: related });
+const related = z
+  .array(z.string().regex(/^[a-f0-9]{24}$/))
+  .max(24)
+  .refine(unique);
+export const resourceInput = z.strictObject({
+  title,
+  slug: publicSlug,
+  summary: text(700),
+  body: richText,
+  relatedServiceIds: related,
+});
 export type ResourceView = z.output<typeof resourceInput>;
 function business<K extends keyof typeof details>(name: K, collection: string) {
-  const record = resourceInput.extend({
-    ...lifecycle, featuredMediaId: id.optional(), details: details[name],
-  }).refine(validState);
-  return persistence(name, collection, record, {
-    ...lifeFields, title: String, slug: normalize, summary: String, body: structured(richText),
-    relatedServiceIds: structured(related), featuredMediaId: ref("Media"), details: structured(details[name]),
-  }, { indexes: [[{ slug: 1 }, { unique: true }], [{ status: 1, sortOrder: 1 }], [{ status: 1, scheduledAt: 1 }]] });
+  const record = resourceInput
+    .extend({
+      ...lifecycle,
+      featuredMediaId: id.optional(),
+      details: details[name],
+    })
+    .refine(validState);
+  return persistence(
+    name,
+    collection,
+    record,
+    {
+      ...lifeFields,
+      title: String,
+      slug: normalize,
+      summary: String,
+      body: structured(richText),
+      relatedServiceIds: structured(related),
+      featuredMediaId: ref("Media"),
+      details: structured(details[name]),
+    },
+    {
+      indexes: [
+        [{ slug: 1 }, { unique: true }],
+        [{ status: 1, sortOrder: 1 }],
+        [{ status: 1, scheduledAt: 1 }],
+      ],
+    },
+  );
 }
 export const Service = business("Service", "services");
 export const Technology = business("Technology", "technologies");
@@ -86,23 +253,72 @@ export const Faq = business("Faq", "faqs");
 export const CaseStudy = business("CaseStudy", "caseStudies");
 export const TrainingProgram = business("TrainingProgram", "trainingPrograms");
 
-export const mediaInput = z.strictObject({ alt: text(250).optional(), caption: text(500).optional() });
-export const publicMedia = mediaInput.extend({ visibility: z.literal("public"), status: z.literal("ready") });
+export const mediaInput = z.strictObject({
+  alt: text(250).optional(),
+  caption: text(500).optional(),
+});
+export const publicMedia = mediaInput.extend({
+  visibility: z.literal("public"),
+  status: z.literal("ready"),
+});
 export type PublicMedia = z.output<typeof publicMedia>;
 const dimension = z.int().min(1).max(50000).optional();
-const media = mediaInput.extend({
-  provider: z.literal("cloudinary"), assetId: z.string().max(240).regex(/^[\w-]+(?:\/[\w-]+)*$/),
-  resourceType: z.enum(["image", "video", "document"]),
-  mime: z.enum(["image/jpeg", "image/webp", "image/png", "video/mp4", "application/pdf"]),
-  bytes: z.int().min(1).max(1073741824), originalName: text(180).refine(s => !/[/\\]/.test(s)).optional(),
-  width: dimension, height: dimension, uploadedBy: id, visibility: z.enum(["private", "public"]),
-  status: z.enum(["pending", "ready", "failed"]),
-}).refine(v => Boolean(v.width) === Boolean(v.height) &&
-  v.mime.startsWith(v.resourceType === "document" ? "application/" : v.resourceType + "/"));
-export const Media = persistence("Media", "media", media, {
-  provider: String, assetId: String, resourceType: String, mime: String, bytes: Number,
-  originalName: String, width: Number, height: Number, alt: String, caption: String,
-  uploadedBy: ref("User"), visibility: { type: String, default: "private" }, status: String,
-}, { privateFields: ["assetId", "originalName"], indexes: [
-  [{ provider: 1, assetId: 1 }, { unique: true }], [{ visibility: 1, status: 1, createdAt: -1 }],
-] });
+const media = mediaInput
+  .extend({
+    provider: z.literal("cloudinary"),
+    assetId: z
+      .string()
+      .max(240)
+      .regex(/^[\w-]+(?:\/[\w-]+)*$/),
+    resourceType: z.enum(["image", "video", "document"]),
+    mime: z.enum([
+      "image/jpeg",
+      "image/webp",
+      "image/png",
+      "video/mp4",
+      "application/pdf",
+    ]),
+    bytes: z.int().min(1).max(1073741824),
+    originalName: text(180)
+      .refine((s) => !/[/\\]/.test(s))
+      .optional(),
+    width: dimension,
+    height: dimension,
+    uploadedBy: id,
+    visibility: z.enum(["private", "public"]),
+    status: z.enum(["pending", "ready", "failed"]),
+  })
+  .refine(
+    (v) =>
+      Boolean(v.width) === Boolean(v.height) &&
+      v.mime.startsWith(
+        v.resourceType === "document" ? "application/" : v.resourceType + "/",
+      ),
+  );
+export const Media = persistence(
+  "Media",
+  "media",
+  media,
+  {
+    provider: String,
+    assetId: String,
+    resourceType: String,
+    mime: String,
+    bytes: Number,
+    originalName: String,
+    width: Number,
+    height: Number,
+    alt: String,
+    caption: String,
+    uploadedBy: ref("User"),
+    visibility: { type: String, default: "private" },
+    status: String,
+  },
+  {
+    privateFields: ["assetId", "originalName"],
+    indexes: [
+      [{ provider: 1, assetId: 1 }, { unique: true }],
+      [{ visibility: 1, status: 1, createdAt: -1 }],
+    ],
+  },
+);

@@ -1,8 +1,4 @@
-
-import {
-  API_VERSION,
-  API_PREFIX,
-} from "./api.constants.js";
+import { API_VERSION, API_PREFIX } from "./api.constants.js";
 
 // ==========================================
 // APPLICATION CONSTANTS

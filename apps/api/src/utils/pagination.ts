@@ -1,4 +1,3 @@
-
 import { PAGINATION_CONSTANTS } from "../constants/pagination.constants.js";
 
 import type { PaginationMeta } from "../types/api-response.types.js";
@@ -22,26 +21,17 @@ const normalizePositiveInteger = (
   fallback: number,
   maximum: number,
 ): number => {
-  if (
-    typeof value !== "string" &&
-    typeof value !== "number"
-  ) {
+  if (typeof value !== "string" && typeof value !== "number") {
     return fallback;
   }
 
-  if (
-    typeof value === "string" &&
-    !/^\d+$/.test(value)
-  ) {
+  if (typeof value === "string" && !/^\d+$/.test(value)) {
     return fallback;
   }
 
   const parsed = Number(value);
 
-  if (
-    !Number.isSafeInteger(parsed) ||
-    parsed < 1
-  ) {
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
     return fallback;
   }
 
@@ -90,9 +80,7 @@ export const createPaginationMeta = (
 
   const options = getPaginationOptions(page, limit);
 
-  const totalPages = Math.ceil(
-    total / options.limit,
-  );
+  const totalPages = Math.ceil(total / options.limit);
 
   return {
     page: options.page,
@@ -100,8 +88,8 @@ export const createPaginationMeta = (
     total,
     totalPages,
     // Keep the true count, but never advertise an unreachable page.
-    hasNextPage: options.page < Math.min(totalPages, PAGINATION_CONSTANTS.MAX_PAGE),
-    hasPreviousPage:
-      totalPages > 0 && options.page > 1,
+    hasNextPage:
+      options.page < Math.min(totalPages, PAGINATION_CONSTANTS.MAX_PAGE),
+    hasPreviousPage: totalPages > 0 && options.page > 1,
   };
 };

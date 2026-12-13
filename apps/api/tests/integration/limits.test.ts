@@ -12,9 +12,17 @@ it("enforces the real global limit in an isolated worker", async () => {
   for (let index = 0; index < limit; index++) {
     await api.get(path).expect(200).expect("RateLimit", /r=/);
   }
-  const res = await api.get(path).expect(429).expect("Retry-After", /^\d+$/)
-    .expect("Cache-Control", "no-store").expect("X-Request-ID", uuid);
-  expect(res.body).toEqual({ success: false, error: {
-    code: "TOO_MANY_REQUESTS", message: expect.any(String),
-  } });
+  const res = await api
+    .get(path)
+    .expect(429)
+    .expect("Retry-After", /^\d+$/)
+    .expect("Cache-Control", "no-store")
+    .expect("X-Request-ID", uuid);
+  expect(res.body).toEqual({
+    success: false,
+    error: {
+      code: "TOO_MANY_REQUESTS",
+      message: expect.any(String),
+    },
+  });
 }, 15000);

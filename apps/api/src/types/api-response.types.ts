@@ -1,4 +1,3 @@
-
 /**
  * Standard API response types for OpenMed CMS.
  *
@@ -56,8 +55,7 @@ export interface PaginationMeta {
 // PAGINATED RESPONSE
 // ==========================================
 
-export interface ApiPaginatedResponse<T>
-  extends ApiSuccessResponse<T[]> {
+export interface ApiPaginatedResponse<T> extends ApiSuccessResponse<T[]> {
   pagination: PaginationMeta;
 }
 
@@ -65,6 +63,4 @@ export interface ApiPaginatedResponse<T>
 // GENERIC API RESPONSE
 // ==========================================
 
-export type ApiResponse<T> =
-  | ApiSuccessResponse<T>
-  | ApiErrorResponse;
+export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;

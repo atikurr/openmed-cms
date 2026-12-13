@@ -1,4 +1,3 @@
-
 import { logger } from "../config/logger.js";
 import type { ErrorRequestHandler } from "express";
 
@@ -16,9 +15,7 @@ import { sendError } from "../utils/api-response.js";
 // REQUEST ERROR NORMALIZATION
 // ==========================================
 
-const normalizeRequestError = (
-  error: unknown,
-): AppError => {
+const normalizeRequestError = (error: unknown): AppError => {
   if (error instanceof Error) {
     const requestError = error as Error & {
       type?: string;
@@ -36,33 +33,23 @@ const normalizeRequestError = (
         });
 
       case "entity.too.large":
-        return new AppError(
-          "Request body is too large.",
-          {
-            statusCode:
-              HTTP_STATUS.PAYLOAD_TOO_LARGE,
+        return new AppError("Request body is too large.", {
+          statusCode: HTTP_STATUS.PAYLOAD_TOO_LARGE,
 
-            code:
-              ERROR_CODES.PAYLOAD_TOO_LARGE,
+          code: ERROR_CODES.PAYLOAD_TOO_LARGE,
 
-            isOperational: true,
-          },
-        );
+          isOperational: true,
+        });
 
       case "encoding.unsupported":
       case "charset.unsupported":
-        return new AppError(
-          "Unsupported request encoding or charset.",
-          {
-            statusCode:
-              HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
+        return new AppError("Unsupported request encoding or charset.", {
+          statusCode: HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
 
-            code:
-              ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
+          code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
 
-            isOperational: true,
-          },
-        );
+          isOperational: true,
+        });
     }
   }
 
@@ -84,29 +71,25 @@ export const errorMiddleware: ErrorRequestHandler = (
     return;
   }
 
-  const appError =
-    normalizeRequestError(error);
+  const appError = normalizeRequestError(error);
 
-  res.setHeader(
-    "Cache-Control",
-    "no-store",
-  );
+  res.setHeader("Cache-Control", "no-store");
 
   // Log safe error metadata only.
 
-  if (
-    !appError.isOperational ||
-    appError.statusCode >= 500
-  ) {
-    logger.error({
-      requestId: res.locals.requestId,
+  if (!appError.isOperational || appError.statusCode >= 500) {
+    logger.error(
+      {
+        requestId: res.locals.requestId,
 
-      code: appError.code,
+        code: appError.code,
 
-      statusCode: appError.statusCode,
+        statusCode: appError.statusCode,
 
-      isOperational: appError.isOperational,
-    }, "Application error");
+        isOperational: appError.isOperational,
+      },
+      "Application error",
+    );
   }
 
   // Hide internal application errors.

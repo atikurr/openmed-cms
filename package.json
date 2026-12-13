@@ -8,6 +8,8 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "format": "prettier --write --no-error-on-unmatched-pattern \"*.{json,yaml,yml,mjs,ts}\" \"{apps,packages}/**/*.{js,cjs,mjs,jsx,ts,tsx,css,scss,json,jsonc,yaml,yml}\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"*.{json,yaml,yml,mjs,ts}\" \"{apps,packages}/**/*.{js,cjs,mjs,jsx,ts,tsx,css,scss,json,jsonc,yaml,yml}\"",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
@@ -16,6 +18,7 @@
   },
   "license": "UNLICENSED",
   "devDependencies": {
+    "prettier": "3.10.2",
     "turbo": "2.11.14"
   }
 }

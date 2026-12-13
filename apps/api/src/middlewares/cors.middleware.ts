@@ -1,4 +1,3 @@
-
 import cors from "cors";
 
 import type { CorsOptions } from "cors";
@@ -15,9 +14,7 @@ import { AppError } from "../errors/app.error.js";
 // ALLOWED ORIGINS
 // ==========================================
 
-const allowedOrigins = new Set<string>(
-  securityConfig.cors.allowedOrigins,
-);
+const allowedOrigins = new Set<string>(securityConfig.cors.allowedOrigins);
 
 // ==========================================
 // CORS SECURITY OPTIONS
@@ -71,5 +68,4 @@ const corsOptions: CorsOptions = {
 // EXPORT CORS MIDDLEWARE
 // ==========================================
 
-export const corsMiddleware: RequestHandler =
-  cors(corsOptions);
+export const corsMiddleware: RequestHandler = cors(corsOptions);
