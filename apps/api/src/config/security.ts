@@ -1,10 +1,6 @@
-import { env } from "./env.js";
-
 import { SECURITY_CONSTANTS } from "../constants/security.constants.js";
 
-// ==========================================
-// ENVIRONMENT CONFIGURATION
-// ==========================================
+import { env } from "./env.js";
 
 const isProduction = env.NODE_ENV === "production";
 
@@ -12,20 +8,12 @@ const isDevelopment = env.NODE_ENV === "development";
 
 const isTest = env.NODE_ENV === "test";
 
-// ==========================================
-// RATE LIMIT POLICY FACTORY
-// ==========================================
-
 const createRateLimitPolicy = (windowMs: number, limit: number) => ({
   windowMs,
   limit,
   standardHeaders: "draft-8" as const,
   legacyHeaders: false,
 });
-
-// ==========================================
-// CENTRALIZED SECURITY CONFIGURATION
-// ==========================================
 
 export const securityConfig = {
   environment: {

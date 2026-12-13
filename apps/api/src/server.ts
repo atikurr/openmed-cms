@@ -1,19 +1,14 @@
-import { logger } from "./config/logger.js";
-import type { Server } from "node:http";
+import { APP_CONSTANTS } from "./constants/app.constants.js";
 
+import { logger } from "./config/logger.js";
 import app from "./app.js";
 import { env } from "./config/env.js";
-
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
-import { APP_CONSTANTS } from "./constants/app.constants.js";
+import type { Server } from "node:http";
 
 let server: Server | undefined;
 let isShuttingDown = false;
-
-// ==========================================
-// GRACEFUL APPLICATION SHUTDOWN
-// ==========================================
 
 const shutdown = async (signal: string, exitCode = 0): Promise<void> => {
   if (isShuttingDown) return;
@@ -61,10 +56,6 @@ const shutdown = async (signal: string, exitCode = 0): Promise<void> => {
   }
 };
 
-// ==========================================
-// APPLICATION STARTUP
-// ==========================================
-
 const startServer = async (): Promise<void> => {
   try {
     logger.info("Database connecting");
@@ -96,10 +87,6 @@ const startServer = async (): Promise<void> => {
   }
 };
 
-// ==========================================
-// OPERATING SYSTEM SIGNALS
-// ==========================================
-
 process.on("SIGINT", () => {
   void shutdown("SIGINT");
 });
@@ -107,9 +94,5 @@ process.on("SIGINT", () => {
 process.on("SIGTERM", () => {
   void shutdown("SIGTERM");
 });
-
-// ==========================================
-// INITIALIZE APPLICATION
-// ==========================================
 
 void startServer();

@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import "../tests/environment.js";
 import { assertRecord } from "../tests/assert-record.js";
-
 import app from "../src/app.js";
-
 import { securityConfig } from "../src/config/security.js";
 
 const UUID_PATTERN =

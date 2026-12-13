@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import {
   id,
   idText,
@@ -9,6 +10,7 @@ import {
   unique,
   version,
 } from "../shared/persistence.js";
+
 import { richText } from "../content/blocks.js";
 
 const language = z.enum(["en", "bn"]);
@@ -18,14 +20,17 @@ const modelId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/);
 const count = z.int().nonnegative();
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
+
 const handoff = z.discriminatedUnion("enabled", [
   z.strictObject({ enabled: z.literal(false) }),
   z.strictObject({ enabled: z.literal(true), pageId: idText }),
 ]);
+
 const retrieval = z.strictObject({
   approvedOnly: z.literal(true),
   maxChunks: z.int().min(1).max(20),
 });
+
 export const chatView = z.object({
   languages,
   defaultLanguage: language,
@@ -33,6 +38,7 @@ export const chatView = z.object({
   handoff,
 });
 export type ChatView = z.output<typeof chatView>;
+
 export const chatbotInput = z
   .strictObject({
     ...chatView.shape,
@@ -46,11 +52,12 @@ export const chatbotInput = z
     currency: currency.optional(),
   })
   .refine(
-    (v) =>
-      v.languages.includes(v.defaultLanguage) &&
-      Boolean(v.provider) === Boolean(v.modelId) &&
-      (!v.monthlyBudgetMinor || Boolean(v.currency)),
+    (configuration) =>
+      configuration.languages.includes(configuration.defaultLanguage) &&
+      Boolean(configuration.provider) === Boolean(configuration.modelId) &&
+      (!configuration.monthlyBudgetMinor || Boolean(configuration.currency)),
   );
+
 const settings = chatbotInput
   .safeExtend({
     key: z.literal("site"),
@@ -58,20 +65,24 @@ const settings = chatbotInput
     approvedBy: id.optional(),
     approvedAt: z.date().optional(),
   })
-  .refine(
-    (v) =>
-      Boolean(v.approvedBy) === Boolean(v.approvedAt) &&
-      (!v.enabled ||
-        Boolean(
-          v.provider &&
-          v.approvedAt &&
-          v.welcome &&
-          v.handoff.enabled &&
-          v.monthlyBudgetMinor &&
-          v.requestsPerMinute &&
-          v.dailyTokens >= v.maxResponseTokens,
-        )),
-  );
+  .refine((configuration) => {
+    const { approvedBy, approvedAt, enabled } = configuration;
+    if (Boolean(approvedBy) !== Boolean(approvedAt)) return false;
+    if (!enabled) return true;
+
+    const hasApprovedProvider = Boolean(configuration.provider && approvedAt);
+    const hasSupport = Boolean(
+      configuration.welcome && configuration.handoff.enabled,
+    );
+    const hasCapacity = Boolean(
+      configuration.monthlyBudgetMinor &&
+      configuration.requestsPerMinute &&
+      configuration.dailyTokens >= configuration.maxResponseTokens,
+    );
+
+    return hasApprovedProvider && hasSupport && hasCapacity;
+  });
+
 export const ChatbotSettings = persistence(
   "ChatbotSettings",
   "chatbotSettings",
@@ -104,6 +115,7 @@ export const knowledgeInput = z.strictObject({
   sourceId: idText,
   body: richText,
 });
+
 const knowledge = knowledgeInput
   .extend({
     documentId: z.uuidv4(),
@@ -115,15 +127,17 @@ const knowledge = knowledgeInput
     processing: z.enum(["pending", "ready", "failed"]),
   })
   .refine(
-    (v) =>
-      (v.status === "approved") === Boolean(v.approvedAt) &&
-      Boolean(v.approvedBy) === Boolean(v.approvedAt) &&
-      (v.status !== "approved" || v.processing === "ready"),
+    (document) =>
+      (document.status === "approved") === Boolean(document.approvedAt) &&
+      Boolean(document.approvedBy) === Boolean(document.approvedAt) &&
+      (document.status !== "approved" || document.processing === "ready"),
   );
+
 export const retrievalFilter = {
   status: "approved",
   processing: "ready",
 } as const;
+
 export const KnowledgeDocument = persistence(
   "KnowledgeDocument",
   "knowledgeDocuments",
@@ -165,13 +179,14 @@ const session = z
     expiresAt: z.date().optional(),
   })
   .refine(
-    (v) =>
-      v.lastActivityAt >= v.openedAt &&
-      (!v.expiresAt || v.lastActivityAt < v.expiresAt) &&
-      (v.consent === "granted" ||
-        v.status === "closed" ||
-        (v.status === "pending" && !v.messageCount)),
+    (session) =>
+      session.lastActivityAt >= session.openedAt &&
+      (!session.expiresAt || session.lastActivityAt < session.expiresAt) &&
+      (session.consent === "granted" ||
+        session.status === "closed" ||
+        (session.status === "pending" && !session.messageCount)),
   );
+
 export const ChatSession = persistence(
   "ChatSession",
   "chatSessions",
@@ -209,6 +224,7 @@ const usage = z.strictObject({
   currency,
   pricingVersion: version,
 });
+
 export const AiUsage = persistence(
   "AiUsage",
   "aiUsage",

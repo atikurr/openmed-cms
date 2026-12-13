@@ -1,19 +1,12 @@
-import { logger } from "../config/logger.js";
-import type { ErrorRequestHandler } from "express";
-
 import { HTTP_STATUS } from "../constants/app.constants.js";
-
 import { ERROR_CODES } from "../constants/error.constants.js";
 
+import { logger } from "../config/logger.js";
 import { AppError } from "../errors/app.error.js";
-
 import { normalizeError } from "../errors/error-normalizer.js";
-
 import { sendError } from "../utils/api-response.js";
 
-// ==========================================
-// REQUEST ERROR NORMALIZATION
-// ==========================================
+import type { ErrorRequestHandler } from "express";
 
 const normalizeRequestError = (error: unknown): AppError => {
   if (error instanceof Error) {
@@ -55,10 +48,6 @@ const normalizeRequestError = (error: unknown): AppError => {
 
   return normalizeError(error);
 };
-
-// ==========================================
-// GLOBAL ERROR MIDDLEWARE
-// ==========================================
 
 export const errorMiddleware: ErrorRequestHandler = (
   error,

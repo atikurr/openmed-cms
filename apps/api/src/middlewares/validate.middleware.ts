@@ -1,24 +1,16 @@
-import type { RequestHandler } from "express";
-
-import type { ZodType } from "zod";
-
 import { HTTP_STATUS } from "../constants/app.constants.js";
-
 import { ERROR_CODES } from "../constants/error.constants.js";
 
 import { AppError } from "../errors/app.error.js";
 
+import type { RequestHandler } from "express";
+import type { ZodType } from "zod";
 import type { ApiValidationError } from "../types/api-response.types.js";
-
 import type {
   RequestValidationSchema,
   ValidatedRequestData,
   ValidationSource,
 } from "../types/validation.types.js";
-
-// ==========================================
-// VALIDATE REQUEST SOURCE
-// ==========================================
 
 const validateSource = async (
   schema: ZodType,
@@ -44,10 +36,6 @@ const validateSource = async (
 
   return undefined;
 };
-
-// ==========================================
-// REQUEST VALIDATION MIDDLEWARE FACTORY
-// ==========================================
 
 export const validate = (schemas: RequestValidationSchema): RequestHandler => {
   return async (req, res, next): Promise<void> => {

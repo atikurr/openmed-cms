@@ -1,13 +1,10 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { DATABASE } from "../constants/database.constants.js";
 import { pino } from "pino";
-import { LOG_LEVELS } from "../constants/logger.constants.js";
 import { z } from "zod";
 
-// ==========================================
-// HTTP ORIGIN VALIDATION
-// ==========================================
+import { DATABASE } from "../constants/database.constants.js";
+import { LOG_LEVELS } from "../constants/logger.constants.js";
 
 const isValidHttpOrigin = (value: string): boolean => {
   try {
@@ -43,8 +40,9 @@ function validName(name: string, mode: Mode): boolean {
   if (["admin", "local", "config"].includes(lower)) return false;
   if (mode === "test") return name === DATABASE.test;
   const tags = lower.split(/[-_]/);
-  if (tags.some((tag) => /^(test|testing|staging|stage|isolated)$/.test(tag)))
+  if (tags.some((tag) => /^(test|testing|staging|stage|isolated)$/.test(tag))) {
     return false;
+  }
   if (mode === "production") {
     return (
       lower !== DATABASE.development &&
@@ -67,16 +65,19 @@ function validTarget(uri: string, name: string, mode: Mode): boolean {
 
   // Keep certificate checks intact and reject alternate database selectors.
   for (const [key, value] of new URLSearchParams(query)) {
-    if (/^(dbName|rejectUnauthorized|checkServerIdentity)$/i.test(key))
+    if (/^(dbName|rejectUnauthorized|checkServerIdentity)$/i.test(key)) {
       return false;
-    if (/^tls(insecure|allowinvalid|disable)/i.test(key) && value !== "false")
+    }
+    if (/^tls(insecure|allowinvalid|disable)/i.test(key) && value !== "false") {
       return false;
+    }
     if (
       /^(tls|ssl)$/i.test(key) &&
       value !== "true" &&
       (requireTLS || value !== "false")
-    )
+    ) {
       return false;
+    }
   }
   try {
     const options = new mongoose.mongo.MongoClient(uri).options;
@@ -176,10 +177,6 @@ export const envSchema = z
     };
   });
 
-// ==========================================
-// VALIDATE ENVIRONMENT
-// ==========================================
-
 const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
@@ -195,9 +192,5 @@ if (!result.success) {
 
   process.exit(1);
 }
-
-// ==========================================
-// EXPORT VALIDATED ENVIRONMENT
-// ==========================================
 
 export const env = result.data;

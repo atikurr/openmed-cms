@@ -1,5 +1,6 @@
 import { Schema } from "mongoose";
 import { z } from "zod";
+
 import {
   id,
   persistence,
@@ -8,6 +9,7 @@ import {
   text,
   version,
 } from "../shared/persistence.js";
+
 import { email, phone, submitted } from "./forms.js";
 
 export const statuses = [
@@ -20,10 +22,12 @@ export const statuses = [
   "lost",
   "archived",
 ] as const;
+
 const status = z.enum(statuses);
 const priority = z.enum(["low", "normal", "high", "urgent"]);
 const source = z.enum(["website", "referral", "manual", "campaign"]);
 const reference = z.string().regex(/^[A-Z0-9-]{6,40}$/);
+
 export const leadSummary = z.object({
   reference,
   status,
@@ -31,6 +35,7 @@ export const leadSummary = z.object({
   nextFollowUpAt: z.date().optional(),
 });
 export type LeadSummary = z.output<typeof leadSummary>;
+
 const lead = z
   .strictObject({
     ...leadSummary.shape,
@@ -59,13 +64,15 @@ const lead = z
       .optional(),
   })
   .refine(
-    (v) =>
-      Boolean(v.email || v.phone) &&
-      (v.status === "archived") === Boolean(v.archivedAt) &&
-      Boolean(v.archivedAt) === Boolean(v.archivedBy) &&
-      !v.inquiryConsentId.equals(v.marketingConsentId) &&
-      (!v.nextFollowUpAt || v.nextFollowUpAt >= v.lastActivityAt),
+    (record) =>
+      Boolean(record.email || record.phone) &&
+      (record.status === "archived") === Boolean(record.archivedAt) &&
+      Boolean(record.archivedAt) === Boolean(record.archivedBy) &&
+      !record.inquiryConsentId.equals(record.marketingConsentId) &&
+      (!record.nextFollowUpAt ||
+        record.nextFollowUpAt >= record.lastActivityAt),
   );
+
 export const Lead = persistence(
   "Lead",
   "leads",
@@ -118,6 +125,7 @@ export const Lead = persistence(
 const leadId = ref("Lead");
 const user = ref("User");
 export const noteInput = z.strictObject({ content: text(3000) });
+
 export const LeadNote = persistence(
   "LeadNote",
   "leadNotes",
@@ -132,7 +140,8 @@ export const LeadNote = persistence(
 
 const transition = z
   .strictObject({ from: status, to: status })
-  .refine((v) => v.from !== v.to);
+  .refine((change) => change.from !== change.to);
+
 const activity = z
   .strictObject({
     leadId: id,
@@ -147,7 +156,10 @@ const activity = z
     ]),
     transition: transition.optional(),
   })
-  .refine((v) => (v.type === "status_changed") === Boolean(v.transition));
+  .refine(
+    (event) => (event.type === "status_changed") === Boolean(event.transition),
+  );
+
 export const LeadActivity = persistence(
   "LeadActivity",
   "leadActivities",
@@ -167,6 +179,7 @@ export const taskInput = z.strictObject({
   dueAt: z.date(),
   description: text(1000),
 });
+
 const task = taskInput
   .extend({
     leadId: id,
@@ -177,11 +190,12 @@ const task = taskInput
     completedAt: z.date().optional(),
   })
   .refine(
-    (v) =>
-      v.dueAt >= v.openedAt &&
-      (v.status === "completed") === Boolean(v.completedAt) &&
-      (!v.completedAt || v.completedAt >= v.openedAt),
+    (task) =>
+      task.dueAt >= task.openedAt &&
+      (task.status === "completed") === Boolean(task.completedAt) &&
+      (!task.completedAt || task.completedAt >= task.openedAt),
   );
+
 export const FollowUp = persistence(
   "FollowUp",
   "followUps",
@@ -218,10 +232,11 @@ const consent = z
     source,
   })
   .refine(
-    (v) =>
-      (v.status === "withdrawn") === Boolean(v.withdrawnAt) &&
-      (!v.withdrawnAt || v.withdrawnAt >= v.recordedAt),
+    (decision) =>
+      (decision.status === "withdrawn") === Boolean(decision.withdrawnAt) &&
+      (!decision.withdrawnAt || decision.withdrawnAt >= decision.recordedAt),
   );
+
 export const Consent = persistence(
   "Consent",
   "consents",
@@ -242,12 +257,14 @@ const metadata = z.strictObject({
   priority: priority.optional(),
   status: status.optional(),
 });
+
 export const notificationView = z.object({
   event: z.enum(["lead_created", "lead_assigned", "follow_up_due"]),
   read: z.boolean(),
   metadata,
 });
 export type NotificationView = z.output<typeof notificationView>;
+
 const notification = z
   .strictObject({
     ...notificationView.shape,
@@ -257,10 +274,12 @@ const notification = z
     readAt: z.date().optional(),
   })
   .refine(
-    (v) =>
-      v.read === Boolean(v.readAt) &&
-      (v.event === "follow_up_due") === (v.resourceType === "follow_up"),
+    (event) =>
+      event.read === Boolean(event.readAt) &&
+      (event.event === "follow_up_due") ===
+        (event.resourceType === "follow_up"),
   );
+
 export const Notification = persistence(
   "Notification",
   "notifications",

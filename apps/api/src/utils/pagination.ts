@@ -2,19 +2,11 @@ import { PAGINATION_CONSTANTS } from "../constants/pagination.constants.js";
 
 import type { PaginationMeta } from "../types/api-response.types.js";
 
-// ==========================================
-// PAGINATION TYPES
-// ==========================================
-
 export interface PaginationOptions {
   page: number;
   limit: number;
   skip: number;
 }
-
-// ==========================================
-// NORMALIZE POSITIVE INTEGER
-// ==========================================
 
 const normalizePositiveInteger = (
   value: unknown,
@@ -38,10 +30,6 @@ const normalizePositiveInteger = (
   return Math.min(parsed, maximum);
 };
 
-// ==========================================
-// GET PAGINATION OPTIONS
-// ==========================================
-
 export const getPaginationOptions = (
   page?: unknown,
   limit?: unknown,
@@ -64,10 +52,6 @@ export const getPaginationOptions = (
     skip: (normalizedPage - 1) * normalizedLimit,
   };
 };
-
-// ==========================================
-// CREATE PAGINATION METADATA
-// ==========================================
 
 export const createPaginationMeta = (
   total: number,

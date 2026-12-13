@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+
 import {
   News,
   Announcement,
@@ -12,8 +13,9 @@ const actor = new Types.ObjectId();
 const actors = { createdBy: actor, updatedBy: actor };
 const startsAt = new Date(1000);
 const endsAt = new Date(2000);
-const window = { ...actors, startsAt, endsAt, priority: 1 };
-const article = {
+const displayWindow = { ...actors, startsAt, endsAt, priority: 1 };
+
+const articleFixture = {
   ...actors,
   title: "Example",
   slug: " SAMPLE ",
@@ -28,14 +30,16 @@ const article = {
     ],
   },
 };
-const ticker = {
-  ...window,
+
+const announcementFixture = {
+  ...displayWindow,
   headline: "Example",
   displayOrder: 1,
   location: "top",
 };
-const popup = {
-  ...window,
+
+const campaignFixture = {
+  ...displayWindow,
   name: "Sample",
   title: "Example",
   description: "Example",
@@ -43,86 +47,126 @@ const popup = {
   targets: { mode: "all" },
   appearance: { spacing: 8, align: "left", tone: "mint" },
 };
-it("normalizes scheduled articles", async () => {
-  const doc = new News(article);
-  await doc.validate();
-  expect(doc.slug).toBe("sample");
-  await new News({
-    ...article,
-    status: "published",
-    scheduledAt: undefined,
-    publishedAt: startsAt,
-  }).validate();
-});
-it.each([
-  { slug: "admin" },
-  { slug: "../" },
-  { scheduledAt: undefined },
-  { status: "bad" },
-  { status: "published" },
-  { expiresAt: startsAt },
-  { deletedBy: actor },
-  { body: "<script>" },
-])("rejects invalid news %#", async (patch) => {
-  await expect(new News({ ...article, ...patch }).validate()).rejects.toThrow();
-});
-it("orders simultaneous announcements", async () => {
-  await new Announcement({ ...ticker, newsId: actor }).validate();
-  expect(tickerOrder).toEqual({ priority: -1, displayOrder: 1, _id: 1 });
-});
-it.each([
-  { priority: 101 },
-  { headline: "x".repeat(201) },
-  { endsAt: startsAt },
-  { location: "other" },
-  { newsId: actor, destination: "/news" },
-  { destination: "javascript:bad" },
-])("rejects unsafe ticker %#", async (patch) => {
-  await expect(
-    new Announcement({ ...ticker, ...patch }).validate(),
-  ).rejects.toThrow();
-});
-it("defaults to a disabled, dismissible, once-per-session entry campaign", async () => {
-  const doc = new Popup(popup);
-  await doc.validate();
-  expect(doc.toObject()).toMatchObject({
-    status: "disabled",
-    trigger: "entry",
-    frequency: "session",
-    dismissible: true,
-    devices: { desktop: true, mobile: true },
+
+describe("News publication", () => {
+  it("normalizes scheduled articles", async () => {
+    const scheduledArticle = new News(articleFixture);
+    await scheduledArticle.validate();
+    expect(scheduledArticle.slug).toBe("sample");
+    await new News({
+      ...articleFixture,
+      status: "published",
+      scheduledAt: undefined,
+      publishedAt: startsAt,
+    }).validate();
   });
-  expect(campaignInput.safeParse({ ...popup, script: "unsafe" }).success).toBe(
-    false,
+
+  const invalidArticleCases = [
+    { slug: "admin" },
+    { slug: "../" },
+    { scheduledAt: undefined },
+    { status: "bad" },
+    { status: "published" },
+    { expiresAt: startsAt },
+    { deletedBy: actor },
+    { body: "<script>" },
+  ];
+
+  it.each(invalidArticleCases)("rejects invalid article %#", async (patch) => {
+    const invalidArticle = new News({
+      ...articleFixture,
+      ...patch,
+    });
+
+    await expect(invalidArticle.validate()).rejects.toThrow();
+  });
+});
+
+describe("Breaking news ticker", () => {
+  it("declares priority, display order and ID as the ticker sort order", async () => {
+    await new Announcement({
+      ...announcementFixture,
+      newsId: actor,
+    }).validate();
+    expect(tickerOrder).toEqual({ priority: -1, displayOrder: 1, _id: 1 });
+  });
+
+  const invalidAnnouncementCases = [
+    { priority: 101 },
+    { headline: "x".repeat(201) },
+    { endsAt: startsAt },
+    { location: "other" },
+    { newsId: actor, destination: "/news" },
+    { destination: "javascript:bad" },
+  ];
+
+  it.each(invalidAnnouncementCases)(
+    "rejects invalid announcement %#",
+    async (patch) => {
+      const invalidAnnouncement = new Announcement({
+        ...announcementFixture,
+        ...patch,
+      });
+
+      await expect(invalidAnnouncement.validate()).rejects.toThrow();
+    },
   );
 });
-it.each([
-  { trigger: "script" },
-  { frequency: "always" },
-  { dismissible: false },
-  { endsAt: startsAt },
-  { devices: { mobile: false, desktop: false } },
-  { targets: { mode: "include", pageIds: [] } },
-  { appearance: { ...popup.appearance, css: "bad" } },
-  { cta: { label: "Go", destination: "data:unsafe" } },
-])("rejects unsafe campaign %#", async (patch) => {
-  await expect(new Popup({ ...popup, ...patch }).validate()).rejects.toThrow();
+
+describe("Promotional campaigns", () => {
+  it("defaults to a disabled, dismissible, once-per-session entry campaign", async () => {
+    const campaign = new Popup(campaignFixture);
+    await campaign.validate();
+    expect(campaign.toObject()).toMatchObject({
+      status: "disabled",
+      trigger: "entry",
+      frequency: "session",
+      dismissible: true,
+      devices: { desktop: true, mobile: true },
+    });
+    expect(
+      campaignInput.safeParse({ ...campaignFixture, script: "unsafe" }).success,
+    ).toBe(false);
+  });
+
+  const invalidCampaignCases = [
+    { trigger: "script" },
+    { frequency: "always" },
+    { dismissible: false },
+    { endsAt: startsAt },
+    { devices: { mobile: false, desktop: false } },
+    { targets: { mode: "include", pageIds: [] } },
+    { appearance: { ...campaignFixture.appearance, css: "bad" } },
+    { cta: { label: "Go", destination: "data:unsafe" } },
+  ];
+
+  it.each(invalidCampaignCases)("rejects unsafe campaign %#", async (patch) => {
+    const invalidPopup = new Popup({
+      ...campaignFixture,
+      ...patch,
+    });
+
+    await expect(invalidPopup.validate()).rejects.toThrow();
+  });
 });
-it("declares scheduling indexes without deletion", () => {
-  expect(News.schema.indexes()).toContainEqual([
-    { slug: 1 },
-    expect.objectContaining({ unique: true }),
-  ]);
-  for (const model of [News, Announcement, Popup]) {
-    expect(
-      model.schema
-        .indexes()
-        .some(([keys]) => keys.startsAt || keys.scheduledAt),
-    ).toBe(true);
-    expect(
-      model.schema
-        .indexes()
-        .every(([, opts]) => opts?.expireAfterSeconds === undefined),
-    ).toBe(true);
-  }
+
+describe("Scheduling indexes", () => {
+  it("declares scheduling indexes without deletion", () => {
+    expect(News.schema.indexes()).toContainEqual([
+      { slug: 1 },
+      expect.objectContaining({ unique: true }),
+    ]);
+    for (const model of [News, Announcement, Popup]) {
+      expect(
+        model.schema
+          .indexes()
+          .some(([keys]) => keys.startsAt || keys.scheduledAt),
+      ).toBe(true);
+      expect(
+        model.schema
+          .indexes()
+          .every(([, opts]) => opts?.expireAfterSeconds === undefined),
+      ).toBe(true);
+    }
+  });
 });

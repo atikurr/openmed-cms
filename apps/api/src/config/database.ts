@@ -1,6 +1,6 @@
-import { logger } from "./logger.js";
 import mongoose from "mongoose";
 
+import { logger } from "./logger.js";
 import { env } from "./env.js";
 
 // Recheck the active handle on every readiness request, including after reconnects.

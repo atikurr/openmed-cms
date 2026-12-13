@@ -2,14 +2,72 @@
 
 ## Resume here
 
-Stop before Phase 04. The synchronized baseline is 4debcb1 (Step 3.5).
-Steps 3.6–3.8 passed final offline review. Review the 26 news cases,
-30 AI/SEO cases and 26 database planning cases. Full verification passed
-358/358, static checks, build and regression suites. See PROJECT_PROGRESS.md
-for cache details and DATABASE_OPERATIONS.md for the 41 models, 82 indexes
-and isolated testing proposal. Keep the lead partial index with Step 3.8.
+Stop before Phase 04. The feature baseline is 5197354. See the latest
+Git history for the separate style and refactor commits.
+Steps 3.6–3.8 are committed and pushed. The lead digest index is partial
+and non-unique. Review [Coding standards](CODING_STANDARDS.md) on every task.
+The approved formatter and standards are in 5e9e894. The follow-up
+refactor preserves the offline contracts and all existing test scenarios.
+All 358 tests, static checks, formatting, build and regression suites passed.
+See PROJECT_PROGRESS.md for coverage and DATABASE_OPERATIONS.md for the
+41 models, 82 declared indexes and proposed isolated testing environment.
 There is no execution path in either planner. Obtain separate authorization
 before provisioning or connecting any test infrastructure.
+
+### Disposable MongoDB proposal (2026-12-13, no installation authorized)
+
+The read-only Windows inspection found Windows 11 Pro x64, about 16 GiB
+of RAM with 3.85 GiB available and 40.25 GiB free on the project drive.
+WSL optional features and Virtual Machine Platform were disabled. No
+registered distro, local Docker engine pipe, CLI, Compose or mongod was
+found. Compass is a client. A hypervisor was reported, but the CPU
+virtualization flags were inconclusive. Do not change firmware settings
+on that evidence. TCP ports 27017–27019, 37017 and 47017 had no listener
+at inspection. Recheck availability before each run.
+
+Prefer a pinned MongoDB Community 8.0 Linux container on an approved
+isolated Linux runner if available. Docker Desktop is not ready here.
+For this Windows host, propose a verified native Windows x64 Community
+binary in a disposable directory without installing a persistent service.
+Recheck the [8.0 release notes](https://www.mongodb.com/docs/v8.0/release-notes/8.0/)
+and artifact checksum before selecting the exact patch. The reviewed
+candidate is 8.0.40. [Mongoose compatibility](https://mongoosejs.com/docs/compatibility.html)
+covers 9.13.4 with MongoDB 8.x. Verify AVX and platform support in the
+actual runner. [MongoDB Windows requirements](https://www.mongodb.com/docs/v8.0/tutorial/install-mongodb-on-windows/)
+exclude direct installation within WSL. If revisiting Docker Desktop,
+verify [system requirements](https://docs.docker.com/desktop/setup/install/windows-install/)
+and [license eligibility](https://docs.docker.com/subscription/desktop-license/).
+Review [Community Server licensing](https://www.mongodb.com/legal/licensing/server-side-public-license/faq).
+Allow roughly 2 GiB for a small test server and 5–10 GiB of scratch disk
+as planning allowances. Check memory headroom before parallel builds.
+
+1. Keep the default Vitest port-1 fixture and connection block intact.
+   Use a separate opt-in runner and isolated process with an allowlisted
+   environment, no dotenv loading, inherited URIs or Atlas credentials.
+   Deny external network egress and reject remote, SRV or fallback targets.
+2. Generate a UUID, private temporary storage and per-run credentials.
+   Use a new single-member replica set and one test database per disposable
+   instance named openmed_isolated. Tie process, replica-set name, storage
+   and fixture ownership to the UUID. Bind native access only to loopback.
+   For containers, share a private network namespace for database and
+   runner with no published ports or external routes. Keep TLS validation
+   intact. Separate setup permissions from the test application identity.
+3. Check test mode, exact loopback endpoint, expected process or container
+   identity, empty run storage and unique replica-set identity. Wait for
+   writable primary with a deadline, check ping, member list, driver database
+   name and run ownership before DDL or fixtures. Refuse unexpected state.
+   A name match alone never authorizes access. Disable automatic DDL.
+4. Only after approval, explicitly provision the reviewed test manifest
+   and synthetic fixtures. Capture sanitized outcomes with server build,
+   driver version, run ID and test counts. See the matrix in PROJECT_PROGRESS.md.
+5. In finally, end sessions and disconnect. Stop only the owned process or
+   container. Dispose only of verified run-owned temporary resources.
+   On ambiguity stop cleanup and report the orphan. Never drop an existing
+   database or collection. A single member cannot demonstrate failover.
+
+Next approval covers the persistence boundary, runner selection and
+separately scoped software and test operations. Do not start services,
+install packages, access Atlas or begin Phase 04 on this proposal alone.
 
 Steps 3.3–3.5 passed final offline review including 276 Vitest tests,
 API typecheck, lint, build and all regression groups. There are 31 declared

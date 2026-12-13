@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
-import { assertRecord } from "../tests/assert-record.js";
-import { databaseFixture } from "../tests/database-fixture.js";
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
+
 import SwaggerParser from "@apidevtools/swagger-parser";
+
+import { assertRecord } from "../tests/assert-record.js";
+import { databaseFixture } from "../tests/database-fixture.js";
+
 import type { OpenAPIV3 } from "openapi-types";
 
 const paths = [
@@ -88,22 +91,22 @@ async function check(enabled: boolean) {
       raw,
       /mongodb|PRIVATE_DOCS_TEST|localhost|127\.0\.0\.1|https?:|password|authorization/i,
     );
-    const doc = JSON.parse(raw);
-    assert.deepEqual(Object.keys(doc.paths).sort(), [
+    const specification = JSON.parse(raw);
+    assert.deepEqual(Object.keys(specification.paths).sort(), [
       "/api/v1/health",
       "/api/v1/health/ready",
     ]);
-    assert.equal(doc.info.version, "v1");
-    assert.equal(doc.openapi, "3.0.4");
-    for (const path of Object.keys(doc.paths)) {
-      assert.deepEqual(Object.keys(doc.paths[path]), ["get"]);
-      const responses = doc.paths[path].get.responses;
+    assert.equal(specification.info.version, "v1");
+    assert.equal(specification.openapi, "3.0.4");
+    for (const path of Object.keys(specification.paths)) {
+      assert.deepEqual(Object.keys(specification.paths[path]), ["get"]);
+      const responses = specification.paths[path].get.responses;
       for (const status of [200, 400, 403, 413, 415, 429, 500])
         assert.ok(responses[status]);
     }
-    assert.ok(doc.paths["/api/v1/health/ready"].get.responses[503]);
+    assert.ok(specification.paths["/api/v1/health/ready"].get.responses[503]);
     for (const response of Object.values(
-      doc.components.responses,
+      specification.components.responses,
     ) as OpenAPIV3.ResponseObject[]) {
       assert.ok(response.headers?.["X-Request-ID"]);
     }
@@ -114,9 +117,11 @@ async function check(enabled: boolean) {
       "Pagination",
       "PaginatedSuccess",
     ]) {
-      assert.ok(doc.components.schemas[name]);
+      assert.ok(specification.components.schemas[name]);
     }
-    await SwaggerParser.validate(doc, { resolve: { external: false } });
+    await SwaggerParser.validate(specification, {
+      resolve: { external: false },
+    });
     const ready = await (await get("/health/ready", 503)).json();
     assertRecord(ready);
     assertRecord(ready.error);

@@ -1,7 +1,10 @@
-import type { Request, RequestHandler, Response } from "express";
 import { pinoHttp } from "pino-http";
-import { logger } from "../config/logger.js";
+
 import { LOG_ROUTES } from "../constants/logger.constants.js";
+
+import { logger } from "../config/logger.js";
+
+import type { Request, RequestHandler, Response } from "express";
 
 function summary(
   req: Request,

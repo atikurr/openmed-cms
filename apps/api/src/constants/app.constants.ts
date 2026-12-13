@@ -1,9 +1,5 @@
 import { API_VERSION, API_PREFIX } from "./api.constants.js";
 
-// ==========================================
-// APPLICATION CONSTANTS
-// ==========================================
-
 export const APP_CONSTANTS = {
   NAME: "OpenMed Solutions",
 
@@ -15,10 +11,6 @@ export const APP_CONSTANTS = {
 
   SHUTDOWN_TIMEOUT_MS: 10_000,
 } as const;
-
-// ==========================================
-// HTTP STATUS CODES
-// ==========================================
 
 export const HTTP_STATUS = {
   OK: 200,

@@ -1,12 +1,7 @@
 import { HTTP_STATUS } from "../constants/app.constants.js";
-
 import { ERROR_CODES, type ErrorCode } from "../constants/error.constants.js";
 
 import type { ApiValidationError } from "../types/api-response.types.js";
-
-// ==========================================
-// APP ERROR OPTIONS
-// ==========================================
 
 export interface AppErrorOptions {
   statusCode?: number;
@@ -15,10 +10,6 @@ export interface AppErrorOptions {
   isOperational?: boolean;
   cause?: unknown;
 }
-
-// ==========================================
-// CUSTOM APPLICATION ERROR
-// ==========================================
 
 export class AppError extends Error {
   public readonly statusCode: number;

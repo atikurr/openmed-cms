@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+
 import {
   createdAt,
   credentialVersion,
@@ -15,6 +16,7 @@ const tokenHash = {
   select: false,
   validate: valid(tokenDigest),
 } as const;
+
 const sessionSchema = new Schema(
   {
     userId: userRef,
@@ -31,8 +33,9 @@ const sessionSchema = new Schema(
 );
 
 sessionSchema.pre("validate", function () {
-  if (this.lastActivityAt < this.createdAt)
+  if (this.lastActivityAt < this.createdAt) {
     this.invalidate("lastActivityAt", "Activity precedes creation");
+  }
   if (
     this.idleExpiresAt <= this.lastActivityAt ||
     this.idleExpiresAt > this.absoluteExpiresAt
@@ -43,8 +46,11 @@ sessionSchema.pre("validate", function () {
     this.invalidate("revokedAt", "Revocation precedes activity");
   }
 });
+
 sessionSchema.index({ tokenHash: 1 }, { unique: true });
+
 sessionSchema.index({ userId: 1, revokedAt: 1, idleExpiresAt: 1 });
+
 sessionSchema.index({ absoluteExpiresAt: 1 }, { expireAfterSeconds: 0 });
 sessionSchema.plugin(protectReads, ["tokenHash", "credentialVersion"]);
 
@@ -58,9 +64,11 @@ const resetSchema = new Schema(
   },
   { ...schemaOptions, collection: "passwordResets" },
 );
+
 resetSchema.pre("validate", function () {
-  if (this.expiresAt <= this.createdAt)
+  if (this.expiresAt <= this.createdAt) {
     this.invalidate("expiresAt", "Invalid reset deadline");
+  }
   if (
     this.consumedAt &&
     (this.consumedAt < this.createdAt || this.consumedAt >= this.expiresAt)
@@ -68,8 +76,11 @@ resetSchema.pre("validate", function () {
     this.invalidate("consumedAt", "Consumption outside reset lifetime");
   }
 });
+
 resetSchema.index({ tokenHash: 1 }, { unique: true });
+
 resetSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
 resetSchema.index({ userId: 1, consumedAt: 1 });
 resetSchema.plugin(protectReads, ["tokenHash"]);
 
@@ -151,6 +162,7 @@ const mfaSchema = new Schema(
     optimisticConcurrency: true,
   },
 );
+
 mfaSchema.pre("validate", function () {
   if ((this.state === "verified") !== Boolean(this.verifiedAt)) {
     this.invalidate("verifiedAt", "Verification state and timestamp disagree");
@@ -169,6 +181,7 @@ mfaSchema.pre("validate", function () {
     this.invalidate("recoveryCodes", "Consumption precedes verification");
   }
 });
+
 mfaSchema.index({ userId: 1 }, { unique: true });
 mfaSchema.plugin(protectReads, ["encryptedTotp", "recoveryCodes"]);
 

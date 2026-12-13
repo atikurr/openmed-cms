@@ -1,14 +1,9 @@
-import type { Request, Response, NextFunction } from "express";
-
 import { HTTP_STATUS } from "../constants/app.constants.js";
-
 import { ERROR_CODES } from "../constants/error.constants.js";
 
 import { AppError } from "../errors/app.error.js";
 
-// ==========================================
-// NOT FOUND MIDDLEWARE
-// ==========================================
+import type { Request, Response, NextFunction } from "express";
 
 export const notFoundMiddleware = (
   _req: Request,

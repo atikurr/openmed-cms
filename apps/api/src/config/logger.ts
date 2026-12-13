@@ -1,8 +1,11 @@
 import { METHODS } from "node:http";
+
 import { pino, type LoggerOptions } from "pino";
-import { env } from "./env.js";
+
 import { ERROR_CODES } from "../constants/error.constants.js";
 import { LOG_MESSAGES, LOG_ROUTES } from "../constants/logger.constants.js";
+
+import { env } from "./env.js";
 
 const codes = new Set<string>(Object.values(ERROR_CODES));
 const signals = new Set(["SIGINT", "SIGTERM", "SERVER_ERROR", "STARTUP_ERROR"]);

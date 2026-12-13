@@ -1,8 +1,9 @@
-import type { OpenAPIV3 as OAS } from "openapi-types";
 import { API_ENDPOINTS, API_VERSION } from "../constants/api.constants.js";
 import { APP_CONSTANTS } from "../constants/app.constants.js";
 import { PAGINATION_CONSTANTS as limits } from "../constants/pagination.constants.js";
 import { SECURITY_CONSTANTS } from "../constants/security.constants.js";
+
+import type { OpenAPIV3 as OAS } from "openapi-types";
 
 const schema = (name: string) => ({ $ref: "#/components/schemas/" + name });
 const response = (name: string) => ({ $ref: "#/components/responses/" + name });

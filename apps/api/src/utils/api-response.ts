@@ -1,7 +1,6 @@
-import type { Response } from "express";
-
 import { HTTP_STATUS } from "../constants/app.constants.js";
 
+import type { Response } from "express";
 import type {
   ApiSuccessResponse,
   ApiErrorResponse,
@@ -9,10 +8,6 @@ import type {
   ApiPaginatedResponse,
   PaginationMeta,
 } from "../types/api-response.types.js";
-
-// ==========================================
-// SUCCESS RESPONSE
-// ==========================================
 
 export const sendSuccess = <T>(
   res: Response,
@@ -32,10 +27,6 @@ export const sendSuccess = <T>(
   res.status(statusCode).json(response);
 };
 
-// ==========================================
-// CREATED RESPONSE
-// ==========================================
-
 export const sendCreated = <T>(
   res: Response,
   data: T,
@@ -43,10 +34,6 @@ export const sendCreated = <T>(
 ): void => {
   sendSuccess(res, data, message, HTTP_STATUS.CREATED);
 };
-
-// ==========================================
-// ERROR RESPONSE
-// ==========================================
 
 export const sendError = (
   res: Response,
@@ -70,10 +57,6 @@ export const sendError = (
   res.status(statusCode).json(response);
 };
 
-// ==========================================
-// PAGINATED RESPONSE
-// ==========================================
-
 export const sendPaginated = <T>(
   res: Response,
   data: T[],
@@ -92,10 +75,6 @@ export const sendPaginated = <T>(
 
   res.status(HTTP_STATUS.OK).json(response);
 };
-
-// ==========================================
-// NO CONTENT RESPONSE
-// ==========================================
 
 export const sendNoContent = (res: Response): void => {
   res.status(HTTP_STATUS.NO_CONTENT).end();

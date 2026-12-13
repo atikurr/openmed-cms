@@ -5,28 +5,16 @@
  * across all API modules.
  */
 
-// ==========================================
-// SUCCESS RESPONSE
-// ==========================================
-
 export interface ApiSuccessResponse<T> {
   success: true;
   data: T;
   message?: string;
 }
 
-// ==========================================
-// VALIDATION ERROR DETAILS
-// ==========================================
-
 export interface ApiValidationError {
   field: string;
   message: string;
 }
-
-// ==========================================
-// ERROR RESPONSE
-// ==========================================
 
 export interface ApiErrorResponse {
   success: false;
@@ -38,10 +26,6 @@ export interface ApiErrorResponse {
   };
 }
 
-// ==========================================
-// PAGINATION METADATA
-// ==========================================
-
 export interface PaginationMeta {
   page: number;
   limit: number;
@@ -51,16 +35,8 @@ export interface PaginationMeta {
   hasPreviousPage: boolean;
 }
 
-// ==========================================
-// PAGINATED RESPONSE
-// ==========================================
-
 export interface ApiPaginatedResponse<T> extends ApiSuccessResponse<T[]> {
   pagination: PaginationMeta;
 }
-
-// ==========================================
-// GENERIC API RESPONSE
-// ==========================================
 
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;

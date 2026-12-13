@@ -1,4 +1,5 @@
 import { type Schema } from "mongoose";
+
 import { User, Role, Permission } from "../modules/auth/identity.model.js";
 import {
   Session,
@@ -51,36 +52,47 @@ type Entry = {
   schema: Pick<Schema, "indexes">;
 };
 
+function inspectIndexes(schema: Entry["schema"]) {
+  const patterns = new Set<string>();
+  const indexNames = new Set<string>();
+  return schema.indexes().map(([keys, options]) => {
+    const pattern = JSON.stringify(keys);
+    const name =
+      options?.name ??
+      Object.entries(keys)
+        .map(([field, direction]) => field + "_" + String(direction))
+        .join("_");
+    if (patterns.has(pattern) || indexNames.has(name)) {
+      throw new Error("Index conflict");
+    }
+
+    patterns.add(pattern);
+    indexNames.add(name);
+
+    return {
+      name,
+      keys: { ...keys },
+      unique: options?.unique === true,
+      sparse: options?.sparse === true,
+      ttl: options?.expireAfterSeconds,
+      partial: options?.partialFilterExpression,
+    };
+  });
+}
+
+/** Inspect model metadata without opening a connection or creating indexes. */
 export function inspectModels(models: readonly Entry[]) {
   const names = new Set<string>();
   const collections = new Set<string>();
   return models.map(({ modelName, collection, schema }) => {
-    if (names.has(modelName) || collections.has(collection.name))
+    if (names.has(modelName) || collections.has(collection.name)) {
       throw new Error("Model registration conflict");
+    }
+
     names.add(modelName);
     collections.add(collection.name);
-    const patterns = new Set<string>();
-    const indexNames = new Set<string>();
-    const indexes = schema.indexes().map(([keys, options]) => {
-      const pattern = JSON.stringify(keys);
-      const name =
-        options?.name ??
-        Object.entries(keys)
-          .map(([k, v]) => k + "_" + String(v))
-          .join("_");
-      if (patterns.has(pattern) || indexNames.has(name))
-        throw new Error("Index conflict");
-      patterns.add(pattern);
-      indexNames.add(name);
-      return {
-        name,
-        keys: { ...keys },
-        unique: options?.unique === true,
-        sparse: options?.sparse === true,
-        ttl: options?.expireAfterSeconds,
-        partial: options?.partialFilterExpression,
-      };
-    });
+
+    const indexes = inspectIndexes(schema);
     return { modelName, collection: collection.name, indexes };
   });
 }

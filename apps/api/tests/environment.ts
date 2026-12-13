@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+
 import { databaseFixture } from "./database-fixture.js";
 
 // Load before importing the application, even when invoked outside Turbo.

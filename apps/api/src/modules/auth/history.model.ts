@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
 import { z } from "zod";
+
 import {
   createdAt,
   protectReads,
@@ -19,11 +20,13 @@ const eventOptions = {
   timestamps: false,
   versionKey: false,
 } as const;
+
 const requestId = {
   type: String,
   required: true,
   validate: valid(z.uuidv4()),
 } as const;
+
 const optionalUser = { ...userRef, required: false } as const;
 
 function appendOnly(schema: Schema) {
@@ -64,14 +67,18 @@ const loginSchema = new Schema(
   },
   { ...eventOptions, collection: "loginHistory" },
 );
+
 loginSchema.pre("validate", function () {
-  if (this.outcome === "success" && !this.userId)
+  if (this.outcome === "success" && !this.userId) {
     this.invalidate("userId", "Missing account");
+  }
   if ((this.outcome === "failure") !== Boolean(this.failureCategory)) {
     this.invalidate("failureCategory", "Failure category must match outcome");
   }
 });
+
 loginSchema.index({ userId: 1, createdAt: -1 });
+
 loginSchema.index({ requestId: 1 });
 loginSchema.plugin(appendOnly);
 loginSchema.plugin(protectReads, []);
@@ -104,13 +111,17 @@ const auditSchema = new Schema(
   },
   { ...eventOptions, collection: "auditLogs" },
 );
+
 auditSchema.pre("validate", function () {
   if (this.action && this.action.split(".")[0] !== this.resourceType) {
     this.invalidate("action", "Action resource mismatch");
   }
 });
+
 auditSchema.index({ actorId: 1, createdAt: -1 });
+
 auditSchema.index({ resourceType: 1, resourceId: 1, createdAt: -1 });
+
 auditSchema.index({ requestId: 1 });
 auditSchema.plugin(appendOnly);
 auditSchema.plugin(protectReads, []);

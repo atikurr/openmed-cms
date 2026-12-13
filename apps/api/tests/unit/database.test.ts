@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+
 import { env, envSchema } from "../../src/config/env.js";
 
 const development = {
   MONGODB_URI:
     "mongodb+srv://cluster.example.test/openmed_cms?retryWrites=true&w=majority",
 };
+
 const production = {
   NODE_ENV: "production",
   CLIENT_URL: "https://example.test",
@@ -43,7 +45,7 @@ describe("database identity", () => {
     ).toBe("development");
   });
 
-  it.each([
+  const invalidProductionNames = [
     undefined,
     "",
     "openmed_cms",
@@ -58,26 +60,36 @@ describe("database identity", () => {
     "a/b",
     " white",
     "a".repeat(64),
-  ])("rejects missing or incompatible production name %#", (name) => {
-    expect(
-      envSchema.safeParse({ ...production, MONGODB_DB_NAME: name }).success,
-    ).toBe(false);
-  });
+  ];
 
-  it.each([
+  it.each(invalidProductionNames)(
+    "rejects missing or incompatible production name %#",
+    (name) => {
+      expect(
+        envSchema.safeParse({ ...production, MONGODB_DB_NAME: name }).success,
+      ).toBe(false);
+    },
+  );
+
+  const invalidDevelopmentNames = [
     "openmed_cms_production",
     "OPENMED-PROD",
     "openmed_live",
     "openmed_staging",
     "openmed_isolated",
-  ])("rejects mismatched development name %#", (name) => {
-    expect(
-      envSchema.safeParse({
-        MONGODB_URI: "mongodb://localhost",
-        MONGODB_DB_NAME: name,
-      }).success,
-    ).toBe(false);
-  });
+  ];
+
+  it.each(invalidDevelopmentNames)(
+    "rejects mismatched development name %#",
+    (name) => {
+      expect(
+        envSchema.safeParse({
+          MONGODB_URI: "mongodb://localhost",
+          MONGODB_DB_NAME: name,
+        }).success,
+      ).toBe(false);
+    },
+  );
 
   it("does not infer production identity from a URI", () => {
     expect(
@@ -121,7 +133,7 @@ describe("database URI and TLS", () => {
     ).toBe(false);
   });
 
-  it.each([
+  const invalidDatabaseTargets = [
     "mongodb://",
     "mongodb://:1234",
     "mongodb://host:invalid",
@@ -132,11 +144,16 @@ describe("database URI and TLS", () => {
     "mongodb://host/?dbName=other",
     "mongodb://host/%XX",
     "mongodb://bad host",
-  ])("rejects malformed or conflicting target %#", (uri) => {
-    expect(envSchema.safeParse({ MONGODB_URI: uri }).success).toBe(false);
-  });
+  ];
 
-  it.each([
+  it.each(invalidDatabaseTargets)(
+    "rejects malformed or conflicting target %#",
+    (uri) => {
+      expect(envSchema.safeParse({ MONGODB_URI: uri }).success).toBe(false);
+    },
+  );
+
+  const unsafeTlsOverrides = [
     "tls=false",
     "SSL=false",
     "TlSInsecure=true",
@@ -147,18 +164,23 @@ describe("database URI and TLS", () => {
     "tls=true&TLS=false",
     "tls%49nsecure=true",
     "rejectUnauthorized=false",
-  ])("rejects unsafe production override %#", (option) => {
-    expect(
-      envSchema.safeParse({
-        ...production,
-        MONGODB_URI: production.MONGODB_URI + "/?" + option,
-      }).success,
-    ).toBe(false);
-  });
+  ];
+
+  it.each(unsafeTlsOverrides)(
+    "rejects unsafe production override %#",
+    (option) => {
+      expect(
+        envSchema.safeParse({
+          ...production,
+          MONGODB_URI: production.MONGODB_URI + "/?" + option,
+        }).success,
+      ).toBe(false);
+    },
+  );
 });
 
 describe("database tuning", () => {
-  it.each([
+  const invalidConnectionLimits = [
     { MONGODB_MIN_POOL_SIZE: "-1" },
     { MONGODB_MAX_POOL_SIZE: "0" },
     { MONGODB_MAX_POOL_SIZE: "101" },
@@ -169,7 +191,9 @@ describe("database tuning", () => {
     { MONGODB_CONNECT_TIMEOUT_MS: "120001" },
     { MONGODB_CONNECT_TIMEOUT_MS: "NaN" },
     { MONGODB_CONNECT_TIMEOUT_MS: "1e4" },
-  ])("rejects invalid limits %#", (values) => {
+  ];
+
+  it.each(invalidConnectionLimits)("rejects invalid limits %#", (values) => {
     expect(envSchema.safeParse({ ...development, ...values }).success).toBe(
       false,
     );

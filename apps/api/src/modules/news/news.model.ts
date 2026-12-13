@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { appearance, path, publicSlug, richText } from "../content/blocks.js";
+
 import {
   https,
   id,
@@ -13,10 +13,13 @@ import {
   unique,
 } from "../shared/persistence.js";
 
+import { appearance, path, publicSlug, richText } from "../content/blocks.js";
+
 const actors = { createdBy: id, updatedBy: id };
 const actorFields = { createdBy: ref("User"), updatedBy: ref("User") };
 const link = z.union([path, https]);
 const optionalTime = z.date().optional();
+
 export const articleInput = z.strictObject({
   title: text(180),
   slug: publicSlug,
@@ -24,6 +27,7 @@ export const articleInput = z.strictObject({
   body: richText,
 });
 export type ArticleView = z.output<typeof articleInput>;
+
 const article = articleInput
   .extend({
     ...actors,
@@ -41,16 +45,33 @@ const article = articleInput
     publishedAt: optionalTime,
     expiresAt: optionalTime,
   })
-  .refine(
-    (v) =>
-      Boolean(v.deletedAt) === Boolean(v.deletedBy) &&
-      (!v.deletedAt || v.status === "archived") &&
-      (v.status === "scheduled") === Boolean(v.scheduledAt) &&
-      (v.status === "archived" ||
-        (v.status === "published") === Boolean(v.publishedAt)) &&
-      (!v.expiresAt ||
-        (v.publishedAt ?? v.scheduledAt ?? v.expiresAt) < v.expiresAt),
-  );
+  .refine((article) => {
+    const hasDeletionMetadata =
+      Boolean(article.deletedAt) === Boolean(article.deletedBy);
+    if (
+      !hasDeletionMetadata ||
+      (article.deletedAt && article.status !== "archived")
+    ) {
+      return false;
+    }
+
+    const scheduled = article.status === "scheduled";
+    if (scheduled !== Boolean(article.scheduledAt)) return false;
+
+    // An archived article may retain its original publication time.
+    const published = article.status === "published";
+    if (
+      article.status !== "archived" &&
+      published !== Boolean(article.publishedAt)
+    ) {
+      return false;
+    }
+
+    if (!article.expiresAt) return true;
+    const startsAt = article.publishedAt ?? article.scheduledAt;
+    return Boolean(startsAt && startsAt < article.expiresAt);
+  });
+
 export const News = persistence(
   "News",
   "news",
@@ -79,13 +100,15 @@ export const News = persistence(
 );
 
 const windowFields = { priority: Number, startsAt: Date, endsAt: Date };
+
 const schedule = z
   .strictObject({
     priority: z.int().min(0).max(100),
     startsAt: z.date(),
     endsAt: z.date(),
   })
-  .refine((v) => v.startsAt < v.endsAt);
+  .refine((schedule) => schedule.startsAt < schedule.endsAt);
+
 export const tickerInput = schedule.safeExtend({
   headline: text(200),
   destination: link.optional(),
@@ -94,6 +117,7 @@ export const tickerInput = schedule.safeExtend({
 });
 export type TickerView = z.output<typeof tickerInput>;
 export const tickerOrder = { priority: -1, displayOrder: 1, _id: 1 } as const;
+
 export const Announcement = persistence(
   "Announcement",
   "announcements",
@@ -103,7 +127,9 @@ export const Announcement = persistence(
       enabled: z.boolean(),
       newsId: id.optional(),
     })
-    .refine((v) => !(v.newsId && v.destination)),
+    .refine(
+      (announcement) => !(announcement.newsId && announcement.destination),
+    ),
   {
     ...actorFields,
     ...windowFields,
@@ -120,7 +146,8 @@ export const Announcement = persistence(
 const cta = z.strictObject({ label: text(70), destination: link });
 const devices = z
   .strictObject({ mobile: z.boolean(), desktop: z.boolean() })
-  .refine((v) => v.mobile || v.desktop);
+  .refine((visibility) => visibility.mobile || visibility.desktop);
+
 const targets = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("all") }),
   z.strictObject({
@@ -128,6 +155,7 @@ const targets = z.discriminatedUnion("mode", [
     pageIds: z.array(idText).min(1).max(100).refine(unique),
   }),
 ]);
+
 export const campaignInput = z.strictObject({
   name: text(100),
   title: text(160),
@@ -142,12 +170,14 @@ export const campaignInput = z.strictObject({
   trigger: z.enum(["entry", "exit_intent"]).default("entry"),
   frequency: z.enum(["session", "daily"]).default("session"),
 });
+
 export const popupView = campaignInput.omit({
   name: true,
   targets: true,
   priority: true,
 });
 export type PopupView = z.output<typeof popupView>;
+
 const popup = campaignInput
   .extend({
     ...actors,
@@ -156,11 +186,12 @@ const popup = campaignInput
     startsAt: optionalTime,
     endsAt: optionalTime,
   })
-  .refine((v) =>
-    v.startsAt && v.endsAt
-      ? v.startsAt < v.endsAt
-      : !v.startsAt && !v.endsAt && v.status === "disabled",
-  );
+  .refine(({ startsAt, endsAt, status }) => {
+    if (startsAt && endsAt) return startsAt < endsAt;
+
+    return !startsAt && !endsAt && status === "disabled";
+  });
+
 export const Popup = persistence(
   "Popup",
   "popups",

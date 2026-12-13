@@ -1,24 +1,15 @@
 import cors from "cors";
 
-import type { CorsOptions } from "cors";
-import type { RequestHandler } from "express";
-
-import { securityConfig } from "../config/security.js";
-
 import { HTTP_STATUS } from "../constants/app.constants.js";
 import { ERROR_CODES } from "../constants/error.constants.js";
 
+import { securityConfig } from "../config/security.js";
 import { AppError } from "../errors/app.error.js";
 
-// ==========================================
-// ALLOWED ORIGINS
-// ==========================================
+import type { CorsOptions } from "cors";
+import type { RequestHandler } from "express";
 
 const allowedOrigins = new Set<string>(securityConfig.cors.allowedOrigins);
-
-// ==========================================
-// CORS SECURITY OPTIONS
-// ==========================================
 
 const corsOptions: CorsOptions = {
   origin: (origin, callback): void => {
@@ -63,9 +54,5 @@ const corsOptions: CorsOptions = {
 
   optionsSuccessStatus: HTTP_STATUS.NO_CONTENT,
 };
-
-// ==========================================
-// EXPORT CORS MIDDLEWARE
-// ==========================================
 
 export const corsMiddleware: RequestHandler = cors(corsOptions);

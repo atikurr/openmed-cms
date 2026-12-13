@@ -1,12 +1,14 @@
 import { z } from "zod";
 
 export const accountStatuses = ["active", "suspended", "disabled"] as const;
+
 export const deviceClasses = [
   "desktop",
   "mobile",
   "tablet",
   "unknown",
 ] as const;
+
 export const systemRoles = {
   "super-admin": "Super Admin",
   administrator: "Administrator",
@@ -22,16 +24,20 @@ export const displayName = z
   .min(1)
   .max(100)
   .regex(/^[^\p{Cc}\p{Cf}]+$/u);
+
 export const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+
 export const roleSlug = z
   .string()
   .max(64)
   .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+
 export const resource = z
   .string()
   .max(48)
   .regex(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);
+
 export const permissionKey = z
   .string()
   .max(97)
@@ -58,7 +64,9 @@ export const argon2id = z
   .regex(
     /^\$argon2id\$v=19\$m=[1-9]\d*,t=[1-9]\d*,p=[1-9]\d*\$[A-Za-z0-9+/]{22,}\$[A-Za-z0-9+/]{43,}$/,
   );
+
 export const tokenDigest = z.string().regex(/^[a-f0-9]{64}$/);
+
 export const auditMetadata = z.strictObject({
   channel: z.enum(["admin", "system"]).optional(),
   reason: z

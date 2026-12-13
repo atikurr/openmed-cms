@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { DATABASE } from "../constants/database.constants.js";
 import {
   id,
@@ -33,6 +34,7 @@ const identifier = z
   .string()
   .max(80)
   .regex(/^[0-9]{4}_[a-z][a-z0-9_]*$/);
+
 export const migration = z
   .strictObject({
     migrationId: identifier,
@@ -40,8 +42,13 @@ export const migration = z
     description: text(240),
     checksum: z.string().regex(/^[a-f0-9]{64}$/),
   })
-  .refine((v) => Number(v.migrationId.slice(0, 4)) === v.version);
+  .refine(
+    (definition) =>
+      Number(definition.migrationId.slice(0, 4)) === definition.version,
+  );
+
 const outcome = z.enum(["running", "succeeded", "failed"]);
+
 const history = migration
   .safeExtend({
     database: z.enum([DATABASE.test, DATABASE.development]),
@@ -54,11 +61,15 @@ const history = migration
       .optional(),
   })
   .refine(
-    (v) =>
-      (v.status === "failed") === Boolean(v.failureCode) &&
-      (v.status !== "running") === Boolean(v.finishedAt) &&
-      (!v.finishedAt || v.finishedAt >= v.startedAt),
+    (historyEntry) =>
+      (historyEntry.status === "failed") ===
+        Boolean(historyEntry.failureCode) &&
+      (historyEntry.status !== "running") ===
+        Boolean(historyEntry.finishedAt) &&
+      (!historyEntry.finishedAt ||
+        historyEntry.finishedAt >= historyEntry.startedAt),
   );
+
 export const MigrationHistory = persistence(
   "MigrationHistory",
   "migrationHistory",
@@ -84,14 +95,17 @@ export const MigrationHistory = persistence(
   },
 );
 
-function ordered(records: z.output<typeof migration>[]) {
-  return (
-    unique(records.map((r) => r.migrationId)) &&
-    records.every((record, i) => !i || record.version > records[i - 1]!.version)
-  );
+function hasUniqueOrderedVersions(records: z.output<typeof migration>[]) {
+  const identifiers = records.map((record) => record.migrationId);
+  if (!unique(identifiers)) return false;
+
+  return records.every((record, index) => {
+    const previous = records[index - 1];
+    return !previous || record.version > previous.version;
+  });
 }
 
-// Only a matching succeeded prefix can be skipped. Never retry ambiguous history.
+/** Plan a dry run only when history matches a successful prefix of the definitions. */
 export function planMigrations(
   target: unknown,
   definitions: unknown,
@@ -99,12 +113,15 @@ export function planMigrations(
 ) {
   const scope = parsePlan(dryTarget, target);
   const entries = parsePlan(
-    z.array(migration).max(9999).refine(ordered),
+    z.array(migration).max(9999).refine(hasUniqueOrderedVersions),
     definitions,
   );
-  const previous = parsePlan(z.array(history).max(9999).refine(ordered), prior);
-  for (const [i, record] of previous.entries()) {
-    const expected = entries[i];
+  const previous = parsePlan(
+    z.array(history).max(9999).refine(hasUniqueOrderedVersions),
+    prior,
+  );
+  for (const [index, record] of previous.entries()) {
+    const expected = entries[index];
     if (
       record.database !== scope.database ||
       record.status !== "succeeded" ||
@@ -116,10 +133,10 @@ export function planMigrations(
   }
   return {
     dryRun: true,
-    steps: entries.map(({ migrationId, version }, i) => ({
+    steps: entries.map(({ migrationId, version }, index) => ({
       migrationId,
       version,
-      action: i < previous.length ? "skip" : "pending",
+      action: index < previous.length ? "skip" : "pending",
     })),
   };
 }

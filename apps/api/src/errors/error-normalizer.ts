@@ -4,13 +4,9 @@ import { ZodError } from "zod";
 import { HTTP_STATUS } from "../constants/app.constants.js";
 import { ERROR_CODES } from "../constants/error.constants.js";
 
-import type { ApiValidationError } from "../types/api-response.types.js";
-
 import { AppError } from "./app.error.js";
 
-// ==========================================
-// NORMALIZE APPLICATION ERRORS
-// ==========================================
+import type { ApiValidationError } from "../types/api-response.types.js";
 
 export const normalizeError = (error: unknown): AppError => {
   // Existing application errors

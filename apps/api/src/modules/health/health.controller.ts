@@ -1,14 +1,9 @@
-import type { Request, Response } from "express";
-
 import { APP_CONSTANTS, HTTP_STATUS } from "../../constants/app.constants.js";
 
 import { isDatabaseConnected } from "../../config/database.js";
-
 import { sendSuccess, sendError } from "../../utils/api-response.js";
 
-// ==========================================
-// HEALTH CHECK
-// ==========================================
+import type { Request, Response } from "express";
 
 export const getHealth = (_req: Request, res: Response): void => {
   res.setHeader("Cache-Control", "no-store");
@@ -19,10 +14,6 @@ export const getHealth = (_req: Request, res: Response): void => {
     timestamp: new Date().toISOString(),
   });
 };
-
-// ==========================================
-// DATABASE READINESS CHECK
-// ==========================================
 
 export const getReadiness = (_req: Request, res: Response): void => {
   res.setHeader("Cache-Control", "no-store");

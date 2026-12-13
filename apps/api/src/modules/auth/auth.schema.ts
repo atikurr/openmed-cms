@@ -1,4 +1,5 @@
 import { Schema, type Types } from "mongoose";
+
 import type { z } from "zod";
 
 export const schemaOptions = {
@@ -17,12 +18,14 @@ export const userRef = {
   ref: "User",
   required: true,
 } as const;
+
 export const createdAt = {
   type: Date,
   required: true,
   default: Date.now,
   immutable: true,
 } as const;
+
 export const credentialVersion = {
   type: Number,
   required: true,
@@ -68,8 +71,12 @@ export function protectReads(schema: Schema, hidden: readonly string[]) {
   schema.pre("bulkWrite", rejectUnchecked);
   schema.pre("insertMany", rejectUnchecked);
   schema.pre("save", function (options) {
-    if (options?.validateBeforeSave === false || options?.validateModifiedOnly)
+    if (
+      options?.validateBeforeSave === false ||
+      options?.validateModifiedOnly
+    ) {
       rejectUnchecked();
+    }
   });
   schema.pre("distinct", () => {
     throw new Error("Authentication distinct is disabled");

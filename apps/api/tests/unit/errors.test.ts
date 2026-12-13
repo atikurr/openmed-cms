@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Request } from "express";
 import mongoose from "mongoose";
 import { z } from "zod";
+
 import { AppError } from "../../src/errors/app.error.js";
 import { normalizeError } from "../../src/errors/error-normalizer.js";
 import { validate } from "../../src/middlewares/validate.middleware.js";
 import { responseSpy } from "../helpers.js";
+
+import type { Request } from "express";
 
 describe("error normalization", () => {
   it("preserves intentional errors, cause and status defaults", () => {
@@ -19,10 +21,16 @@ describe("error normalization", () => {
       isOperational: false,
     });
   });
-  it.each([399, 600, 400.5, NaN])("rejects status %s", (statusCode) => {
+
+  const invalidStatusCodes = [399, 600, 400.5, NaN];
+
+  it.each(invalidStatusCodes)("rejects status %s", (statusCode) => {
     expect(() => new AppError("Bad", { statusCode })).toThrow(RangeError);
   });
-  it.each([
+
+  const errorMappingCases: Array<
+    [input: unknown, statusCode: number, code: string]
+  > = [
     [
       new mongoose.Error.CastError("ObjectId", "private", "id"),
       400,
@@ -46,7 +54,9 @@ describe("error normalization", () => {
     ],
     [new Error("private"), 500, "INTERNAL_SERVER_ERROR"],
     ["private", 500, "INTERNAL_SERVER_ERROR"],
-  ])(
+  ];
+
+  it.each(errorMappingCases)(
     "maps error %# without exposing its message",
     (input, statusCode, code) => {
       const result = normalizeError(input);
@@ -54,6 +64,7 @@ describe("error normalization", () => {
       expect(result.message).not.toContain("private");
     },
   );
+
   it("maps Zod paths to generic validation details", () => {
     const result = z.object({ id: z.number() }).safeParse({ id: "private" });
     expect(normalizeError(result.error).details).toEqual([
@@ -76,6 +87,7 @@ describe("validation middleware", () => {
     expect(res.locals.validated.query).toEqual({ page: 3 });
     expect(req.query.page).toBe("3");
   });
+
   it("collects invalid parameters, query and body without values", async () => {
     const { res } = responseSpy();
     const next = vi.fn();

@@ -1,7 +1,9 @@
 import "../environment.js";
-import { simulateConnected } from "../database-fixture.js";
 import { mock } from "node:test";
+
 import mongoose from "mongoose";
+
+import { simulateConnected } from "../database-fixture.js";
 import app from "../../src/app.js";
 import { env } from "../../src/config/env.js";
 
@@ -13,8 +15,9 @@ mock.method(app, "listen", () => {
   const server = listen(env.PORT, "127.0.0.1");
   server.once("listening", () => {
     const address = server.address();
-    if (!address || typeof address === "string")
+    if (!address || typeof address === "string") {
       throw new Error("Missing port");
+    }
     process.send?.(address.port);
   });
   server.once("close", () => {

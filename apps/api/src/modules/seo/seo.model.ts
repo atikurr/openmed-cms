@@ -1,5 +1,6 @@
 import { Schema } from "mongoose";
 import { z } from "zod";
+
 import {
   https,
   id,
@@ -8,11 +9,17 @@ import {
   structured,
   text,
 } from "../shared/persistence.js";
+
 import { path } from "../content/blocks.js";
 
 export const canonical = https.refine((value) => {
-  if (!URL.canParse(value) || !/^https:\/\//.test(value) || /[?#%]/.test(value))
+  if (
+    !URL.canParse(value) ||
+    !/^https:\/\//.test(value) ||
+    /[?#%]/.test(value)
+  ) {
     return false;
+  }
   const url = new URL(value);
   return (
     url.href === value &&
@@ -20,8 +27,10 @@ export const canonical = https.refine((value) => {
     path.parse(url.pathname) === url.pathname
   );
 });
+
 const title = text(100);
 const description = text(320);
+
 const structuredData = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("Organization"),
@@ -54,10 +63,12 @@ const structuredData = z.discriminatedUnion("type", [
       .max(20),
   }),
 ]);
+
 const sharing = z.strictObject({
   enabled: z.boolean(),
   card: z.enum(["summary", "large_image"]),
 });
+
 export const seoInput = z
   .strictObject({
     metaTitle: title.optional(),
@@ -71,8 +82,9 @@ export const seoInput = z
     sharing,
     structuredData: structuredData.optional(),
   })
-  .refine((v) => v.index || !v.sitemap);
+  .refine((metadata) => metadata.index || !metadata.sitemap);
 export type SeoView = z.output<typeof seoInput>;
+
 const seo = seoInput
   .safeExtend({
     resourceType: z.enum([
@@ -91,7 +103,10 @@ const seo = seoInput
     resourceId: id.optional(),
     ogImageId: id.optional(),
   })
-  .refine((v) => (v.resourceType === "global") === !v.resourceId);
+  .refine(
+    (settings) => (settings.resourceType === "global") === !settings.resourceId,
+  );
+
 export const SeoSettings = persistence(
   "SeoSettings",
   "seoSettings",
@@ -120,8 +135,9 @@ export const redirectInput = z
     destination: path,
     code: z.literal([301, 302, 307, 308]),
   })
-  .refine((v) => v.source !== v.destination);
+  .refine((redirect) => redirect.source !== redirect.destination);
 export type RedirectView = z.output<typeof redirectInput>;
+
 export const Redirect = persistence(
   "Redirect",
   "redirects",

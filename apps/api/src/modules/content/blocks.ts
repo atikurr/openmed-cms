@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import {
   bounded,
   https,
@@ -34,25 +35,31 @@ const reserved = new Set([
   "robots",
   "sitemap",
 ]);
-export const publicSlug = slug.refine((s) => !reserved.has(s));
+
+export const publicSlug = slug.refine((segment) => !reserved.has(segment));
+
 export const path = z
   .string()
   .trim()
   .toLowerCase()
   .max(512)
-  .transform((s) =>
-    s.length > 1 && !s.endsWith("//") ? s.replace(/\/$/, "") : s,
+  .transform((value) =>
+    value.length > 1 && !value.endsWith("//")
+      ? value.replace(/\/$/, "")
+      : value,
   )
   .refine(
-    (s) =>
-      s === "/" ||
-      (s.startsWith("/") &&
-        s
+    (value) =>
+      value === "/" ||
+      (value.startsWith("/") &&
+        value
           .slice(1)
           .split("/")
-          .every((p) => publicSlug.safeParse(p).success)),
+          .every((segment) => publicSlug.safeParse(segment).success)),
   );
+
 const link = z.union([path, https]);
+
 const paragraph = z.strictObject({
   type: z.literal("paragraph"),
   content: z
@@ -69,12 +76,14 @@ const paragraph = z.strictObject({
     .min(1)
     .max(20),
 });
+
 export const richText = z
   .strictObject({
     type: z.literal("doc"),
     content: z.array(paragraph).min(1).max(60),
   })
-  .refine((v) => bounded(v, 48000));
+  .refine((document) => bounded(document, 48000));
+
 const title = text(160);
 const button = z.strictObject({ label: text(80), href: link });
 const image = z.strictObject({ mediaId: idText, alt: text(250) });
@@ -85,6 +94,7 @@ const items = z.array(pair).min(1).max(12);
 const size = z.int().min(1).max(128);
 const content = <K extends string, S extends z.ZodType>(type: K, value: S) =>
   z.strictObject({ type: z.literal(type), content: value });
+
 const variants = [
   content(
     "hero",
@@ -149,18 +159,22 @@ const variants = [
   ),
   content("news", z.strictObject({ limit })),
 ] as const;
+
 export const payload = z.discriminatedUnion("type", variants);
-export const blockTypes = variants.map((v) => v.shape.type.value);
+export const blockTypes = variants.map((variant) => variant.shape.type.value);
+
 export const appearance = z.strictObject({
   align: z.enum(["left", "center", "right"]),
   tone: z.enum(["default", "brand", "mint", "lavender"]),
   spacing: z.int().min(0).max(128),
 });
+
 export const visibility = z.strictObject({
   mobile: z.boolean(),
   tablet: z.boolean(),
   desktop: z.boolean(),
 });
+
 export const block = z
   .strictObject({
     blockId: z.uuidv4(),
@@ -171,5 +185,5 @@ export const block = z
     appearance,
     visibility,
   })
-  .refine((v) => bounded(v, 65536));
+  .refine((section) => bounded(section, 65536));
 export type Block = z.output<typeof block>;

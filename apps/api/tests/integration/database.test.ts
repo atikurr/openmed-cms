@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import request from "supertest";
-import { afterEach, expect, it, vi } from "vitest";
+import { describe, afterEach, expect, it, vi } from "vitest";
+
 import app from "../../src/app.js";
 import { env } from "../../src/config/env.js";
 import {
@@ -30,96 +31,107 @@ afterEach(() => {
   Reflect.deleteProperty(mongoose, "connection");
 });
 
-it("uses the existing connection and disables implicit production writes", async () => {
-  Object.assign(env, {
-    NODE_ENV: "production",
-    MONGODB_DB_NAME: "openmed_production",
-    MONGODB_URI: "mongodb://127.0.0.1:1/openmed_production",
-    MONGODB_MAX_POOL_SIZE: 8,
-    MONGODB_MIN_POOL_SIZE: 2,
-    MONGODB_CONNECT_TIMEOUT_MS: 3000,
-    MONGODB_SERVER_SELECTION_TIMEOUT_MS: 4000,
+describe("Database identity and readiness", () => {
+  it("uses the existing connection and disables implicit production writes", async () => {
+    Object.assign(env, {
+      NODE_ENV: "production",
+      MONGODB_DB_NAME: "openmed_production",
+      MONGODB_URI: "mongodb://127.0.0.1:1/openmed_production",
+      MONGODB_MAX_POOL_SIZE: 8,
+      MONGODB_MIN_POOL_SIZE: 2,
+      MONGODB_CONNECT_TIMEOUT_MS: 3000,
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: 4000,
+    });
+    handle(env.MONGODB_DB_NAME, env.MONGODB_DB_NAME);
+    vi.mocked(mongoose.connect).mockResolvedValueOnce(mongoose);
+    await connectDatabase();
+    expect(mongoose.connect).toHaveBeenCalledExactlyOnceWith(env.MONGODB_URI, {
+      dbName: "openmed_production",
+      tls: true,
+      autoIndex: false,
+      autoCreate: false,
+      maxPoolSize: 8,
+      minPoolSize: 2,
+      connectTimeoutMS: 3000,
+      serverSelectionTimeoutMS: 4000,
+    });
   });
-  handle(env.MONGODB_DB_NAME, env.MONGODB_DB_NAME);
-  vi.mocked(mongoose.connect).mockResolvedValueOnce(mongoose);
-  await connectDatabase();
-  expect(mongoose.connect).toHaveBeenCalledExactlyOnceWith(env.MONGODB_URI, {
-    dbName: "openmed_production",
-    tls: true,
-    autoIndex: false,
-    autoCreate: false,
-    maxPoolSize: 8,
-    minPoolSize: 2,
-    connectTimeoutMS: 3000,
-    serverSelectionTimeoutMS: 4000,
+
+  const identityMismatchCases = [
+    ["other", expected],
+    [expected, "other"],
+  ];
+
+  it.each(identityMismatchCases)(
+    "disconnects on identity mismatch and never declares success %#",
+    async (name, databaseName) => {
+      handle(name, databaseName);
+      const info = vi.spyOn(logger, "info");
+      vi.mocked(mongoose.connect).mockResolvedValueOnce(mongoose);
+      const close = vi
+        .spyOn(mongoose, "disconnect")
+        .mockResolvedValue(undefined);
+      await expect(connectDatabase()).rejects.toThrow(
+        "Database connection failed",
+      );
+      expect(close).toHaveBeenCalledOnce();
+      expect(info).not.toHaveBeenCalled();
+      expect(isDatabaseConnected()).toBe(false);
+      await request(app).get(ready).expect(503);
+    },
+  );
+
+  it("rechecks the database name after startup and stays live on readiness loss", async () => {
+    const connection = handle(expected, expected);
+    vi.mocked(mongoose.connect).mockResolvedValueOnce(mongoose);
+    await connectDatabase();
+    await request(app).get(ready).expect(200);
+    connection.db.databaseName = "unexpected";
+    await request(app)
+      .get(ready)
+      .expect(503, {
+        success: false,
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Database is not ready.",
+        },
+      });
+    await request(app).get("/api/v1/health").expect(200);
   });
 });
 
-it.each([
-  ["other", expected],
-  [expected, "other"],
-])(
-  "disconnects on identity mismatch and never declares success %#",
-  async (name, databaseName) => {
-    handle(name, databaseName);
-    const info = vi.spyOn(logger, "info");
-    vi.mocked(mongoose.connect).mockResolvedValueOnce(mongoose);
-    const close = vi.spyOn(mongoose, "disconnect").mockResolvedValue(undefined);
-    await expect(connectDatabase()).rejects.toThrow(
+describe("Failure handling and disconnection", () => {
+  it("sanitizes driver failures before logging or propagating them", async () => {
+    const marker = "SYNTHETIC_PRIVATE";
+    const raw = new Error(marker, { cause: new Error(marker) });
+    const log = vi.spyOn(logger, "error");
+    vi.mocked(mongoose.connect).mockRejectedValueOnce(raw);
+    const failure = await connectDatabase().catch((error) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect(failure.message).toBe("Database connection failed");
+    expect(failure.cause).toBeUndefined();
+    expect(log).toHaveBeenCalledWith(
+      { err: failure },
       "Database connection failed",
     );
+    expect(failure.stack).not.toContain(marker);
+    vi.spyOn(mongoose, "disconnect").mockRejectedValueOnce(raw);
+    await expect(disconnectDatabase()).rejects.toThrow(
+      /^Database disconnection failed$/,
+    );
+  });
+
+  it("disconnects safely and reports unavailable after shutdown", async () => {
+    const connection = handle(expected, expected);
+    const close = vi
+      .spyOn(mongoose, "disconnect")
+      .mockImplementation(async () => {
+        connection.readyState = 0;
+      });
+    expect(isDatabaseConnected()).toBe(true);
+    await disconnectDatabase();
     expect(close).toHaveBeenCalledOnce();
-    expect(info).not.toHaveBeenCalled();
     expect(isDatabaseConnected()).toBe(false);
     await request(app).get(ready).expect(503);
-  },
-);
-
-it("rechecks the database name after startup and stays live on readiness loss", async () => {
-  const connection = handle(expected, expected);
-  vi.mocked(mongoose.connect).mockResolvedValueOnce(mongoose);
-  await connectDatabase();
-  await request(app).get(ready).expect(200);
-  connection.db.databaseName = "unexpected";
-  await request(app)
-    .get(ready)
-    .expect(503, {
-      success: false,
-      error: { code: "SERVICE_UNAVAILABLE", message: "Database is not ready." },
-    });
-  await request(app).get("/api/v1/health").expect(200);
-});
-
-it("sanitizes driver failures before logging or propagating them", async () => {
-  const marker = "SYNTHETIC_PRIVATE";
-  const raw = new Error(marker, { cause: new Error(marker) });
-  const log = vi.spyOn(logger, "error");
-  vi.mocked(mongoose.connect).mockRejectedValueOnce(raw);
-  const failure = await connectDatabase().catch((error) => error);
-  expect(failure).toBeInstanceOf(Error);
-  expect(failure.message).toBe("Database connection failed");
-  expect(failure.cause).toBeUndefined();
-  expect(log).toHaveBeenCalledWith(
-    { err: failure },
-    "Database connection failed",
-  );
-  expect(failure.stack).not.toContain(marker);
-  vi.spyOn(mongoose, "disconnect").mockRejectedValueOnce(raw);
-  await expect(disconnectDatabase()).rejects.toThrow(
-    /^Database disconnection failed$/,
-  );
-});
-
-it("disconnects safely and reports unavailable after shutdown", async () => {
-  const connection = handle(expected, expected);
-  const close = vi
-    .spyOn(mongoose, "disconnect")
-    .mockImplementation(async () => {
-      connection.readyState = 0;
-    });
-  expect(isDatabaseConnected()).toBe(true);
-  await disconnectDatabase();
-  expect(close).toHaveBeenCalledOnce();
-  expect(isDatabaseConnected()).toBe(false);
-  await request(app).get(ready).expect(503);
+  });
 });

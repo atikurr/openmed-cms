@@ -1,24 +1,14 @@
 import { rateLimit } from "express-rate-limit";
 
-import type { RequestHandler } from "express";
-
-import { securityConfig } from "../config/security.js";
-
 import { HTTP_STATUS } from "../constants/app.constants.js";
-
 import { ERROR_CODES } from "../constants/error.constants.js";
 
+import { securityConfig } from "../config/security.js";
 import { sendError } from "../utils/api-response.js";
 
-// ==========================================
-// RATE LIMIT POLICY TYPE
-// ==========================================
+import type { RequestHandler } from "express";
 
 type RateLimitPolicy = typeof securityConfig.rateLimit.global;
-
-// ==========================================
-// REUSABLE RATE LIMITER FACTORY
-// ==========================================
 
 export const createRateLimiter = (
   policy: RateLimitPolicy,

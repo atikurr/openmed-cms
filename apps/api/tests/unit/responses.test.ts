@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   sendSuccess,
   sendCreated,
@@ -76,7 +77,7 @@ describe("API response contract", () => {
 });
 
 describe("pagination", () => {
-  it.each([
+  const invalidPaginationValues = [
     null,
     -1,
     0,
@@ -86,13 +87,16 @@ describe("pagination", () => {
     NaN,
     Infinity,
     Number.MAX_SAFE_INTEGER + 1,
-  ])("normalizes invalid input %s", (value) => {
+  ];
+
+  it.each(invalidPaginationValues)("normalizes invalid input %s", (value) => {
     expect(getPaginationOptions(value, value)).toEqual({
       page: 1,
       limit: 10,
       skip: 0,
     });
   });
+
   it("bounds offsets and accepts decimal integer strings", () => {
     expect(getPaginationOptions("2", "25")).toEqual({
       page: 2,
@@ -105,6 +109,7 @@ describe("pagination", () => {
       skip: 999900,
     });
   });
+
   it("never advertises a page beyond the cap, even when more records exist", () => {
     expect(createPaginationMeta(10001, 9999, 1).hasNextPage).toBe(true);
     for (const page of [10000, 10001]) {
@@ -117,6 +122,7 @@ describe("pagination", () => {
       });
     }
   });
+
   it("handles empty sets and rejects invalid counts", () => {
     expect(createPaginationMeta(0, 1, 10)).toMatchObject({
       totalPages: 0,

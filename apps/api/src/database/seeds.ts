@@ -1,4 +1,7 @@
 import { z } from "zod";
+
+import { unique } from "../modules/shared/persistence.js";
+
 import { permissionKey, systemRoles } from "../modules/auth/auth.validation.js";
 import {
   brand,
@@ -8,7 +11,6 @@ import {
 } from "../modules/appearance/appearance.model.js";
 import { chatbotInput } from "../modules/ai/ai.model.js";
 import { seoInput } from "../modules/seo/seo.model.js";
-import { unique } from "../modules/shared/persistence.js";
 import { dryTarget, parsePlan } from "./migrations.js";
 
 // Catalog entries convey no grants. An approved Phase 04 matrix is required.
@@ -45,19 +47,23 @@ type Seed = {
   requires: string[];
   defaults: Readonly<Record<string, unknown>>;
 };
+
 const catalog: Seed[] = permissions.map((key) => ({
   key: "permissions:" + key,
   dependsOn: [],
   requires: [],
   defaults: { key, isSystem: true },
 }));
+
 const roles: Seed[] = Object.entries(systemRoles).map(([slug, name]) => ({
   key: "roles:" + slug,
-  dependsOn: catalog.map((c) => c.key),
+  dependsOn: catalog.map((permissionSeed) => permissionSeed.key),
   requires: [],
   defaults: { name, slug, isSystem: true, permissionIds: [] },
 }));
+
 const theme = "themes:openmed:1";
+
 const definitions: Seed[] = [
   ...catalog,
   ...roles,
@@ -163,7 +169,13 @@ export function seedDefinitions(): Seed[] {
   return structuredClone(definitions);
 }
 
-// Input represents a bounded inventory of existing stable keys, never record bodies.
+function seedAction(exists: boolean, requirements: readonly string[]) {
+  if (exists) return "preserve";
+  if (requirements.length > 0) return "deferred";
+  return "insert-if-absent";
+}
+
+/** Compare stable keys only. Never include existing record contents in the plan. */
 export function planSeeds(target: unknown, existingKeys: unknown) {
   parsePlan(dryTarget, target);
   const existing = new Set(
@@ -171,14 +183,14 @@ export function planSeeds(target: unknown, existingKeys: unknown) {
   );
   const seen = new Set<string>();
   const steps = definitions.map(({ key, dependsOn, requires }) => {
-    if (seen.has(key) || dependsOn.some((dep) => !seen.has(dep)))
+    if (
+      seen.has(key) ||
+      dependsOn.some((dependency) => !seen.has(dependency))
+    ) {
       throw new Error("Seed order conflict");
+    }
     seen.add(key);
-    const action = existing.has(key)
-      ? "preserve"
-      : requires.length
-        ? "deferred"
-        : "insert-if-absent";
+    const action = seedAction(existing.has(key), requires);
     return { key, action, requires: [...requires] };
   });
   return { dryRun: true, steps };

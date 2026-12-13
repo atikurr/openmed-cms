@@ -2,16 +2,8 @@ import helmet from "helmet";
 
 import { securityConfig } from "../config/security.js";
 
-// ==========================================
-// ENVIRONMENT-BASED SECURITY HEADERS
-// ==========================================
-
 const { isProduction } = securityConfig.environment;
 const { hsts } = securityConfig.headers;
-
-// ==========================================
-// HELMET SECURITY MIDDLEWARE
-// ==========================================
 
 export const helmetMiddleware = helmet({
   // Content Security Policy

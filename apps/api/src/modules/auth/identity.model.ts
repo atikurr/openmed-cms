@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+
 import {
   accountStatuses,
   argon2id,
@@ -51,7 +52,9 @@ const userSchema = new Schema(
   },
   { ...schemaOptions, collection: "users" },
 );
+
 userSchema.index({ email: 1 }, { unique: true });
+
 userSchema.index({ roleIds: 1, status: 1 });
 userSchema.plugin(protectReads, ["passwordHash", "credentialVersion"]);
 
@@ -79,6 +82,7 @@ const roleSchema = new Schema(
   },
   { ...schemaOptions, collection: "roles" },
 );
+
 roleSchema.pre("validate", function () {
   if (!this.isNew) return;
   const reserved = Object.hasOwn(systemRoles, this.slug);
@@ -90,6 +94,7 @@ roleSchema.pre("validate", function () {
     this.invalidate("slug", "Invalid system role definition");
   }
 });
+
 roleSchema.index({ slug: 1 }, { unique: true });
 roleSchema.plugin(protectReads, []);
 
@@ -111,6 +116,7 @@ const permissionSchema = new Schema(
   },
   { ...schemaOptions, collection: "permissions" },
 );
+
 permissionSchema.index({ key: 1 }, { unique: true });
 permissionSchema.plugin(protectReads, []);
 

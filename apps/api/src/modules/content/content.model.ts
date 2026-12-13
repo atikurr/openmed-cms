@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import {
   bounded,
   id,
@@ -11,6 +12,7 @@ import {
   unique,
   version,
 } from "../shared/persistence.js";
+
 import {
   appearance,
   block,
@@ -24,19 +26,22 @@ import {
 const title = text(160);
 const template = z.enum(["home", "standard", "landing", "listing", "detail"]);
 const identity = { title, slug: publicSlug, canonicalPath: path, template };
+
 const identityFields = {
   title: String,
   slug: normalize,
   canonicalPath: normalize,
   template: String,
 };
+
 export const pageInput = z
   .strictObject(identity)
-  .refine((v) =>
-    v.canonicalPath === "/"
-      ? v.template === "home"
-      : v.canonicalPath.endsWith("/" + v.slug),
+  .refine((page) =>
+    page.canonicalPath === "/"
+      ? page.template === "home"
+      : page.canonicalPath.endsWith("/" + page.slug),
   );
+
 const lifecycle = {
   status: z.enum(["draft", "in_review", "scheduled", "published", "archived"]),
   sortOrder: position,
@@ -47,7 +52,8 @@ const lifecycle = {
   publishedAt: z.date().optional(),
   scheduledAt: z.date().optional(),
 };
-const lifeFields = {
+
+const publicationFields = {
   status: String,
   sortOrder: Number,
   createdBy: ref("User"),
@@ -57,12 +63,15 @@ const lifeFields = {
   publishedAt: Date,
   scheduledAt: Date,
 };
-function validState(v: z.infer<z.ZodObject<typeof lifecycle>>) {
+
+function hasValidPublicationState(
+  record: z.infer<z.ZodObject<typeof lifecycle>>,
+) {
   return (
-    Boolean(v.deletedAt) === Boolean(v.deletedBy) &&
-    (!v.deletedAt || v.status === "archived") &&
-    (v.status === "scheduled") === Boolean(v.scheduledAt) &&
-    (v.status !== "published" || Boolean(v.publishedAt))
+    Boolean(record.deletedAt) === Boolean(record.deletedBy) &&
+    (!record.deletedAt || record.status === "archived") &&
+    (record.status === "scheduled") === Boolean(record.scheduledAt) &&
+    (record.status !== "published" || Boolean(record.publishedAt))
   );
 }
 
@@ -75,25 +84,26 @@ export const pageRecord = z
     publishedRevisionId: id.optional(),
     scheduledRevisionId: id.optional(),
   })
-  .refine(validState)
+  .refine(hasValidPublicationState)
   .refine(
-    (v) =>
+    (page) =>
       pageInput.safeParse({
-        title: v.title,
-        slug: v.slug,
-        canonicalPath: v.canonicalPath,
-        template: v.template,
+        title: page.title,
+        slug: page.slug,
+        canonicalPath: page.canonicalPath,
+        template: page.template,
       }).success &&
-      Boolean(v.publishedAt) === Boolean(v.publishedRevisionId) &&
-      Boolean(v.scheduledAt) === Boolean(v.scheduledRevisionId),
+      Boolean(page.publishedAt) === Boolean(page.publishedRevisionId) &&
+      Boolean(page.scheduledAt) === Boolean(page.scheduledRevisionId),
   );
+
 export const Page = persistence(
   "Page",
   "pages",
   pageRecord,
   {
     ...identityFields,
-    ...lifeFields,
+    ...publicationFields,
     parentId: ref("Page"),
     draftVersion: Number,
     publishedRevisionId: ref("PageRevision"),
@@ -135,13 +145,18 @@ const blocks = z
   .max(100)
   .refine(
     (items) =>
-      unique(items.map((i) => i.blockId)) &&
-      items.every((b, i) => i === 0 || items[i - 1]!.position < b.position),
+      unique(items.map((section) => section.blockId)) &&
+      items.every((section, index) => {
+        const previousSection = items[index - 1];
+        return !previousSection || previousSection.position < section.position;
+      }),
   );
+
 export const snapshot = z
   .strictObject({ page: pageInput, blocks })
-  .refine((v) => bounded(v, 2 * 1024 * 1024));
+  .refine((revision) => bounded(revision, 2 * 1024 * 1024));
 export type PublishedPage = z.output<typeof snapshot>;
+
 export const PageRevision = persistence(
   "PageRevision",
   "pageRevisions",
@@ -201,10 +216,12 @@ const details = {
     durationMinutes: z.int().min(1).max(100000).optional(),
   }),
 };
+
 const related = z
   .array(z.string().regex(/^[a-f0-9]{24}$/))
   .max(24)
   .refine(unique);
+
 export const resourceInput = z.strictObject({
   title,
   slug: publicSlug,
@@ -213,20 +230,24 @@ export const resourceInput = z.strictObject({
   relatedServiceIds: related,
 });
 export type ResourceView = z.output<typeof resourceInput>;
-function business<K extends keyof typeof details>(name: K, collection: string) {
+
+function businessModel<K extends keyof typeof details>(
+  name: K,
+  collection: string,
+) {
   const record = resourceInput
     .extend({
       ...lifecycle,
       featuredMediaId: id.optional(),
       details: details[name],
     })
-    .refine(validState);
+    .refine(hasValidPublicationState);
   return persistence(
     name,
     collection,
     record,
     {
-      ...lifeFields,
+      ...publicationFields,
       title: String,
       slug: normalize,
       summary: String,
@@ -244,25 +265,31 @@ function business<K extends keyof typeof details>(name: K, collection: string) {
     },
   );
 }
-export const Service = business("Service", "services");
-export const Technology = business("Technology", "technologies");
-export const Program = business("Program", "programs");
-export const Package = business("Package", "packages");
-export const Post = business("Post", "posts");
-export const Faq = business("Faq", "faqs");
-export const CaseStudy = business("CaseStudy", "caseStudies");
-export const TrainingProgram = business("TrainingProgram", "trainingPrograms");
+
+export const Service = businessModel("Service", "services");
+export const Technology = businessModel("Technology", "technologies");
+export const Program = businessModel("Program", "programs");
+export const Package = businessModel("Package", "packages");
+export const Post = businessModel("Post", "posts");
+export const Faq = businessModel("Faq", "faqs");
+export const CaseStudy = businessModel("CaseStudy", "caseStudies");
+export const TrainingProgram = businessModel(
+  "TrainingProgram",
+  "trainingPrograms",
+);
 
 export const mediaInput = z.strictObject({
   alt: text(250).optional(),
   caption: text(500).optional(),
 });
+
 export const publicMedia = mediaInput.extend({
   visibility: z.literal("public"),
   status: z.literal("ready"),
 });
 export type PublicMedia = z.output<typeof publicMedia>;
 const dimension = z.int().min(1).max(50000).optional();
+
 const media = mediaInput
   .extend({
     provider: z.literal("cloudinary"),
@@ -280,7 +307,7 @@ const media = mediaInput
     ]),
     bytes: z.int().min(1).max(1073741824),
     originalName: text(180)
-      .refine((s) => !/[/\\]/.test(s))
+      .refine((filename) => !/[/\\]/.test(filename))
       .optional(),
     width: dimension,
     height: dimension,
@@ -289,12 +316,15 @@ const media = mediaInput
     status: z.enum(["pending", "ready", "failed"]),
   })
   .refine(
-    (v) =>
-      Boolean(v.width) === Boolean(v.height) &&
-      v.mime.startsWith(
-        v.resourceType === "document" ? "application/" : v.resourceType + "/",
+    (asset) =>
+      Boolean(asset.width) === Boolean(asset.height) &&
+      asset.mime.startsWith(
+        asset.resourceType === "document"
+          ? "application/"
+          : asset.resourceType + "/",
       ),
   );
+
 export const Media = persistence(
   "Media",
   "media",

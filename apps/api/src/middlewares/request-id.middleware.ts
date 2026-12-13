@@ -1,12 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import type { RequestHandler } from "express";
-
 import { securityConfig } from "../config/security.js";
 
-// ==========================================
-// REQUEST ID MIDDLEWARE
-// ==========================================
+import type { RequestHandler } from "express";
 
 export const requestIdMiddleware: RequestHandler = (_req, res, next): void => {
   // Generate a trusted server-side request ID.

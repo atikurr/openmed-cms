@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import {
   bounded,
   https,
@@ -18,6 +19,7 @@ import {
 const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 const font = z.enum(["Poppins", "Inter"]);
 const px = (min: number, max: number) => z.int().min(min).max(max);
+
 const colors = z.strictObject({
   primary: color,
   green: color,
@@ -29,6 +31,7 @@ const colors = z.strictObject({
   white: color,
   background: color,
 });
+
 export const tokens = z.strictObject({
   colors,
   headingFont: font,
@@ -56,6 +59,7 @@ export const tokens = z.strictObject({
     gutter: px(8, 48),
   }),
 });
+
 export const brand = tokens.parse({
   colors: {
     primary: "#4C2673",
@@ -85,6 +89,7 @@ export const brand = tokens.parse({
   worldMap: { land: "#F4EEF9", marker: "#087354", showLabels: true },
   responsive: { mobile: 640, tablet: 1024, gutter: 16 },
 });
+
 const publication = z
   .strictObject({
     version,
@@ -92,15 +97,21 @@ const publication = z
     status: z.enum(["draft", "published"]),
     publishedAt: z.date().optional(),
   })
-  .refine((v) => (v.status === "published") === Boolean(v.publishedAt));
+  .refine(
+    (publication) =>
+      (publication.status === "published") === Boolean(publication.publishedAt),
+  );
+
 const publicationFields = {
   version: Number,
   createdBy: ref("User"),
   status: String,
   publishedAt: Date,
 };
+
 export const themeInput = z.strictObject({ name: text(100), slug, tokens });
 export type ThemeView = z.output<typeof tokens>;
+
 export const Theme = persistence(
   "Theme",
   "themes",
@@ -128,9 +139,11 @@ const item = z.strictObject({
     z.strictObject({ kind: z.literal("external"), url: https }),
   ]),
 });
+
 const leaf = item.extend({ children: z.never().optional() });
 const child = item.extend({ children: z.array(leaf).max(12).optional() });
 const root = item.extend({ children: z.array(child).max(12).optional() });
+
 export const menuItems = z
   .array(root)
   .min(1)
@@ -145,10 +158,10 @@ export const menuItems = z
       }[],
     ): boolean {
       return (
-        unique(nodes.map((n) => n.position)) &&
-        nodes.every((n) => {
-          ids.push(n.itemId);
-          return !n.children || scan(n.children);
+        unique(nodes.map((menuItem) => menuItem.position)) &&
+        nodes.every((menuItem) => {
+          ids.push(menuItem.itemId);
+          return !menuItem.children || scan(menuItem.children);
         })
       );
     }
@@ -156,11 +169,13 @@ export const menuItems = z
       scan(items) && ids.length <= 100 && unique(ids) && bounded(items, 65536)
     );
   });
+
 export const menuInput = z.strictObject({
   location: z.enum(["header", "mobile", "footer"]),
   items: menuItems,
 });
 export type MenuView = z.output<typeof menuInput>;
+
 export const Menu = persistence(
   "Menu",
   "menus",
@@ -180,27 +195,32 @@ export const Menu = persistence(
 );
 
 const phone = z.string().regex(/^\+[1-9]\d{7,14}$/);
+
 const social = z
   .strictObject({
     platform: z.enum(["linkedin", "facebook", "youtube", "instagram"]),
     url: https,
   })
-  .refine((v) => {
-    if (!URL.canParse(v.url)) return false;
-    const host = new URL(v.url).hostname;
+  .refine((socialLink) => {
+    if (!URL.canParse(socialLink.url)) return false;
+    const host = new URL(socialLink.url).hostname;
     return (
-      host === v.platform + ".com" || host.endsWith("." + v.platform + ".com")
+      host === socialLink.platform + ".com" ||
+      host.endsWith("." + socialLink.platform + ".com")
     );
   });
+
 const socials = z
   .array(social)
   .max(4)
-  .refine((v) => unique(v.map((s) => s.platform)));
+  .refine((links) => unique(links.map((socialLink) => socialLink.platform)));
+
 const display = z.strictObject({
   showHeader: z.boolean(),
   showFooter: z.boolean(),
   showSearch: z.boolean(),
 });
+
 export const siteInput = z.strictObject({
   name: text(120),
   tagline: text(240).optional(),
@@ -211,10 +231,12 @@ export const siteInput = z.strictObject({
   locale: z.string().regex(/^[a-z]{2}(?:-[A-Z]{2})?$/),
   display,
 });
+
 export const publicSettings = z.object(siteInput.shape);
 export type PublicSettings = z.output<typeof publicSettings>;
 const singleton = { key: z.literal("site") };
 const singletonKey = { type: String, immutable: true, default: "site" };
+
 export const SiteSettings = persistence(
   "SiteSettings",
   "siteSettings",
@@ -255,6 +277,7 @@ const rules = z.discriminatedUnion("mode", [
     pageIds: z.array(idText).min(1).max(100).refine(unique),
   }),
 ]);
+
 export const whatsappInput = z
   .strictObject({
     enabled: z.boolean(),
@@ -267,8 +290,13 @@ export const whatsappInput = z
     label: text(100),
     analytics: z.boolean().optional(),
   })
-  .refine((v) => !v.enabled || Boolean(v.number && (v.mobile || v.desktop)));
+  .refine(
+    (settings) =>
+      !settings.enabled ||
+      Boolean(settings.number && (settings.mobile || settings.desktop)),
+  );
 export type WhatsAppView = z.output<typeof whatsappInput>;
+
 export const WhatsAppSettings = persistence(
   "WhatsAppSettings",
   "whatsappSettings",
