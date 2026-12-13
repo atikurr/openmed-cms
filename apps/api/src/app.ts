@@ -2,21 +2,31 @@
 import express from "express";
 import type { Application } from "express";
 
-import cors from "cors";
-import helmet from "helmet";
-import { rateLimit } from "express-rate-limit";
-
-import { env } from "./config/env.js";
+import { securityConfig } from "./config/security.js";
 
 import {
   APP_CONSTANTS,
-  HTTP_STATUS,
-  RATE_LIMIT_CONSTANTS,
 } from "./constants/app.constants.js";
 
-import { ERROR_CODES } from "./constants/error.constants.js";
+import {
+  requestIdMiddleware,
+} from "./middlewares/request-id.middleware.js";
 
-import { sendError } from "./utils/api-response.js";
+import {
+  helmetMiddleware,
+} from "./middlewares/helmet.middleware.js";
+
+import {
+  corsMiddleware,
+} from "./middlewares/cors.middleware.js";
+
+import {
+  globalRateLimiter,
+} from "./middlewares/rate-limit.middleware.js";
+
+import {
+  contentTypeMiddleware,
+} from "./middlewares/content-type.middleware.js";
 
 import {
   notFoundMiddleware,
@@ -36,80 +46,59 @@ const app: Application = express();
 
 app.disable("x-powered-by");
 
+app.set(
+  "trust proxy",
+  securityConfig.proxy.trustProxy,
+);
+
+// ==========================================
+// REQUEST IDENTIFICATION
+// ==========================================
+
+app.use(requestIdMiddleware);
+
 // ==========================================
 // SECURITY HEADERS
 // ==========================================
 
-app.use(helmet());
+app.use(helmetMiddleware);
 
 // ==========================================
-// CORS CONFIGURATION
+// CORS SECURITY
 // ==========================================
 
-app.use(
-  cors({
-    origin: env.CLIENT_URL,
+app.use((_req, res, next): void => {
+  res.vary("Origin");
+  next();
+});
 
-    credentials: true,
-
-    methods: [
-      "GET",
-      "POST",
-      "PUT",
-      "PATCH",
-      "DELETE",
-      "OPTIONS",
-    ],
-
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "X-CSRF-Token",
-    ],
-  }),
-);
+app.use(corsMiddleware);
 
 // ==========================================
-// GLOBAL RATE LIMITER
+// GLOBAL RATE LIMITING
 // ==========================================
 
-app.use(
-  rateLimit({
-    windowMs: RATE_LIMIT_CONSTANTS.WINDOW_MS,
-
-    limit: RATE_LIMIT_CONSTANTS.MAX_REQUESTS,
-
-    standardHeaders: "draft-8",
-
-    legacyHeaders: false,
-
-    handler: (_req, res): void => {
-      res.setHeader("Cache-Control", "no-store");
-
-      sendError(
-        res,
-        HTTP_STATUS.TOO_MANY_REQUESTS,
-        ERROR_CODES.TOO_MANY_REQUESTS,
-        "Too many requests. Try again later.",
-      );
-    },
-  }),
-);
+app.use(globalRateLimiter);
 
 // ==========================================
-// REQUEST BODY PARSERS
+// CONTENT TYPE PROTECTION
+// ==========================================
+
+app.use(contentTypeMiddleware);
+
+// ==========================================
+// SECURE JSON BODY PARSER
 // ==========================================
 
 app.use(
   express.json({
-    limit: APP_CONSTANTS.BODY_LIMIT,
-  }),
-);
+    limit: securityConfig.body.limit,
 
-app.use(
-  express.urlencoded({
-    extended: false,
-    limit: APP_CONSTANTS.BODY_LIMIT,
+    strict: true,
+
+    inflate: false,
+
+    type: "application/json",
   }),
 );
 

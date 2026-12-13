@@ -2,29 +2,77 @@
 import "dotenv/config";
 import { z } from "zod";
 
-const envSchema = z.object({
-  NODE_ENV: z
-    .enum(["development", "test", "production"])
-    .default("development"),
+// ==========================================
+// HTTP ORIGIN VALIDATION
+// ==========================================
 
-  PORT: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(65535)
-    .default(5000),
+const isValidHttpOrigin = (value: string): boolean => {
+  try {
+    const url = new URL(value);
 
-  CLIENT_URL: z.url().default("http://localhost:3000"),
+    return (
+      (url.protocol === "http:" ||
+        url.protocol === "https:") &&
+      value === url.origin
+    );
+  } catch {
+    return false;
+  }
+};
 
-  MONGODB_URI: z.string().min(1).refine(
-    (value) =>
-      value.startsWith("mongodb+srv://") ||
-      value.startsWith("mongodb://"),
-    {
-      message: "Invalid MongoDB connection URI",
-    },
-  ),
-});
+// ==========================================
+// ENVIRONMENT SCHEMA
+// ==========================================
+
+const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(["development", "test", "production"])
+      .default("development"),
+
+    PORT: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(65535)
+      .default(5000),
+
+    CLIENT_URL: z
+      .string()
+      .trim()
+      .default("http://localhost:3000")
+      .refine(isValidHttpOrigin, {
+        message: "CLIENT_URL must be a valid HTTP or HTTPS origin",
+      }),
+
+    MONGODB_URI: z
+      .string()
+      .min(1)
+      .refine(
+        (value) =>
+          value.startsWith("mongodb+srv://") ||
+          value.startsWith("mongodb://"),
+        {
+          message: "Invalid MongoDB connection URI",
+        },
+      ),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.NODE_ENV === "production" &&
+      !data.CLIENT_URL.startsWith("https://")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CLIENT_URL"],
+        message: "Production CLIENT_URL must use HTTPS",
+      });
+    }
+  });
+
+// ==========================================
+// VALIDATE ENVIRONMENT
+// ==========================================
 
 const result = envSchema.safeParse(process.env);
 
@@ -39,5 +87,9 @@ if (!result.success) {
 
   process.exit(1);
 }
+
+// ==========================================
+// EXPORT VALIDATED ENVIRONMENT
+// ==========================================
 
 export const env = result.data;

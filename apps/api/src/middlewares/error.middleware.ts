@@ -1,52 +1,67 @@
 
-import type {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import type { ErrorRequestHandler } from "express";
 
 import { HTTP_STATUS } from "../constants/app.constants.js";
+
 import { ERROR_CODES } from "../constants/error.constants.js";
 
 import { AppError } from "../errors/app.error.js";
+
 import { normalizeError } from "../errors/error-normalizer.js";
 
 import { sendError } from "../utils/api-response.js";
 
 // ==========================================
-// REQUEST PARSER ERROR NORMALIZATION
+// REQUEST ERROR NORMALIZATION
 // ==========================================
 
 const normalizeRequestError = (
   error: unknown,
 ): AppError => {
-  if (
-    error instanceof Error &&
-    "type" in error &&
-    "status" in error
-  ) {
-    if (
-      error.type === "entity.parse.failed" &&
-      error.status === HTTP_STATUS.BAD_REQUEST
-    ) {
-      return new AppError("Invalid request.", {
-        statusCode: HTTP_STATUS.BAD_REQUEST,
-        code: ERROR_CODES.BAD_REQUEST,
-        isOperational: true,
-        cause: error,
-      });
-    }
+  if (error instanceof Error) {
+    const requestError = error as Error & {
+      type?: string;
+      status?: number;
+    };
 
-    if (
-      error.type === "entity.too.large" &&
-      error.status === HTTP_STATUS.PAYLOAD_TOO_LARGE
-    ) {
-      return new AppError("Request body is too large.", {
-        statusCode: HTTP_STATUS.PAYLOAD_TOO_LARGE,
-        code: ERROR_CODES.PAYLOAD_TOO_LARGE,
-        isOperational: true,
-        cause: error,
-      });
+    switch (requestError.type) {
+      case "entity.parse.failed":
+      case "request.aborted":
+      case "request.size.invalid":
+        return new AppError("Invalid request.", {
+          statusCode: HTTP_STATUS.BAD_REQUEST,
+          code: ERROR_CODES.BAD_REQUEST,
+          isOperational: true,
+        });
+
+      case "entity.too.large":
+        return new AppError(
+          "Request body is too large.",
+          {
+            statusCode:
+              HTTP_STATUS.PAYLOAD_TOO_LARGE,
+
+            code:
+              ERROR_CODES.PAYLOAD_TOO_LARGE,
+
+            isOperational: true,
+          },
+        );
+
+      case "encoding.unsupported":
+      case "charset.unsupported":
+        return new AppError(
+          "Unsupported request encoding or charset.",
+          {
+            statusCode:
+              HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
+
+            code:
+              ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
+
+            isOperational: true,
+          },
+        );
     }
   }
 
@@ -57,31 +72,43 @@ const normalizeRequestError = (
 // GLOBAL ERROR MIDDLEWARE
 // ==========================================
 
-export const errorMiddleware = (
-  error: unknown,
-  _req: Request,
-  res: Response,
-  next: NextFunction,
+export const errorMiddleware: ErrorRequestHandler = (
+  error,
+  _req,
+  res,
+  next,
 ): void => {
   if (res.headersSent) {
     next(error);
     return;
   }
 
-  const appError = normalizeRequestError(error);
+  const appError =
+    normalizeRequestError(error);
 
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader(
+    "Cache-Control",
+    "no-store",
+  );
+
+  // Log safe error metadata only.
 
   if (
     !appError.isOperational ||
     appError.statusCode >= 500
   ) {
     console.error("Application error", {
+      requestId: res.locals.requestId,
+
       code: appError.code,
+
       statusCode: appError.statusCode,
+
       isOperational: appError.isOperational,
     });
   }
+
+  // Hide internal application errors.
 
   if (!appError.isOperational) {
     sendError(
@@ -94,15 +121,26 @@ export const errorMiddleware = (
     return;
   }
 
+  // Hide sensitive server-side error details.
+
+  if (appError.statusCode >= 500) {
+    sendError(
+      res,
+      appError.statusCode,
+      appError.code,
+      "Service is temporarily unavailable.",
+    );
+
+    return;
+  }
+
+  // Return safe operational errors.
+
   sendError(
     res,
     appError.statusCode,
     appError.code,
-    appError.statusCode >= 500
-      ? "Service is temporarily unavailable."
-      : appError.message,
-    appError.statusCode < 500
-      ? appError.details
-      : undefined,
+    appError.message,
+    appError.details,
   );
 };
