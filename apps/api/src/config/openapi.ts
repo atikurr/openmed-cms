@@ -29,6 +29,7 @@ const schemas: Record<string, OAS.SchemaObject> = {
     status: { ...text, enum: ["healthy"] }, timestamp,
   })),
   Readiness: success(object({
+    service: { ...text, enum: [APP_CONSTANTS.API_NAME] },
     status: { ...text, enum: ["ready"] },
     database: { ...text, enum: ["connected"] }, timestamp,
   })),

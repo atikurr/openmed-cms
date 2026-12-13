@@ -1,5 +1,5 @@
 import { METHODS } from "node:http";
-import { pino } from "pino";
+import { pino, type LoggerOptions } from "pino";
 import { env } from "./env.js";
 import { ERROR_CODES } from "../constants/error.constants.js";
 import { LOG_MESSAGES, LOG_ROUTES } from "../constants/logger.constants.js";
@@ -33,7 +33,7 @@ function safeFields(fields: Record<string, unknown>) {
   };
 }
 
-export const logger = pino({
+export const loggerOptions: LoggerOptions = {
   base: null,
   level: env.LOG_LEVEL ?? (env.NODE_ENV === "test" ? "silent" : "info"),
   transport: env.NODE_ENV === "development"
@@ -56,4 +56,6 @@ export const logger = pino({
         ? message : "Application event");
     },
   },
-});
+};
+
+export const logger = pino(loggerOptions);

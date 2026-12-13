@@ -1,5 +1,7 @@
 
 import assert from "node:assert/strict";
+import "../tests/environment.js";
+import { assertRecord } from "../tests/assert-record.js";
 
 import app from "../src/app.js";
 
@@ -80,6 +82,8 @@ const server = app.listen(
         );
 
         const body = await response.json();
+        assertRecord(body);
+        assertRecord(body.error);
 
         assert.equal(body.success, false);
         assert.equal(body.error.code, code);
@@ -101,6 +105,8 @@ const server = app.listen(
         assert.equal(response.status, 200);
 
         const body = await response.json();
+        assertRecord(body);
+        assertRecord(body.data);
 
         assert.equal(body.success, true);
         assert.equal(body.data.status, "healthy");

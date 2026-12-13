@@ -2,12 +2,12 @@
 
 ## Baseline on 2026-12-13
 
-Step 2.8 commit `67155f2` followed documentation commit `86fb51b`.
-The remote main branch, local tracking reference and HEAD matched and
-the working tree was clean before Step 2.9. Step 2.9 awaits Git approval.
+The Phase 02 completion commit follows `8f2281f` and is titled
+`test(api): establish backend foundation testing and coverage`.
+Use Git history for its SHA.
 
-The project owner counts **2 of 23 phases** through core environment setup.
-Phase 02 has **9 of 10 steps complete (90%)**. Counts measure milestones,
+Counting core environment setup as agreed, **3 of 23 phase milestones**
+have been reached. Phase 02 is **complete (10/10)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
 
 ## Completed work and evidence
@@ -24,9 +24,77 @@ not engineering effort. Phase 01 still has open documentation and audit work.
 | 2.6 | Centralized error handling and safe responses | bc72df4 |
 | 2.7 | Security middleware and regression script | c4a8ec3 |
 | 2.8 | Structured logging and sensitive field exclusion | 67155f2 |
-| 2.9 | OpenAPI 3.0.4 and local Swagger UI | Local checks below |
+| 2.9 | OpenAPI 3.0.4 and local Swagger UI | 8f2281f |
+| 2.10 | Backend foundation testing, coverage and Postman | Phase 02 completion commit and checks below |
 
 ## Verification record
+
+### Step 2.10 local review on 2026-12-13
+
+Vitest and @vitest/coverage-v8 4.1.12, Vite 6.4.6, Supertest 7.3.2
+and @types/supertest 7.2.1 are exact MIT development dependencies.
+Vitest 5 requires Node 22.12+ on the 22.x line. Vitest 4 with its Vite 6
+peer preserves support for earlier Node 22 versions. Tested on Node 22.23.3.
+
+| Check | Result |
+|---|---|
+| Monorepo typecheck, lint and build | 2/2 each, including dedicated test and script static checks |
+| Vitest | 41 unit and 14 integration tests passed across seven files |
+| Standalone regression scripts | Security 14/14, logging 3/3 groups, OpenAPI 6/6 scenarios |
+| Postman via temporary Newman 6.2.3 | 8 requests, 24 assertions passed with readiness 503 |
+| Git whitespace and environment tracking | Passed, only example environment files tracked |
+| pnpm audit | Zero reported advisories in the workspace lockfile |
+
+V8 coverage for API source, with all 55 tests passing again
+
+| Metric | Covered | Percentage |
+|---|---|---|
+| Statements | 273/342 | 79.82% |
+| Branches | 172/214 | 80.37% |
+| Functions | 49/66 | 74.24% |
+| Lines | 268/333 | 80.48% |
+
+The pagination cap now prevents an unreachable next page while retaining
+the real page count. A simulated connected readiness test caught a missing
+service field in the published schema. The local correction documents
+the existing response. No production endpoints were added.
+
+The forked server served real loopback traffic and exited cleanly after
+HTTP closure and disconnect. The Windows signal was simulated and no live
+connection was opened in that test. The automated 200 readiness case used
+a mock. The owner independently confirmed all 55 tests, regression groups,
+test typechecking, lint and coverage. No application source changed during
+final review. Those results were carried forward without another test run.
+
+### Separate live development verification on 2026-12-13
+
+The owner confirmed the configured Atlas target. The read-only preflight
+returned HTTP 200 from readiness while connected and 503 after disconnect.
+Before writing, the check reconfirmed development mode, the database and
+the exact collection namespace. Connection and ping succeeded.
+
+Under one-time approval, the check inserted one synthetic UUID document in
+`openmed_cms.openmed_crud_verification`, read it, updated exactly one record
+and verified the new value. Cleanup in a finally block deleted exactly one
+record using the same identifiers. A lookup by ID confirmed absence.
+Disconnect completed and Mongoose reported disconnected. No cleanup error
+occurred. The collection may remain. No business records, permissions or
+network rules changed. This evidence applies only to the development target
+and the tested namespace.
+
+### Phase 02 security and completion review
+
+- Critical/high: no findings in the checks run. The audit is a snapshot.
+- Medium deployment risks: per-process rate limits do not coordinate across
+  replicas. Proxy trust is disabled. Verify proxy topology, client identity,
+  TLS and distributed limiting before production. Documentation is disabled
+  by default in production. Keep it disabled until access control exists.
+- Low residual risk: additional routes, logging fields and errors need ongoing
+  contract and privacy tests. Current tests verified sanitized errors, request
+  correlation and safe log output with synthetic inputs.
+- The owner approved Phase 02 finalization subject to the successful checks.
+  Production deployment readiness remains separate. See architecture
+  sections 23.1 and 23.2 for commands, isolation and Postman instructions.
 
 ### Step 2.9 local checks on 2026-12-13
 
@@ -42,8 +110,8 @@ not engineering effort. Phase 01 still has open documentation and audit work.
   invalid setting rejection and log labels. The script also passed
   standalone TypeScript and ESLint. Headless Edge rendered both GET operations.
 - Loopback servers used synthetic settings. Readiness returned 503 without
-  a database. The connected 200 schema follows the controller, with no live
-  Atlas or deployed production verification. Git whitespace and environment
+  a database. Connected readiness was not exercised until Step 2.10.
+  No live Atlas or deployed production verification occurred. Git whitespace and environment
   tracking checks passed.
 
 ### Step 2.8 local checks on 2026-12-13
@@ -82,7 +150,7 @@ covered paths only. Application checks were not rerun during documentation setup
 - Step 1.8 has evidence for template tracking, initial commit and prior push.
   Final workspace cleanup verification, remaining documentation, final secret
   exclusion audit and repository privacy verification remain open.
-- Obtain approval before committing and pushing Step 2.9.
-- 2.10 Postman testing and broader backend foundation testing remain pending.
+- Phase 03 is planning only until architecture approval. Production database
+  configuration, restore drills, retention and operational testing remain open.
 - Follow [the roadmap](MASTER_ROADMAP.md) for phases 03–21 including 13A.
   See [handover](CHAT_HANDOVER.md) for deferred work and decisions.

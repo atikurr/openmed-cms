@@ -475,6 +475,8 @@ List endpoints will support validated pagination,
 filtering, and sorting.
 
 Pagination limits must be bounded.
+Keep totalPages equal to the actual count of pages. At MAX_PAGE (10,000),
+hasNextPage is false even if the dataset extends beyond the offset limit.
 
 ### 9.6 API documentation
 
@@ -955,8 +957,48 @@ Dependency compatibility:
 
     pnpm.cmd peers check
 
-Automated testing will be added during
-the relevant development phases.
+### 23.1 Backend foundation checks
+
+Run from the workspace root on a supported Node.js release (verified on
+22.23.3). The root typecheck and lint commands include the API test and
+regression script checks. The API is the only workspace with a test target.
+
+```powershell
+pnpm.cmd typecheck
+pnpm.cmd lint
+pnpm.cmd build
+pnpm.cmd test
+pnpm.cmd exec turbo run test:coverage
+pnpm.cmd exec turbo run test:regression
+git diff --check
+```
+
+To run subsets from the root use `pnpm.cmd --filter api` followed by
+`test:unit`, `test:integration`, `typecheck:tests` or `lint:tests`.
+Vitest uses separate Node forks, V8 coverage across src/**/*.ts and
+Supertest against the existing Express app. A test-only Express harness
+exercises validation without registering a public endpoint. The limit
+test exhausts the real in-memory policy in its own worker.
+
+Vite environment loading is disabled. Synthetic settings override connection
+values before application imports. Unit and integration workers block
+mongoose.connect. The lifecycle fixture starts the server entry point in
+a separate Node process on an OS-assigned loopback port with a mocked
+connection. It checks HTTP closure, invokes Mongoose disconnect without a
+live database and verifies clean process exit. Windows uses an IPC-triggered
+SIGTERM event. POSIX sends SIGTERM directly. External processes and the
+standalone regression runs are outside the Vitest coverage totals.
+See apps/api/coverage/index.html and coverage-summary.json in that directory.
+
+### 23.2 Postman
+
+Import both JSON files from apps/api/tests/postman. Select a copy of the
+example environment. Set baseUrl to the isolated development API including
+/api/v1 without a trailing slash. Enable documentation there. Choose
+readinessStatus 200 for a connected development API or 503 for an isolated
+disconnected fixture. Run the collection in order. Expect eight requests
+and 24 assertions including intentionally rejected requests. Never target
+production. The collection contains no secrets or database write operations.
 
 ## 24. Version Control Strategy
 
@@ -1020,6 +1062,10 @@ Implemented and previously verified:
 - Turborepo task execution
 - Versioned health and readiness endpoints
 - MongoDB connection lifecycle via Mongoose
+- Phase 02 backend foundation, including Vitest, Supertest and Postman checks
+- Owner-confirmed development Atlas target: ping, live readiness, one-record
+  CRUD, cleanup and disconnection verified. The isolated verification
+  collection is outside the application data model. See PROJECT_PROGRESS.md.
 - Standard API responses, pagination and centralized error handling
 - Tracked frontend and API environment templates
 - Initial Git commit and previously verified push
@@ -1039,7 +1085,10 @@ Pending or requiring final verification:
 - Final repository secret audit
 - Repository privacy configuration
 - Comprehensive automated test suites
-- Database CRUD permissions and environment-specific configuration
+- Explicit environment-specific database identity checks, production least
+  privilege, network isolation, retention, backups and restore drills
+- Distributed rate limiting, trusted proxy topology, HTTPS and real
+  deployment shutdown with active requests and a live database
 - Authentication and authorization
 - CMS and business functionality
 - Production deployment

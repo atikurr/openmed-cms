@@ -99,7 +99,8 @@ export const createPaginationMeta = (
     limit: options.limit,
     total,
     totalPages,
-    hasNextPage: options.page < totalPages,
+    // Keep the true count, but never advertise an unreachable page.
+    hasNextPage: options.page < Math.min(totalPages, PAGINATION_CONSTANTS.MAX_PAGE),
     hasPreviousPage:
       totalPages > 0 && options.page > 1,
   };

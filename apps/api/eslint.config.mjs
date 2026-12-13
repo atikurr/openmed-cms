@@ -18,7 +18,7 @@ export default [
   ...tseslint.configs.recommended,
 
   {
-    files: ["src/**/*.ts"],
+    files: ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
 
     languageOptions: {
       ecmaVersion: "latest",

@@ -40,7 +40,16 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": []
+    },
+    "test:coverage": {
+      "cache": false,
       "outputs": ["coverage/**"]
+    },
+    "test:regression": {
+      "cache": false,
+      "outputs": []
     }
   }
 }

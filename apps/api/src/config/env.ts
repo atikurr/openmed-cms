@@ -26,7 +26,7 @@ const isValidHttpOrigin = (value: string): boolean => {
 // ENVIRONMENT SCHEMA
 // ==========================================
 
-const envSchema = z
+export const envSchema = z
   .object({
     NODE_ENV: z
       .enum(["development", "test", "production"])
@@ -73,7 +73,13 @@ const envSchema = z
         message: "Production CLIENT_URL must use HTTPS",
       });
     }
-  });
+  })
+  .transform((data) => ({
+    ...data,
+    API_DOCS_ENABLED: data.API_DOCS_ENABLED === undefined
+      ? data.NODE_ENV === "development"
+      : data.API_DOCS_ENABLED === "true",
+  }));
 
 // ==========================================
 // VALIDATE ENVIRONMENT
@@ -96,9 +102,4 @@ if (!result.success) {
 // EXPORT VALIDATED ENVIRONMENT
 // ==========================================
 
-export const env = {
-  ...result.data,
-  API_DOCS_ENABLED: result.data.API_DOCS_ENABLED === undefined
-    ? result.data.NODE_ENV === "development"
-    : result.data.API_DOCS_ENABLED === "true",
-};
+export const env = result.data;

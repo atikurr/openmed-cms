@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertRecord } from "../tests/assert-record.js";
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
@@ -18,7 +19,7 @@ async function check(enabled: boolean) {
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const base = "http://127.0.0.1:" + address.port + "/api/v1";
-    async function get(path: string, status: number, headers?: HeadersInit) {
+    async function get(path: string, status: number, headers?: RequestInit["headers"]) {
       const res = await fetch(base + path, { headers });
       assert.equal(res.status, status, path);
       assert.match(res.headers.get("x-request-id") ?? "", /^[a-f0-9-]{36}$/);
@@ -37,10 +38,14 @@ async function check(enabled: boolean) {
     }
 
     const health = await (await get("/health", 200)).json();
+    assertRecord(health);
+    assertRecord(health.data);
     assert.equal(health.data.status, "healthy");
     if (!enabled) {
       for (const path of paths) {
         const body = await (await get(path, 404)).json();
+        assertRecord(body);
+        assertRecord(body.error);
         assert.equal(body.error.code, "NOT_FOUND");
       }
       return;
@@ -85,6 +90,8 @@ async function check(enabled: boolean) {
     }
     await SwaggerParser.validate(doc, { resolve: { external: false } });
     const ready = await (await get("/health/ready", 503)).json();
+    assertRecord(ready);
+    assertRecord(ready.error);
     assert.equal(ready.error.code, "SERVICE_UNAVAILABLE");
   } finally {
     server.close();
