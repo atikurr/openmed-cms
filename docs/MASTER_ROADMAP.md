@@ -304,16 +304,16 @@ Implement secure administrator access and permissions.
 
 - [x] 4.1 Authentication module
 - [x] 4.2 Argon2id password hashing
-- [ ] 4.3 Super Admin creation (disposable preparation only)
-- [ ] 4.4 Login API (internal password check only, route unmounted)
-- [ ] 4.5 Secure server-side sessions (disposable only, real assurance pending)
+- [ ] 4.3 Super Admin creation (synthetic activation verified, real provisioning blocked)
+- [ ] 4.4 Login API (MFA flow verified in harness, application unmounted)
+- [ ] 4.5 Secure server-side sessions (disposable MFA sessions verified, deployment pending)
 - [x] 4.6 Cookie configuration (local transport tests, deployment pending)
-- [ ] 4.7 Logout (revocation verified, HTTP activation pending CSRF)
+- [ ] 4.7 Logout (revocation verified, CSRF verified in harness, application unmounted)
 - [ ] 4.8 Password reset (atomic synthetic flow verified, provider pending)
-- [ ] 4.9 Role-based access control
-- [ ] 4.10 CSRF protection
-- [ ] 4.11 Two-factor authentication
-- [ ] 4.12 Authentication security testing
+- [x] 4.9 Role-based access control (isolated implementation only, pending final review)
+- [x] 4.10 CSRF protection (isolated implementation only, pending final review)
+- [x] 4.11 Two-factor authentication (isolated implementation only, pending final review)
+- [ ] 4.12 Authentication security testing (local evidence in PROJECT_PROGRESS, activation review pending)
 
 ## Deliverables
 

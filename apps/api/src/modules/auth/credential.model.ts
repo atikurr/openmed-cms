@@ -27,7 +27,11 @@ const sessionSchema = new Schema(
     absoluteExpiresAt: { type: Date, required: true, immutable: true },
     revokedAt: Date,
     // Missing assurance can never satisfy the disposable session verifier.
-    assurance: { type: String, enum: ["synthetic-mfa"], immutable: true },
+    assurance: {
+      type: String,
+      enum: ["synthetic-mfa", "totp", "recovery"],
+      immutable: true,
+    },
     deviceClass: { type: String, enum: deviceClasses },
     credentialVersion,
   },
@@ -146,6 +150,25 @@ const mfaSchema = new Schema(
     },
     encryptedTotp: { type: encryptedSecret, required: true, select: false },
     verifiedAt: Date,
+    lastStep: {
+      type: Number,
+      min: 0,
+      validate: Number.isSafeInteger,
+      select: false,
+    },
+    challengeHash: {
+      type: String,
+      validate: valid(tokenDigest),
+      select: false,
+    },
+    challengeExpiresAt: { type: Date, select: false },
+    attempts: {
+      type: Number,
+      min: 0,
+      max: 5,
+      validate: Number.isSafeInteger,
+      select: false,
+    },
     recoveryCodes: {
       type: [recoveryCode],
       select: false,
@@ -185,7 +208,14 @@ mfaSchema.pre("validate", function () {
 });
 
 mfaSchema.index({ userId: 1 }, { unique: true });
-mfaSchema.plugin(protectReads, ["encryptedTotp", "recoveryCodes"]);
+mfaSchema.plugin(protectReads, [
+  "encryptedTotp",
+  "recoveryCodes",
+  "lastStep",
+  "challengeHash",
+  "challengeExpiresAt",
+  "attempts",
+]);
 
 export const Session = model("Session", sessionSchema);
 export const PasswordReset = model("PasswordReset", resetSchema);

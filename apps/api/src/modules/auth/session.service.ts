@@ -133,7 +133,7 @@ export function disposableSessions(replica: string, owned: () => void) {
         ...live(new Date()),
         userId: record.userId,
         credentialVersion: record.credentialVersion,
-        assurance: "synthetic-mfa",
+        assurance: record.assurance,
       }).session(transaction);
       return records.map(publicSession);
     });

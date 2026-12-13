@@ -46,7 +46,7 @@ export async function findSession(
   const record = await Session.findOne({
     ...live(now),
     tokenHash,
-    assurance: "synthetic-mfa",
+    assurance: { $in: ["synthetic-mfa", "totp", "recovery"] },
   })
     .select("+credentialVersion +tokenHash")
     .session(transaction);
@@ -61,7 +61,9 @@ export async function findSession(
     _id: record.userId,
     credentialVersion: record.credentialVersion,
     email: /@example\.test$/,
-    roleIds: { $size: 0 },
+    ...(record.assurance === "synthetic-mfa"
+      ? { roleIds: { $size: 0 } }
+      : { "roleIds.0": { $exists: true } }),
   }).session(transaction);
   return owner ? record : null;
 }

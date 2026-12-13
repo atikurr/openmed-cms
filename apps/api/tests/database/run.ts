@@ -18,6 +18,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import mongoose from "mongoose";
 
 import { verifyAuthentication } from "./authentication.js";
+import { verifyBatchC } from "./batch-c.js";
 import { verifyLifecycle } from "./lifecycle.js";
 import {
   installManifest,
@@ -238,6 +239,9 @@ async function run() {
         },
         function lifecycle() {
           return verifyLifecycle(replica, owned);
+        },
+        function authenticationSecurity() {
+          return verifyBatchC(replica, owned);
         },
         verifyExpiration,
       ]) {

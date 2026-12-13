@@ -16,7 +16,7 @@ export const loginInput = z.strictObject({ email, password: passwordInput });
 
 let dummy: Promise<string> | undefined;
 
-function dummyHash() {
+export function dummyHash() {
   dummy ??= hashPassword(randomBytes(32).toString("hex")).catch(() => {
     dummy = undefined;
     throw new Error("Credential check unavailable");

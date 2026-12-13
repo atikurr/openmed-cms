@@ -14,6 +14,19 @@ synthetic account with its audit event atomically. No changes to the 41
 models, 82 explicit indexes or 37 seed definitions. No application startup
 provisioning. Sessions, resets, MFA and permission grants remain gated.
 
+## Batch C additive authentication state
+
+Roles accept disabledAt and deletedAt for immediate denial. Session assurance
+distinguishes totp and recovery from synthetic-mfa. MFA credentials hide
+lastStep, challengeHash, challengeExpiresAt and attempts for replay control,
+browser-bound single use and bounded retries. Account lookup reuses existing
+indexes. No new collections or index migrations (41 collections, 82 explicit
+indexes). Existing records lack challenge authority. Before deployment expire
+test sessions, reconcile legacy MFA encryption and review role grants.
+Never promote test credentials. No migration ran. Transactional account
+changes serialize on the Super Admin role version. All future writers must
+observe this invariant, including deletion paths.
+
 ## Batch B persistence boundary
 
 Session adds an optional immutable assurance field for the disposable

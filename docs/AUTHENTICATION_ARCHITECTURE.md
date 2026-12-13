@@ -1,6 +1,54 @@
 # Administrator authentication
 
-## Batch A boundary
+## Batch C local security boundary
+
+The application does not mount the disposable router. OpenAPI stays unchanged.
+Only the isolated harness exercises the following paths under /api/v1/auth.
+
+- GET /csrf issues a synchronizer token. Require the exact configured HTTPS
+  Origin even on bootstrap. Bind the SHA-256 digest to a random HttpOnly
+  __Host-openmed_pre cookie or a validated session. Send X-CSRF-Token
+  on mutations, never in URLs. Rotate on retrieval and bootstrap again after
+  MFA. The bounded in-process store (4096 entries, ten minutes) needs shared
+  state or affinity for multiple workers. Verify browser Origin behavior first.
+- POST /login throttles and verifies credentials. Recheck status, version,
+  password and permissions in a transaction. Bind a three-minute challenge
+  to the browser, account and credential state. Limit attempts to five.
+  Password success alone grants no resource access.
+- POST /mfa/enroll confirms the initial secret. POST /mfa/totp and
+  /mfa/recovery finish subsequent challenges. Protect enrollment material
+  with no-store. Never send secrets to external QR services.
+  OTPAuth 9.6.0 uses a random 20-byte secret, SHA-1 TOTP, six digits,
+  30-second steps and one adjacent step either way. Reject reused steps.
+  Inject a separate versioned 32-byte AES-256-GCM key with random 12-byte
+  nonce, 16-byte tag and account/version binding. Only ephemeral keys are
+  used here. Deployment needs managed keys, rotation and rewrapping.
+- Consume the challenge, record audit and issue the session atomically.
+  Display six high-entropy recovery codes once. Store Argon2id hashes.
+  Recovery consumes one code and revokes prior sessions. It cannot prove
+  recent TOTP. POST /mfa/regenerate requires recent authentication and fresh
+  TOTP, replaces the set and revokes sessions. Replacement, removal and
+  administrative recovery remain blocked pending approved recovery policy.
+- GET /me and /sessions expose safe views. DELETE /sessions/:id enforces
+  ownership. POST /logout and /logout-all revoke server state and clear
+  cookies. Keep forgot/reset endpoints offline pending approved delivery.
+- The disposable operator accepts synthetic identities only, checks the
+  system role and explicit activation, preserves existing accounts and
+  audits transactionally. Interactive password input uses a muted TTY
+  with confirmation. Tests inject synthetic input. No real provisioning.
+
+Resolve active roles and permissions on each request without caching.
+Reject deleted, disabled, unknown or inconsistent roles. Custom roles may
+only combine pages.read, pages.edit, media.manage and seo.manage.
+Trusted repositories must supply object scope, approval and assignment.
+Require note authorship and assigned leads for support. Never authorize
+security changes via public settings. Serialize protected changes through
+the system role version. Reject self-elevation and loss of the final active
+Super Admin. Invalidate affected sessions and audit membership changes.
+Future sensitive operations require recent TOTP, explicit resource approval
+and mandatory audits. No general role-management API exists.
+
+## Historical Batch A boundary
 
 Steps 4.1 and 4.2 provide the module and Argon2id utilities. Step 4.3
 provides disposable preparation only. Step 4.4 provides an internal
@@ -75,9 +123,9 @@ identity, verified infrastructure, a reviewed operator-only command with
 no-echo interactive input, an approved matrix, MFA enrollment and
 explicit activation. Never accept passwords via arguments, logs, chat or seeds.
 
-## Proposed permission review for Batch C
+## Approved permission matrix V2.0
 
-No assignments have been applied. The key prefix is the exact resource
+Only disposable fixtures receive grants. The key prefix is the exact resource
 and its suffix is the action. Enforce object scope in addition to the key.
 Use the six existing slugs. SA = super-admin, AD = administrator,
 CE = content-editor, SEO = seo-manager, SM = sales-manager and
@@ -91,29 +139,29 @@ before granting them permissions.
 | users.manage | SA | Approved targets, no self-elevation or last SA removal | Account or role membership change |
 | roles.manage | SA | Reviewed custom roles, protect system roles | Grant or denial diff |
 | audit.read | SA | Restricted redacted event views | Audit access and filters by category |
-| pages.read | AD, CE, SEO | Assigned site, drafts only where assigned | Draft access |
-| pages.edit | AD, CE | Assigned drafts, no published mutation | Revision edit |
-| pages.publish | AD | Approved revisions only, check embargo | Publish or rollback |
-| media.manage | AD, CE | Authorized folders, respect private assets and usage | Upload, private access or deletion |
-| themes.manage | AD | Assigned site, validated tokens | Activation or rollback |
-| menus.manage | AD | Assigned site, approved links | Navigation revision |
-| settings.manage | AD | Public configuration only, exclude credentials | Setting keys changed |
-| forms.manage | AD | Definitions only, no submission data | Form version change |
-| leads.read | SM, SP | Team scope for SM, assigned only for SP, minimize PII | Record access |
-| leads.assign | SM | Team and permitted recipients only | Assignment change |
-| leads.update | SM | Team pipeline fields only, protect consent | Status or priority change |
-| leads.export | None | Blocked pending approved consent and export controls | Denied export |
-| notes.manage | SM, SP | Team or assigned lead, author edits only, no medical records | Note access or change without content |
-| news.publish | AD | Reviewed articles and ticker, protect embargo | Publication change |
-| campaigns.manage | AD | Assigned approved copy, no executable payloads | Campaign state change |
-| seo.manage | AD, SEO | Authorized resources only, approved canonical targets | Metadata change |
-| knowledge.approve | None | Blocked pending knowledge governance | Denied approval |
-| chatbot.manage | None | Blocked pending budget and provider approval | Denied change |
+| pages.read | SA, AD, CE, SEO | Assigned site, drafts only where assigned | Draft access |
+| pages.edit | SA, AD, CE | Assigned drafts, no published mutation | Revision edit |
+| pages.publish | SA, AD | Approved revisions only, check embargo | Publish or rollback |
+| media.manage | SA, AD, CE | Authorized folders, respect private assets and usage | Upload, private access or deletion |
+| themes.manage | SA, AD | Assigned site, validated tokens | Activation or rollback |
+| menus.manage | SA, AD | Assigned site, approved links | Navigation revision |
+| settings.manage | SA, AD | Public configuration only, exclude credentials | Setting keys changed |
+| forms.manage | SA, AD | Definitions only, no submission data | Form version change |
+| leads.read | SA, SM, SP | Team scope for SM, assigned only for SP, minimize PII | Record access |
+| leads.assign | SA, SM | Team and permitted recipients only | Assignment change |
+| leads.update | SA, SM | Team pipeline fields only, protect consent | Status or priority change |
+| leads.export | SA | Blocked pending approved consent and export controls | Attempt and outcome |
+| notes.manage | SA, SM, SP | Team or assigned lead, author edits only, no medical records | Note access or change without content |
+| news.publish | SA, AD | Reviewed articles and ticker, protect embargo | Publication change |
+| campaigns.manage | SA, AD | Assigned approved copy, no executable payloads | Campaign state change |
+| seo.manage | SA, AD, SEO | Authorized resources only, approved canonical targets | Metadata change |
+| knowledge.approve | SA | Blocked pending knowledge governance | Attempt and outcome |
+| chatbot.manage | SA | Blocked pending budget and provider approval | Attempt and outcome |
 
 Log request ID, actor where known, outcome and resource reference only
 within the approved audit schema. No private values or raw diffs.
 
-## Batch B internal lifecycle
+## Historical Batch B internal lifecycle
 
 The factory checks the disposable runner flag, test mode, captured client,
 loopback, port 37017, exact database, direct connection, UUID replica and
@@ -175,7 +223,7 @@ registered in the application or OpenAPI. Keep login and these contracts
 closed pending RBAC, CSRF, MFA, deployment review and end-to-end security
 tests. Real provisioning and delivery need separate approvals.
 
-## Later steps and threats
+## Pre-integration requirements and threats
 
 - 4.9–4.12 require default-deny granular RBAC, origin checks and
   session-bound CSRF tokens for state changes including login protections.

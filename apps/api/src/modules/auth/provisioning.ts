@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 
 import { displayName, email, systemRoles } from "./auth.validation.js";
+import { disposableGuard } from "./disposable.js";
 import { AuditLog } from "./history.model.js";
 import { Role, User } from "./identity.model.js";
 import { hashPassword, passwordInput } from "./password.js";
@@ -16,22 +17,6 @@ const syntheticRequest = z.strictObject({
   authorization: z.literal("disposable-only"),
 });
 
-function verifyTarget(replica: string) {
-  const connection = mongoose.connection;
-  if (
-    process.env.NODE_ENV !== "test" ||
-    process.argv[2] !== "--disposable" ||
-    connection.host !== "127.0.0.1" ||
-    connection.port !== 37017 ||
-    connection.db?.databaseName !== "openmed_isolated" ||
-    !/^isolated-[a-f0-9-]{36}$/.test(replica) ||
-    connection.getClient().options.replicaSet !== replica ||
-    !connection.getClient().options.directConnection
-  ) {
-    throw new Error("Unapproved provisioning target");
-  }
-}
-
 /** Only the isolated runner may exercise disabled account preparation. */
 export async function prepareAdministrator(
   input: unknown,
@@ -40,19 +25,19 @@ export async function prepareAdministrator(
 ) {
   const parsed = syntheticRequest.safeParse(input);
   if (!parsed.success) throw new Error("Invalid provisioning request");
-  verifyTarget(replica);
-  checkOwnership();
+  const guard = disposableGuard(replica, checkOwnership);
   const request = parsed.data;
   if (request.activate)
     throw new Error("Activation pending permission approval");
   try {
     const passwordHash = await hashPassword(request.password);
     return await mongoose.connection.transaction(async (session) => {
-      checkOwnership();
-      verifyTarget(replica);
+      guard();
       const role = await Role.findOne({
         slug: request.role,
         isSystem: true,
+        disabledAt: null,
+        deletedAt: null,
         name: systemRoles[request.role],
       }).session(session);
       if (!role || role.permissionIds.length !== 0)

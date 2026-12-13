@@ -305,6 +305,20 @@ own trusted runner, verified artifact and exclusive port. Rework PID and
 filesystem checks before a Linux port. Single-member tests cannot prove
 failover, production authorization or representative performance.
 
+### Batch C disposable verification
+
+Run pnpm.cmd --filter api test:database separately from offline checks.
+MongoDB 8.0.40 verified 82 explicit and 41 automatic indexes. The 37 seed
+definitions still insert 30, preserve 30 on repeat and defer seven. A
+separate guarded fixture plan applies the six approved permission sets
+idempotently. Never run that plan on deployed infrastructure.
+
+Real replica tests passed for transactions, projection, reset and rotation
+races, CSRF, MFA replay, recovery consumption and concurrent administrative
+changes. TTL removal was observed after 51603 ms for sessions and 51604 ms
+for resets. Shutdown returned zero and removed owned storage. No Atlas
+access or OS-level egress isolation. These assertions are outside Vitest.
+
 ### Batch B disposable verification
 
 Run the same explicit test:database command separately from Vitest.

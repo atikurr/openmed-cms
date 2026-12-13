@@ -1,10 +1,48 @@
 # OpenMed CMS project progress
 
-## Phase 04 Batch B — local review
+## Phase 04 Batch C — isolated verification, pending review
+
+Batch B was pushed to main as f56451761cd7bd4658c48939444bbba67f38b0af.
+The tree was clean before Batch C. Keep Batch C unstaged for owner review.
+
+- 4.9 implements V2.0 explicit grants, live resolution, scoped resource
+  policies and transactional administrator changes in disposable fixtures.
+- 4.10 protects pre-session and session mutations with synchronizer tokens.
+- 4.11 implements TOTP enrollment, verification and one-use recovery.
+  Removal and administrative recovery remain disabled.
+- 4.12 local checks passed. See AUTHENTICATION_ARCHITECTURE.md for
+  the exact matrix, routes and trust boundaries. The main application
+  exposes no authentication endpoints. The isolated router is functional.
+
+Fresh checks passed for formatting, typecheck, lint, build, tests, coverage,
+23 regression checks, dedicated test typecheck and lint, and Git whitespace.
+Vitest passed 481 (430 unit, 51 HTTP), including 71 new cases.
+Disposable MongoDB assertions are separate. See DATABASE_OPERATIONS.md
+for concurrency, TTL, manifest and cleanup evidence.
+
+| Offline metric | Batch B | Batch C |
+| --- | ---: | ---: |
+| Statements | 80.73% | 91.99% |
+| Branches | 79.60% | 87.38% |
+| Functions | 82.26% | 94.00% |
+| Lines | 82.22% | 94.30% |
+
+Line coverage reached 100% for auth.audit, session.service and reset.service,
+94.11% for session.repository and 95.23% for provisioning. Offline gaps
+include invalid internal IDs, session capacity during MFA, some account
+denials, conflicting preexisting grants and the interactive TTY prompt.
+
+Proposed boundary for owner approval: accept local security integration
+separately from activation. Require managed MFA keys, reviewed recovery,
+approved provisioning targets, email delivery, shared limits and CSRF
+state, browser HTTPS and proxy checks before operational rollout.
+No real administrator, Atlas access or Phase 05 work is authorized.
+
+## Phase 04 Batch B — finalized
 
 Batch A was committed and pushed as b28d2d66c4ae8ef8ef0f3ac61898edc15b89f67b.
 Local and remote main matched and the tree was clean before Batch B.
-Keep Batch B unstaged until owner approval. Do not start Batch C.
+The following evidence records the pre-integration baseline.
 
 - 4.5 has a disposable-only session service, five-session limit, rotation,
   ownership, 30-minute idle and 12-hour absolute expiry. Real MFA is absent.

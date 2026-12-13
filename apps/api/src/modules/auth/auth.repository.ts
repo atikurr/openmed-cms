@@ -11,6 +11,7 @@ export async function lookupCredential(email: string) {
   return {
     id: account._id,
     hash: account.passwordHash,
+    version: account.credentialVersion,
     active:
       account.status === "active" &&
       Boolean(account.emailVerifiedAt) &&

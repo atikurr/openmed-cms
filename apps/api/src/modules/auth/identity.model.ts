@@ -60,6 +60,8 @@ userSchema.plugin(protectReads, ["passwordHash", "credentialVersion"]);
 
 const roleSchema = new Schema(
   {
+    disabledAt: Date,
+    deletedAt: Date,
     name: {
       type: String,
       required: true,

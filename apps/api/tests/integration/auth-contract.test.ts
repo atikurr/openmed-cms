@@ -51,6 +51,7 @@ describe("Unpublished login contract", () => {
       id,
       hash: await hashPassword(input.password),
       active: true,
+      version: 1,
     };
     const cases = [
       { account: null, verified: false },

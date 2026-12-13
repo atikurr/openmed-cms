@@ -1156,6 +1156,13 @@ Batch A. The password stage cannot authenticate an HTTP client. The
 real API and OpenAPI retain their existing routes. Keep administrator
 creation private, activation blocked and authorization default-deny.
 
+Batch C integrates the approved V2.0 authorization matrix, browser-bound
+CSRF and mandatory MFA in the isolated harness only. See
+[Authentication architecture](AUTHENTICATION_ARCHITECTURE.md) for contracts.
+Keep the application router and operational OpenAPI unchanged until real
+activation is reviewed. Prefer same-origin HTTPS, exact credentialed CORS,
+host-only Secure HttpOnly Lax cookies and explicitly trusted proxies.
+
 Batch B keeps server-side revocable credentials. Only the disposable
 runner can build the synthetic lifecycle services. No new HTTP or
 OpenAPI path is registered. Prefer HTTPS on one origin, retain exact
