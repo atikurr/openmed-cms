@@ -1,4 +1,5 @@
 import "../environment.js";
+import { simulateConnected } from "../database-fixture.js";
 import { mock } from "node:test";
 import mongoose from "mongoose";
 import app from "../../src/app.js";
@@ -18,9 +19,10 @@ mock.method(app, "listen", () => {
   server.once("close", () => { closed = true; });
   return server;
 });
-mock.method(mongoose, "connect", async () => mongoose);
+mock.method(mongoose, "connect", async () => simulateConnected(mongoose));
 const disconnect = mongoose.disconnect.bind(mongoose);
 mock.method(mongoose, "disconnect", async () => {
+  Reflect.deleteProperty(mongoose, "connection");
   await disconnect();
   process.send?.({ closed, disconnected: mongoose.connection.readyState === 0 });
   process.disconnect();

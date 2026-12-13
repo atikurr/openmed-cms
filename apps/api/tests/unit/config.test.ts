@@ -4,7 +4,7 @@ import { env, envSchema } from "../../src/config/env.js";
 import { securityConfig } from "../../src/config/security.js";
 import { loggerOptions } from "../../src/config/logger.js";
 
-const settings = { MONGODB_URI: "mongodb://127.0.0.1:1/synthetic" };
+const settings = { MONGODB_URI: "mongodb://127.0.0.1:1" };
 
 it.each([
   { CLIENT_URL: "invalid" }, { CLIENT_URL: "https://example.test/path" },
@@ -19,7 +19,8 @@ it("selects secure environment defaults", () => {
   expect(env.NODE_ENV).toBe("test");
   expect(env.API_DOCS_ENABLED).toBe(false);
   expect(envSchema.parse(settings).API_DOCS_ENABLED).toBe(true);
-  expect(envSchema.parse({ ...settings, NODE_ENV: "production", CLIENT_URL: "https://example.test" })
+  expect(envSchema.parse({ ...settings, MONGODB_DB_NAME: "openmed_cms_production",
+    NODE_ENV: "production", CLIENT_URL: "https://example.test" })
     .API_DOCS_ENABLED).toBe(false);
   expect(securityConfig.proxy.trustProxy).toBe(false);
   expect(securityConfig.cors.allowedOrigins).toEqual(["https://example.test"]);

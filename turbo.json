@@ -30,6 +30,19 @@
         "NEXT_PUBLIC_API_URL"
       ]
     },
+    "api#dev": {
+      "cache": false,
+      "persistent": true,
+      "env": ["NODE_ENV", "PORT", "LOG_LEVEL", "API_DOCS_ENABLED", "CLIENT_URL"],
+      "passThroughEnv": [
+        "MONGODB_URI",
+        "MONGODB_DB_NAME",
+        "MONGODB_MAX_POOL_SIZE",
+        "MONGODB_MIN_POOL_SIZE",
+        "MONGODB_SERVER_SELECTION_TIMEOUT_MS",
+        "MONGODB_CONNECT_TIMEOUT_MS"
+      ]
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []

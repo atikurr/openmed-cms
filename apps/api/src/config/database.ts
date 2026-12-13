@@ -4,41 +4,49 @@ import mongoose from "mongoose";
 
 import { env } from "./env.js";
 
-// Establish MongoDB connection
+// Recheck the active handle on every readiness request, including after reconnects.
+export const isDatabaseConnected = (): boolean => {
+  const connection = mongoose.connection;
+  return connection.readyState === 1 &&
+    connection.name === env.MONGODB_DB_NAME &&
+    connection.db?.databaseName === env.MONGODB_DB_NAME;
+};
+
 export const connectDatabase = async (): Promise<void> => {
   try {
     mongoose.set("strictQuery", true);
 
+    const production = env.NODE_ENV === "production";
     await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10_000,
-      connectTimeoutMS: 10_000,
-
-      maxPoolSize: 10,
-      minPoolSize: 0,
-
-      autoIndex: env.NODE_ENV !== "production",
-      autoCreate: env.NODE_ENV !== "production",
+      dbName: env.MONGODB_DB_NAME,
+      serverSelectionTimeoutMS: env.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
+      connectTimeoutMS: env.MONGODB_CONNECT_TIMEOUT_MS,
+      maxPoolSize: env.MONGODB_MAX_POOL_SIZE,
+      minPoolSize: env.MONGODB_MIN_POOL_SIZE,
+      ...(production ? { tls: true } : {}),
+      autoIndex: env.NODE_ENV === "development",
+      autoCreate: env.NODE_ENV === "development",
     });
 
+    if (!isDatabaseConnected()) {
+      await mongoose.disconnect();
+      throw new Error("Database identity verification failed");
+    }
     logger.info("Database connected");
-  } catch (error: unknown) {
-    logger.error({ err: error }, "Database connection failed");
-
-    // Preserve the original error
-    throw new Error("Database connection failed", {
-      cause: error,
-    });
+  } catch {
+    const failure = new Error("Database connection failed");
+    logger.error({ err: failure }, "Database connection failed");
+    throw failure;
   }
 };
 
 // Close MongoDB connection
 export const disconnectDatabase = async (): Promise<void> => {
-  await mongoose.disconnect();
+  try {
+    await mongoose.disconnect();
+  } catch {
+    throw new Error("Database disconnection failed");
+  }
 
   logger.info("Database disconnected");
-};
-
-// Check MongoDB connection state
-export const isDatabaseConnected = (): boolean => {
-  return mongoose.connection.readyState === 1;
 };

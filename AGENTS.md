@@ -9,6 +9,7 @@ WhatsApp, chatbot settings and SEO. Plan /wp-admin as a redirect to
 ## Before changing files
 
 - Read [architecture](docs/ARCHITECTURE.md), [roadmap](docs/MASTER_ROADMAP.md),
+  [database architecture](docs/DATABASE_ARCHITECTURE.md),
   [progress](docs/PROJECT_PROGRESS.md) and [handover](docs/CHAT_HANDOVER.md).
   Inspect Git status and history, relevant source, package and workspace
   configuration, and apps/api/scripts/security-regression.ts. Follow scoped
@@ -46,6 +47,30 @@ WhatsApp, chatbot settings and SEO. Plan /wp-admin as a redirect to
   Exclude medical diagnosis and treatment advice.
 - Require explicit approval for destructive database operations and production
   deployments. Never rewrite Git history or force-push.
+
+## Permanent database safety policy
+
+These requirements apply in every future phase, including maintenance.
+
+1. Isolate development, automated testing, staging and production databases.
+2. Use separate production Atlas infrastructure and credentials, restricted network access and least privilege.
+3. A matching database name cannot prove infrastructure isolation. Verify the authorized deployment before live access. Stop on ambiguity.
+4. Automated tests must never connect to production, even in production-mode simulations.
+5. Use only synthetic, non-sensitive test fixtures.
+6. Live CRUD verification requires explicit, scope-specific approval and is permitted only on authorized development infrastructure. Never reuse past approval.
+7. Limit production database testing to explicitly approved, non-destructive health and monitoring operations.
+8. Never run test seeds, temporary CRUD checks, destructive commands or test cleanup against production.
+9. Disable automatic collection creation and automatic index creation in production.
+10. Require reviewed changes, verified backups, a recovery plan and explicit approval before production migrations.
+11. Keep database credentials out of frontend code, Git history, logs, API responses and test reports.
+12. Never weaken TLS certificate or hostname validation.
+13. Use separate production application and migration identities with distinct permissions.
+14. Verify production backups and a successful restore into an isolated environment before launch.
+15. Preserve these rules in future phases, handovers, automation and deployment procedures.
+
+For live read-only checks use a separate process. Disable autoCreate and
+autoIndex before opening the connection and prevent model initialization.
+Keep AGENTS.md and docs/DATABASE_ARCHITECTURE.md consistent.
 
 ## Each approved step
 

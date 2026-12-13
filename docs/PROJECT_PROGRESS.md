@@ -2,9 +2,8 @@
 
 ## Baseline on 2026-12-13
 
-The Phase 02 completion commit follows `8f2281f` and is titled
-`test(api): establish backend foundation testing and coverage`.
-Use Git history for its SHA.
+Phase 03 has **1 of 8 steps complete**. The Step 3.1 completion commit
+follows `8b3d5fa` and is titled `feat(api): validate MongoDB configuration and database identity`.
 
 Counting core environment setup as agreed, **3 of 23 phase milestones**
 have been reached. Phase 02 is **complete (10/10)**. Counts measure milestones,
@@ -26,8 +25,51 @@ not engineering effort. Phase 01 still has open documentation and audit work.
 | 2.8 | Structured logging and sensitive field exclusion | 67155f2 |
 | 2.9 | OpenAPI 3.0.4 and local Swagger UI | 8f2281f |
 | 2.10 | Backend foundation testing, coverage and Postman | Phase 02 completion commit and checks below |
+| 3.1 | Database configuration and identity | Automated checks and separately approved read-only Atlas verification |
 
 ## Verification record
+
+### Step 3.1 local checks on 2026-12-13
+
+The database configuration now validates explicit production identity,
+URI consistency, environment tags, TLS, pool sizes and timeouts. Startup
+and readiness check both active handle names. No new dependencies or
+business models were added. See [database architecture](DATABASE_ARCHITECTURE.md).
+
+- Typecheck, lint and build passed for 2/2 apps, with the web cache reused
+  on the final run. Dedicated test typecheck and lint passed separately.
+- Vitest passed 116/116 across nine files, including 96 unit tests and
+  20 integration tests. Coverage reran all 116 successfully. Regression
+  results were security 14/14, logging 3/3 groups and OpenAPI 6/6 scenarios.
+- Turbo dev dry-run scoped the six database pass-through keys to api#dev.
+  Existing development settings passed offline parsing without connecting.
+  Git whitespace and environment tracking checks passed.
+- Automated database connections and identity changes were simulated.
+  Final review reran all 116 Vitest tests and the three regression suites
+  successfully. Coverage below comes from the earlier Step 3.1 coverage run.
+
+| V8 metric | Phase 02 | Step 3.1 | Change in percentage points |
+|---|---:|---:|---:|
+| Statements | 79.82% | 84.30% (333/395) | +4.48 |
+| Branches | 80.37% | 83.94% (230/274) | +3.57 |
+| Functions | 74.24% | 78.57% (55/70) | +4.33 |
+| Lines | 80.48% | 84.53% (317/375) | +4.05 |
+
+### Step 3.1 live read-only final verification on 2026-12-13
+
+The owner authorized the existing development target only. An isolated
+process checked the approved development configuration, TLS and URI path,
+then used the compiled application connection functions with process-only
+overrides for autoCreate=false and autoIndex=false. Both flags were
+verified before connecting and on the active connection. Zero models
+were registered and the process blocked model registration.
+
+The Mongoose and driver names matched openmed_cms. Ping succeeded.
+The actual readiness route returned HTTP 200 while connected and HTTP 503
+after safe disconnect. Final Mongoose state was 0. No business documents
+were accessed, no collections or indexes were created and no migrations,
+seeds or Atlas administrative changes were performed. No production target
+was tested. Deployment isolation and restore verification remain separate.
 
 ### Step 2.10 local review on 2026-12-13
 
@@ -150,7 +192,8 @@ covered paths only. Application checks were not rerun during documentation setup
 - Step 1.8 has evidence for template tracking, initial commit and prior push.
   Final workspace cleanup verification, remaining documentation, final secret
   exclusion audit and repository privacy verification remain open.
-- Phase 03 is planning only until architecture approval. Production database
-  configuration, restore drills, retention and operational testing remain open.
+- Step 3.2 has not started. The owner supplied the 21 exact block labels
+  recorded in DATABASE_ARCHITECTURE.md. Production
+  infrastructure, restore drills, retention and operational testing remain open.
 - Follow [the roadmap](MASTER_ROADMAP.md) for phases 03–21 including 13A.
   See [handover](CHAT_HANDOVER.md) for deferred work and decisions.

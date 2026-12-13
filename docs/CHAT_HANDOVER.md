@@ -5,12 +5,21 @@
 Open `C:\Projects\openmed-cms` on Windows. Repository
 [atikurr/openmed-cms](https://github.com/atikurr/openmed-cms.git).
 Read [AGENTS.md](../AGENTS.md) and [progress](PROJECT_PROGRESS.md).
-Check Git status and history. The Phase 02 completion commit follows
-`8f2281f` and is titled `test(api): establish backend foundation testing and coverage`.
+Check Git status and history. The Step 3.1 commit follows `8b3d5fa`
+and is titled `feat(api): validate MongoDB configuration and database identity`.
 
-Phase 02 is complete (10/10). Phase 03 database architecture is at the
-proposal stage. Wait for architecture approval before implementing models,
-indexes, seeds or configuration changes.
+Phase 02 is accepted (10/10). Read [the corrected Phase 03 plan](DATABASE_ARCHITECTURE.md).
+Step 3.1 is complete (1/8). All 116 Vitest tests and three regression
+suites passed on final review. Step 3.2 requires separate authorization.
+The exact 21 approved block labels are in DATABASE_ARCHITECTURE.md.
+No block or business model has been implemented.
+
+The isolated Step 3.1 development preflight verified identity, TLS, ping,
+readiness 200, disconnect and readiness 503. Both automatic creation flags
+were forced off in that process. Normal development startup enables them.
+No live approval carries forward. Follow the permanent rules in AGENTS.md
+and DATABASE_ARCHITECTURE.md. Production infrastructure, application and
+migration permissions, network controls and restore evidence remain pending.
 
 ## Architecture and current behavior
 
@@ -57,7 +66,7 @@ pnpm.cmd exec tsx scripts/openapi-regression.ts
 The logging script runs isolated subprocesses with synthetic input and mocks
 database calls. See the progress record for results and verification limits.
 
-## Step 2.10 handover
+## Historical Step 2.10 verification
 
 See architecture sections 23.1 and 23.2 for commands and Postman setup.
 The 55 Vitest tests, all three regression suites, Newman run and static
@@ -76,7 +85,7 @@ reuse that one-time write approval or include the collection in seed scripts.
 
 - Real deployment signal handling, active-request draining and shutdown
   with a live database. Keep production documentation off until protected.
-- Environment-specific database identity, production privileges, backup
+- Production infrastructure isolation, production privileges, backup
   and restore drills, retention, distributed rate limiting, production
   reverse proxy, HTTPS and deployment security.
 - Remaining documentation and audits in [the roadmap](MASTER_ROADMAP.md),

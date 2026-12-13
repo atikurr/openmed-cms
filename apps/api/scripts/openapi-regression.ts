@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { assertRecord } from "../tests/assert-record.js";
+import { databaseFixture } from "../tests/database-fixture.js";
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
@@ -108,7 +109,7 @@ if (process.argv[2]) {
         env: { ...process.env, NODE_ENV: mode, API_DOCS_ENABLED: flag,
           DOTENV_CONFIG_PATH: script + ".missing", LOG_LEVEL: "info",
           PORT: "5000", CLIENT_URL: "https://example.test",
-          MONGODB_URI: "mongodb://127.0.0.1/" + marker },
+          ...databaseFixture(mode, marker) },
       });
     if (result.error) throw result.error;
     assert.ok(!(result.stdout + result.stderr).includes(marker));

@@ -1,5 +1,6 @@
 import request from "supertest";
 import { expect, it, vi } from "vitest";
+import { databaseFixture } from "../database-fixture.js";
 
 it.each([
   ["development", 200],
@@ -7,6 +8,9 @@ it.each([
 ] as const)("uses %s documentation defaults and keeps global CSP", async (mode, status) => {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", mode);
+  for (const [key, value] of Object.entries(databaseFixture(mode))) {
+    vi.stubEnv(key, value);
+  }
   const { default: app } = await import("../../src/app.js");
   const api = request(app);
   await api.get("/api/v1/docs").expect(status)

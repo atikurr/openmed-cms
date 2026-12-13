@@ -234,7 +234,8 @@ Establish a maintainable and secure backend architecture.
 
 Phase 02 completed on 2026-12-13. Automated checks and the separately
 authorized live development database verification are recorded in
-PROJECT_PROGRESS.md. Phase 03 implementation awaits architecture approval.
+PROJECT_PROGRESS.md. Phase 03 architecture is approved in principle with
+corrections in DATABASE_ARCHITECTURE.md.
 
 ## Deliverables
 
@@ -263,7 +264,7 @@ Design and implement the MongoDB data architecture.
 
 ## Development Steps
 
-- [ ] 3.1 MongoDB Atlas setup
+- [x] 3.1 MongoDB Atlas and database configuration
 - [ ] 3.2 Authentication models
 - [ ] 3.3 Content models
 - [ ] 3.4 Appearance models
@@ -1114,7 +1115,7 @@ dependencies earlier.
 | 00 | Project Analysis | Approved |
 | 01 | Development Environment | In Progress |
 | 02 | Backend Foundation | Completed |
-| 03 | Database Architecture | Pending |
+| 03 | Database Architecture | In progress, 1/8 complete |
 | 04 | Authentication and Authorization | Pending |
 | 05 | Administration Dashboard | Pending |
 | 06 | CMS Content Management | Pending |
@@ -1208,6 +1209,7 @@ until the required confirmation is received.
 | File | Purpose |
 |---|---|
 | ARCHITECTURE.md | Approved technical architecture |
+| DATABASE_ARCHITECTURE.md | Phase 03 design, configuration contract and approval boundaries |
 | MASTER_ROADMAP.md | Development roadmap |
 | WEBSITE_INVENTORY.md | Website pages and content |
 | SOFTWARE_REQUIREMENTS.md | Functional and non-functional requirements |

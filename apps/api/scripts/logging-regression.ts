@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { request, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
 import { mock } from "node:test";
+import { databaseFixture, simulateConnected } from "../tests/database-fixture.js";
 
 const marker = "SYNTHETIC_PRIVATE_937";
 const scenario = process.argv[2];
@@ -24,9 +25,11 @@ async function probe() {
     const { default: mongoose } = await import("mongoose");
     mock.method(mongoose, "connect", async () => {
       if (scenario === "failure") throw err;
-      return mongoose;
+      return simulateConnected(mongoose);
     });
-    mock.method(mongoose, "disconnect", async () => {});
+    mock.method(mongoose, "disconnect", async () => {
+      Reflect.deleteProperty(mongoose, "connection");
+    });
     const listen = app.listen.bind(app);
     let server: Server | undefined;
     mock.method(app, "listen", () => {
@@ -85,7 +88,7 @@ function run(mode: string, name = "basic", level?: string, expected = 0) {
   const env = { ...process.env, NODE_ENV: mode, LOG_LEVEL: level,
     DOTENV_CONFIG_PATH: fileURLToPath(import.meta.url) + ".missing",
     CLIENT_URL: "https://example.test", PORT: "5000",
-    MONGODB_URI: "mongodb://user:" + marker + "@127.0.0.1/test" };
+    ...databaseFixture(mode, marker) };
   const result = spawnSync(process.execPath,
     ["--import", "tsx", fileURLToPath(import.meta.url), name],
     { env, encoding: "utf8", timeout: 20000 });

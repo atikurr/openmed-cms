@@ -506,12 +506,22 @@ are disabled. Keep future private operations out of the public document.
 
 ## 10. Database Architecture
 
+The [Phase 03 database plan](DATABASE_ARCHITECTURE.md) records the corrected
+business requirements, validation boundaries and implementation status.
+Step 3.1 configuration is complete. The permanent database safety rules in
+AGENTS.md and DATABASE_ARCHITECTURE.md apply to all phases.
+
 ### 10.1 Database Technology
 
 - MongoDB
 - Mongoose ODM
 - Development database: openmed_cms
 - Separate development and production environments
+- Separate production Atlas infrastructure and credentials are mandatory.
+  Name checks alone cannot verify deployment separation.
+- Production requires an explicit MONGODB_DB_NAME, verified TLS and
+  explicit collection and index management. Readiness checks the active
+  Mongoose name and driver handle against the validated database selection.
 
 ### 10.2 Planned Collections
 
@@ -626,6 +636,9 @@ The CMS will separate draft content from published content.
 
 The page builder will use structured, validated blocks
 registered in an approved component registry.
+Preserve all 21 approved types in the [owner's catalog](DATABASE_ARCHITECTURE.md#approved-page-builder-catalog).
+Published revisions are
+immutable. Edit independent drafts and restore history into a new draft.
 
 Planned capabilities include:
 
@@ -1062,6 +1075,8 @@ Implemented and previously verified:
 - Turborepo task execution
 - Versioned health and readiness endpoints
 - MongoDB connection lifecycle via Mongoose
+- Step 3.1 identity, TLS and pool validation with separate read-only
+  development verification of ping, readiness and disconnection
 - Phase 02 backend foundation, including Vitest, Supertest and Postman checks
 - Owner-confirmed development Atlas target: ping, live readiness, one-record
   CRUD, cleanup and disconnection verified. The isolated verification
@@ -1085,8 +1100,8 @@ Pending or requiring final verification:
 - Final repository secret audit
 - Repository privacy configuration
 - Comprehensive automated test suites
-- Explicit environment-specific database identity checks, production least
-  privilege, network isolation, retention, backups and restore drills
+- Production deployment identity and credential separation, least privilege,
+  network isolation, retention, backups and restore drills
 - Distributed rate limiting, trusted proxy topology, HTTPS and real
   deployment shutdown with active requests and a live database
 - Authentication and authorization
