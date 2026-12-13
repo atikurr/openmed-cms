@@ -5,11 +5,12 @@
 Open `C:\Projects\openmed-cms` on Windows. Repository
 [atikurr/openmed-cms](https://github.com/atikurr/openmed-cms.git).
 Read [AGENTS.md](../AGENTS.md) and [progress](PROJECT_PROGRESS.md).
-Check Git status and history against documentation commit `86fb51b` pushed
-to main after `c4a8ec3`. Preserve local Step 2.8 changes.
+Check Git status and history against logging commit `67155f2` pushed to
+main. Preserve local Step 2.9 changes.
 
-Phase 02 is complete through 2.8 (8/10). Wait for approval before committing
-or pushing Step 2.8. Step 2.9 Swagger/OpenAPI needs separate authorization.
+Phase 02 is complete through 2.9 (9/10). Wait for approval before committing
+or pushing Step 2.9. Step 2.10 Postman and broader backend foundation testing
+requires separate authorization.
 
 ## Architecture and current behavior
 
@@ -38,11 +39,19 @@ src/constants/logger.constants.ts. See architecture section 8.3 for LOG_LEVEL,
 output formats and privacy rules. New routes default to unclassified.
 Never log raw errors, URLs, headers, payloads or credentials.
 
-From apps/api run both regression commands after relevant changes
+## Documentation and regression checks
+
+With the development API listening on its default port, open
+http://127.0.0.1:5000/api/v1/docs or http://127.0.0.1:5000/api/v1/openapi.json.
+See architecture section 9.6 for API_DOCS_ENABLED and CSP behavior. Update
+src/config/openapi.ts alongside approved changes to published contracts.
+
+From apps/api run the regression commands after relevant changes
 
 ```powershell
 pnpm.cmd exec tsx scripts/security-regression.ts
 pnpm.cmd exec tsx scripts/logging-regression.ts
+pnpm.cmd exec tsx scripts/openapi-regression.ts
 ```
 
 The logging script runs isolated subprocesses with synthetic input and mocks
@@ -55,8 +64,8 @@ database calls. See the progress record for results and verification limits.
   maximum-page edge case.
 - Database CRUD permission verification and environment-specific database
   configuration. Redis-backed distributed rate limiting, production reverse
-  proxy, HTTPS, deployment security and route-specific CSP for Swagger.
+  proxy, HTTPS and deployment security.
 - Remaining documentation and audits in [the roadmap](MASTER_ROADMAP.md),
   reference rendering and official business content verification.
 - Hosting, domain, AI provider and budget require decisions. Keep these
-  outside the logging step.
+  outside the documentation step.

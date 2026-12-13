@@ -476,6 +476,32 @@ filtering, and sorting.
 
 Pagination limits must be bounded.
 
+### 9.6 API documentation
+
+The OpenAPI 3.0.4 document in apps/api/src/config/openapi.ts describes
+API v1. Only GET /api/v1/health and GET /api/v1/health/ready are published.
+The reusable schemas cover success, error, validation issues, pagination
+and both status payloads. All documented responses include X-Request-ID.
+
+| GET path | Purpose |
+|---|---|
+| /api/v1/docs | Read-only Swagger UI |
+| /api/v1/openapi.json | Machine-readable specification |
+
+API_DOCS_ENABLED accepts only true or false. Omit it to enable docs in
+development and disable them in test and production. Explicitly enabling
+docs exposes them to callers who can reach the API. No login is implemented.
+Disabled routes and assets return the standard 404 for ordinary GETs.
+Keep API_DOCS_ENABLED=false in production deployment templates until
+documentation access controls have been implemented and verified.
+
+All documentation requests pass through the existing security stack.
+Only the HTML response replaces the deny-all API CSP with a policy allowing
+same-origin scripts, CSS and connections, plus local and data images.
+The router serves two fixed distribution files and a local initializer.
+Remote validation, URL configuration overrides and interactive submissions
+are disabled. Keep future private operations out of the public document.
+
 ## 10. Database Architecture
 
 ### 10.1 Database Technology
@@ -1001,6 +1027,7 @@ Implemented and previously verified:
 - Request IDs, Helmet, CORS, rate limits, request validation and JSON controls
 - API security regression script with 14 previously passing cases
 - Pino lifecycle and HTTP logging with isolated logging regression tests
+- Versioned OpenAPI JSON, local Swagger UI and documentation regression tests
 - Frontend and backend lint checks
 - Frontend and backend production builds
 - Git remote configuration

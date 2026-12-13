@@ -229,7 +229,7 @@ Establish a maintainable and secure backend architecture.
 - [x] 2.6 Centralized error handling
 - [x] 2.7 Security middleware
 - [x] 2.8 Structured logging (Pino)
-- [ ] 2.9 Swagger / OpenAPI documentation
+- [x] 2.9 Swagger / OpenAPI documentation
 - [ ] 2.10 Postman testing and broader backend foundation testing
 
 ## Deliverables

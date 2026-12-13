@@ -25,6 +25,7 @@
         "NODE_ENV",
         "PORT",
         "LOG_LEVEL",
+        "API_DOCS_ENABLED",
         "CLIENT_URL",
         "NEXT_PUBLIC_API_URL"
       ]

@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from "./api.constants.js";
+import { API_ENDPOINTS, API_PREFIX, DOC_PATHS } from "./api.constants.js";
 
 export const LOG_LEVELS = [
   "trace", "debug", "info", "warn", "error", "fatal", "silent",
@@ -7,6 +7,7 @@ export const LOG_LEVELS = [
 export const LOG_ROUTES = new Set<string>([
   API_ENDPOINTS.HEALTH,
   API_ENDPOINTS.READINESS,
+  ...Object.values(DOC_PATHS).map((path) => API_PREFIX + path),
 ]);
 
 export const LOG_MESSAGES = new Set([

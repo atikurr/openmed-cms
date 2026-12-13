@@ -33,6 +33,7 @@ const envSchema = z
       .default("development"),
 
     LOG_LEVEL: z.enum(LOG_LEVELS).optional(),
+    API_DOCS_ENABLED: z.enum(["true", "false"]).optional(),
 
     PORT: z.coerce
       .number()
@@ -95,4 +96,9 @@ if (!result.success) {
 // EXPORT VALIDATED ENVIRONMENT
 // ==========================================
 
-export const env = result.data;
+export const env = {
+  ...result.data,
+  API_DOCS_ENABLED: result.data.API_DOCS_ENABLED === undefined
+    ? result.data.NODE_ENV === "development"
+    : result.data.API_DOCS_ENABLED === "true",
+};

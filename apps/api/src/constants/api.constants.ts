@@ -30,5 +30,13 @@ export const API_ENDPOINTS = {
   READINESS: `${API_PREFIX}${API_NAMESPACES.HEALTH}/ready`,
 } as const;
 
+export const DOC_PATHS = {
+  UI: "/docs",
+  SPEC: "/openapi.json",
+  CSS: "/docs/swagger-ui.css",
+  BUNDLE: "/docs/swagger-ui-bundle.js",
+  INIT: "/docs/init.js",
+} as const;
+
 export type ApiNamespace =
   (typeof API_NAMESPACES)[keyof typeof API_NAMESPACES];

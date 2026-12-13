@@ -2,11 +2,12 @@
 
 ## Baseline on 2026-12-13
 
-Documentation commit `86fb51b` was pushed to origin/main after the security
-baseline `c4a8ec3`. Step 2.8 is verified locally and awaits Git approval.
+Step 2.8 commit `67155f2` followed documentation commit `86fb51b`.
+The remote main branch, local tracking reference and HEAD matched and
+the working tree was clean before Step 2.9. Step 2.9 awaits Git approval.
 
 The project owner counts **2 of 23 phases** through core environment setup.
-Phase 02 has **8 of 10 steps complete (80%)**. Counts measure milestones,
+Phase 02 has **9 of 10 steps complete (90%)**. Counts measure milestones,
 not engineering effort. Phase 01 still has open documentation and audit work.
 
 ## Completed work and evidence
@@ -22,9 +23,28 @@ not engineering effort. Phase 01 still has open documentation and audit work.
 | 2.5 | Standard responses and pagination | 579fcee |
 | 2.6 | Centralized error handling and safe responses | bc72df4 |
 | 2.7 | Security middleware and regression script | c4a8ec3 |
-| 2.8 | Structured logging and sensitive field exclusion | Local implementation and regression results below |
+| 2.8 | Structured logging and sensitive field exclusion | 67155f2 |
+| 2.9 | OpenAPI 3.0.4 and local Swagger UI | Local checks below |
 
 ## Verification record
+
+### Step 2.9 local checks on 2026-12-13
+
+- Pinned swagger-ui-dist 5.36.0 (Apache-2.0), openapi-types 12.1.3 and
+  @apidevtools/swagger-parser 12.1.0 (both MIT, development only).
+  Parser 13.1.0 requires Node >=22.19.0. Version 12.1.0 preserves the
+  project's Node 22.0 floor. Engine-strict installation used Node 22.23.3
+  with install scripts and Scarf analytics disabled.
+- Monorepo typecheck, lint and build passed 2/2 each. The final run reused
+  successful web cache entries. Security passed 14/14 and logging 3/3 groups.
+- OpenAPI passed 6/6 environment cases including local specification
+  validation, CSP separation, asset availability, disabled defaults,
+  invalid setting rejection and log labels. The script also passed
+  standalone TypeScript and ESLint. Headless Edge rendered both GET operations.
+- Loopback servers used synthetic settings. Readiness returned 503 without
+  a database. The connected 200 schema follows the controller, with no live
+  Atlas or deployed production verification. Git whitespace and environment
+  tracking checks passed.
 
 ### Step 2.8 local checks on 2026-12-13
 
@@ -62,8 +82,7 @@ covered paths only. Application checks were not rerun during documentation setup
 - Step 1.8 has evidence for template tracking, initial commit and prior push.
   Final workspace cleanup verification, remaining documentation, final secret
   exclusion audit and repository privacy verification remain open.
-- Obtain approval before committing and pushing Step 2.8.
-- 2.9 Swagger/OpenAPI documentation and 2.10 Postman testing and broader
-  backend foundation testing remain pending.
+- Obtain approval before committing and pushing Step 2.9.
+- 2.10 Postman testing and broader backend foundation testing remain pending.
 - Follow [the roadmap](MASTER_ROADMAP.md) for phases 03–21 including 13A.
   See [handover](CHAT_HANDOVER.md) for deferred work and decisions.
