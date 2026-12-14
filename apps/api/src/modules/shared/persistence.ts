@@ -59,7 +59,7 @@ export const normalize = { type: String, lowercase: true, trim: true };
 
 // Structured BSON values keep discriminated shapes without casting away unknown keys.
 // Validate both individual values and the complete record before every document save.
-function isPlainData(value: unknown, depth = 0): boolean {
+export function isPlainData(value: unknown, depth = 0): boolean {
   if (depth > 16) return false;
   if (typeof value !== "object" || value === null) {
     return (

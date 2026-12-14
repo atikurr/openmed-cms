@@ -1,6 +1,5 @@
 import express from "express";
 
-import { API_NAMESPACES } from "./constants/api.constants.js";
 import { APP_CONSTANTS } from "./constants/app.constants.js";
 
 import { loggerMiddleware } from "./middlewares/logger.middleware.js";
@@ -46,8 +45,7 @@ function createApplication(localAuth?: express.Router): Application {
     }),
   );
 
-  if (localAuth)
-    app.use(APP_CONSTANTS.API_PREFIX + API_NAMESPACES.AUTH, localAuth);
+  if (localAuth) app.use(APP_CONSTANTS.API_PREFIX, localAuth);
   app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 
   app.use(notFoundMiddleware);

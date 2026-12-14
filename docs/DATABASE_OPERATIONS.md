@@ -1,5 +1,15 @@
 # Database inventory and operations
 
+## Phase 06 browser verification
+
+Use pnpm.cmd --filter api test:pages for the targeted lifecycle.
+The full test:full-stack command runs authentication and Pages sequentially
+in independently owned disposable replicas with distinct browser profiles.
+This keeps the expanded scenarios within the existing request budget.
+Neither rate limits nor ownership checks change. Keep ports 3000, 5000
+and 37017 exclusive until each runner confirms cleanup. Use test:database
+separately for actual rollback, concurrency and projection assertions.
+
 This review snapshot covers 41 model declarations and 82 explicit indexes.
 The authoritative definitions are Mongoose schemas. Inspect indexManifest
 in apps/api/src/database/registry.ts after schema changes. No live state

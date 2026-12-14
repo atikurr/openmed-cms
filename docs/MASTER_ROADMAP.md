@@ -381,6 +381,10 @@ Profile editing, production activation and live data integrations remain pending
 
 # Phase 06 — CMS Content Management
 
+Batch A (6.1–6.4) is local and pending owner review. See
+[CMS content](CMS_CONTENT_ARCHITECTURE.md) for verification and limits.
+Deletion, duplication and archival remain unavailable pending policy.
+
 Priority: P1
 
 Objective:

@@ -1,6 +1,18 @@
 # OpenMed CMS handover
 
-## Resume here
+## Current checkpoint | Phase 06 Batch A
+
+Phase 05 synchronized at 63ebccfcdd22d60b02b204f0e0449b7abd33f36a.
+Pages work remains unstaged. Read [CMS content](CMS_CONTENT_ARCHITECTURE.md)
+and the current verification record before continuing. Keep Step 6.5 and
+all later work pending authorization. Preserve all operational restrictions
+from the Phase 05 handover below.
+
+The local mandatory suite passed. Preserve the real GET readiness gate,
+the independent Pages runner and existing authentication assertions.
+Wait for owner review before staging work or starting the next batch.
+
+## Phase 05 checkpoint
 
 Phase 05 is technically accepted in isolation. See PROJECT_PROGRESS.md for evidence and
 ADMIN_DASHBOARD_ARCHITECTURE.md for the six-role matrix. No new packages

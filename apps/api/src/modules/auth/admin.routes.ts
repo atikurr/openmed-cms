@@ -5,6 +5,7 @@ import { AppError } from "../../errors/app.error.js";
 import { authRateLimiter } from "../../middlewares/rate-limit.middleware.js";
 import { sendSuccess } from "../../utils/api-response.js";
 
+import { pageRoutes, publishedPages } from "../pages/routes.js";
 import { principal } from "./authorization.js";
 import { csrfProtection } from "./csrf.js";
 import { allowed } from "./permissions.js";
@@ -47,6 +48,7 @@ export function adminRouter(
   sessions: Pick<SessionService, "validate" | "list" | "revoke">,
   cookie: SessionCookie,
   origin: string,
+  content?: Router,
 ): Router {
   const router = Router();
   const identify = (token: string) =>
@@ -106,6 +108,13 @@ export function adminRouter(
     cookie.write(res, token, session);
     next();
   };
+  if (content) {
+    content.use(
+      "/admin/pages",
+      pageRoutes(authenticate, csrf.protect("session"), cookie),
+    );
+    content.use("/public/pages", publishedPages);
+  }
   const current = (req: Request) => cookie.read(req.headers.cookie) ?? "";
   router.get("/me", authenticate, (_req, res) =>
     sendSuccess(res, res.locals.actor),

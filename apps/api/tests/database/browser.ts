@@ -198,7 +198,12 @@ export async function verifyBrowser(replica: string, owned: () => void) {
       }
     });
     try {
-      child.send({ email, password, fixtures });
+      child.send({
+        email,
+        password,
+        fixtures,
+        pages: process.env.npm_lifecycle_event === "test:pages",
+      });
       const [code] = await closed;
       assert.equal(code, 0);
       assert(passed);

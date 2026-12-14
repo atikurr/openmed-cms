@@ -91,9 +91,9 @@ export function workspaceNavigation(grants: readonly Permission[]) {
             { label: item.label, href: "/admin/" + item.label.toLowerCase() },
           ];
         }
-        return item.permission && grants.includes(item.permission)
-          ? [item]
-          : [];
+        if (!item.permission || !grants.includes(item.permission)) return [];
+        if (item.label === "Pages") return [{ ...item, href: "/admin/pages" }];
+        return [item];
       }),
     }))
     .filter((group) => group.items.length > 0);

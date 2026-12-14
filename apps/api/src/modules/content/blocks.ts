@@ -66,7 +66,15 @@ const paragraph = z.strictObject({
     .array(
       z.strictObject({
         type: z.literal("text"),
-        text: text(2000),
+        // Keep spaces between formatted runs after checking the same text policy.
+        text: z
+          .string()
+          .max(2000)
+          .refine(
+            (value) =>
+              text(2000).safeParse(value).success &&
+              !/[\p{Cc}\p{Cf}]/u.test(value),
+          ),
         marks: z
           .array(z.strictObject({ type: z.enum(["bold", "italic", "strike"]) }))
           .max(3)

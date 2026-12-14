@@ -20,6 +20,7 @@ type Props<T> = {
   remote?: {
     query: TableQuery;
     total: number;
+    ready?: boolean;
     onChange: (query: TableQuery) => void;
   };
 };
@@ -140,7 +141,9 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {!items.length && <p role="status">No matching records</p>}
+      {remote?.ready !== false && !items.length && (
+        <p role="status">No matching records</p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Button
           disabled={!query.page}

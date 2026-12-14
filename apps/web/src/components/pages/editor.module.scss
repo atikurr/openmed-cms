@@ -1,0 +1,38 @@
+.editor {
+  min-width: 0;
+  button {
+    padding-inline: 12px;
+    background: var(--muted);
+    text-transform: capitalize;
+    &[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      text-decoration: underline;
+    }
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+  [role="textbox"] {
+    min-height: 14rem;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--input);
+    border-radius: 10px;
+    background: var(--surface);
+    &:focus-visible {
+      outline: 3px solid var(--ring);
+    }
+    p {
+      color: var(--foreground);
+      margin-bottom: 0.75rem;
+    }
+    p:first-child:global(.is-editor-empty)::before {
+      content: attr(data-placeholder);
+      color: var(--muted-foreground);
+      float: left;
+      height: 0;
+      pointer-events: none;
+    }
+  }
+}

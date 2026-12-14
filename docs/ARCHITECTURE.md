@@ -1,4 +1,11 @@
 
+
+## Phase 06 Batch A local scope
+
+The guarded application adds the Pages API and a private Next.js editor.
+See [CMS content](CMS_CONTENT_ARCHITECTURE.md) for the isolated HTTP and
+publication contracts. Ordinary startup exposes no CMS writes. Earlier
+phase inventories describe their respective checkpoints.
 # OpenMed Solutions — System Architecture
 
 ## 1. Document Information

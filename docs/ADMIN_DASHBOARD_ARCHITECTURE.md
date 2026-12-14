@@ -1,5 +1,14 @@
 # Admin dashboard architecture
 
+## Phase 06 local Pages workspace
+
+In the isolated authenticated shell, Pages now links to /admin/pages.
+The preview configuration remains unchanged. The page list uses server
+pagination, search, template and status filters and sortable headers.
+A named loading status and error alert are mutually exclusive. Only a
+successful list response can display the empty state. The table retains
+its controls during refresh. See [editor details](CMS_CONTENT_ARCHITECTURE.md).
+
 ## Boundary and routes
 
 Phase 05 Batch A covers steps 5.1–5.5. Run `pnpm.cmd --filter web dev`
@@ -134,7 +143,8 @@ the dependency junction before removing its own directory. Run separately
 from builds and the regular database suite. This is not OS egress isolation.
 
 Batch C is local and pending owner review.
-No production activation or Phase 06 work is authorized.
+Production activation remains blocked. The later Batch A authorization
+is limited to the isolated Pages workspace.
 ## Admin appearance and access (Phase 05 Batch C)
 
 AdminTheme wraps admin pages and the isolated design preview only. Radix
@@ -168,7 +178,7 @@ account action outside the inventory at /admin/profile.
 | --- | --- | --- | --- | --- | --- | --- |
 | dashboard | Dashboard | Overview | /admin/dashboard | MFA session | Isolated | Own workspace |
 | analytics | Analytics | Overview | — | None | Hidden | No approved mapping |
-| pages | Pages | Content management | — | pages.read | Locked | In-scope resources |
+| pages | Pages | Content management | /admin/pages | pages.read | Isolated | In-scope resources |
 | page-builder | Page Builder | Content management | — | pages.edit | Locked | In-scope resources |
 | services | Services | Content management | — | pages.read | Locked | In-scope resources |
 | technologies | Technologies | Content management | — | pages.read | Locked | In-scope resources |

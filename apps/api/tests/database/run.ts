@@ -85,7 +85,9 @@ async function waitUntil(ready: () => Promise<boolean>) {
 
 async function run() {
   assert.equal(process.platform, "win32");
-  const browser = process.env.npm_lifecycle_event === "test:full-stack";
+  const browser = ["test:full-stack", "test:pages"].includes(
+    process.env.npm_lifecycle_event ?? "",
+  );
   assert.deepEqual(process.argv.slice(2), ["--disposable"]);
   assert(!process.env.NODE_ENV || process.env.NODE_ENV === "test");
   assert(!process.env.MONGODB_URI && !process.env.MONGODB_DB_NAME);

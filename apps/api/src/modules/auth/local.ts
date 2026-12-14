@@ -37,7 +37,8 @@ export function localAuthentication(
   const guard = disposableGuard(replica, owned);
   const router = Router();
   // Recheck the owned process and connection before any session lookup.
-  router.use((req, res, next) => {
+  router.use(["/auth", "/admin/pages", "/public/pages"], (req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
     guard();
     if (
       !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
@@ -50,11 +51,13 @@ export function localAuthentication(
     next();
   });
   router.use(
+    "/auth",
     adminRouter(
       disposableMfa(replica, owned, mfaVault(key, version)),
       disposableSessions(replica, owned),
       sessionCookie("development", origin),
       origin,
+      router,
     ),
   );
   return router;

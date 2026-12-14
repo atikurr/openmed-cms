@@ -1,5 +1,13 @@
 # OpenMed CMS database architecture
 
+## Phase 06 Pages transactions
+
+Reuse pages, pageSections, pageRevisions and auditLogs with existing
+indexes. No migration, seed, new grant or schema expansion is required.
+Text runs preserve surrounding spaces after validation so formatting
+boundaries do not merge words. Control characters are rejected before
+storage. See [publication rules](CMS_CONTENT_ARCHITECTURE.md).
+
 Phase 03 passed its approved persistence boundary with the test-only
 Windows replica set. See [Database operations](DATABASE_OPERATIONS.md)
 for index enforcement, isolated seed execution and limitations. No

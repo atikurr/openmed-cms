@@ -11,6 +11,10 @@ import {
   sessions,
   challenge,
 } from "../src/lib/contracts.ts";
+import {
+  documentSchema,
+  identifier,
+} from "../src/components/pages/contract.ts";
 import { queryRows } from "../src/components/admin/table-state.ts";
 
 test("login preserves Unicode and whitespace and rejects privilege keys", () => {
@@ -113,4 +117,48 @@ test("permission requirements reject empty and unknown alternatives", () => {
   assert(!permits(grants, { any: ["pages.read", "unknown"] }));
   assert(!permits(grants, { all: [] }));
   assert(!permits(undefined, "pages.read"));
+});
+
+test("Page IDs reject non-canonical route segments", () => {
+  assert(identifier.safeParse("a".repeat(24)).success);
+  for (const value of ["../preview", "page", "A".repeat(24)])
+    assert(!identifier.safeParse(value).success);
+});
+
+test("Editor preserves paragraph and mark boundaries", () => {
+  const content = {
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [
+          {
+            type: "text",
+            text: "Marked ",
+            marks: [{ type: "bold" }, { type: "italic" }, { type: "strike" }],
+          },
+          { type: "text", text: "copy" },
+        ],
+      },
+    ],
+  };
+  assert.deepEqual(documentSchema.parse(content), content);
+});
+
+test("Editor rejects unapproved structure and oversized UTF-8 documents", () => {
+  const text = { type: "text", text: "x" };
+  const paragraph = { type: "paragraph", content: [text] };
+  for (const content of [
+    [{ type: "heading" }],
+    [{ type: "bulletList" }],
+    [{ ...paragraph, content: [paragraph] }],
+    [{ ...paragraph, content: [{ ...text, marks: [{ type: "link" }] }] }],
+    Array(61).fill(paragraph),
+    Array(10).fill({
+      ...paragraph,
+      content: [{ ...text, text: "界".repeat(2000) }],
+    }),
+  ]) {
+    assert(!documentSchema.safeParse({ type: "doc", content }).success);
+  }
 });

@@ -10,6 +10,8 @@ import { sessionCookie } from "../../src/modules/auth/session.cookie.js";
 import { atomic } from "../../src/modules/auth/session.repository.js";
 import { allowed } from "../../src/modules/auth/permissions.js";
 
+import { verifyPages } from "./pages.js";
+
 const origin = "http://localhost:3000";
 const base = "/api/v1/auth";
 
@@ -33,6 +35,8 @@ export async function verifyLocalApplication(
     version: 1,
     key: randomBytes(32),
   };
+  await request(app).get("/api/v1/admin/pages").expect(404);
+  await request(app).get("/api/v1/public/pages").expect(404);
   await request(app)
     .get(base + "/csrf")
     .expect(404);
@@ -120,6 +124,7 @@ export async function verifyLocalApplication(
     .set(first)
     .expect(200);
   assert.equal(me.body.data.permissions.length, 22);
+  await verifyPages(client, first);
   const token = sessionCookie("development", origin).read(first.Cookie);
   assert(token);
   const actor = await atomic((transaction) => principal(token, transaction));
@@ -160,6 +165,7 @@ export async function verifyLocalApplication(
   assert(
     String(revoked.headers["set-cookie"]).includes("openmed_dev_session=;"),
   );
+  await client.get("/api/v1/admin/pages").set(first).expect(401);
   const stale = await client
     .get(base + "/csrf")
     .set(first)

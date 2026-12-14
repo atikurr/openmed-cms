@@ -21,19 +21,29 @@ import { breadcrumbs } from "./navigation";
 import { AdminSidebar } from "./sidebar";
 import styles from "./shell.module.scss";
 
+function pageTrail(path: string) {
+  if (path.endsWith("/new")) return ["New page"];
+  if (path.endsWith("/edit")) return ["Edit"];
+  if (path.endsWith("/preview")) return ["Preview"];
+  return [];
+}
+
 function AdminBreadcrumbs({ path }: { path: string }) {
-  const labels = path.startsWith("/admin/")
-    ? [
-        "Workspace",
-        (
-          {
-            "/admin/dashboard": "Dashboard",
-            "/admin/profile": "Profile",
-            "/admin/security": "Security",
-          } as Record<string, string>
-        )[path] ?? "Account",
-      ]
-    : breadcrumbs(path);
+  const pages = path.startsWith("/admin/pages");
+  const labels = pages
+    ? ["Workspace", "Pages", ...pageTrail(path)]
+    : path.startsWith("/admin/")
+      ? [
+          "Workspace",
+          (
+            {
+              "/admin/dashboard": "Dashboard",
+              "/admin/profile": "Profile",
+              "/admin/security": "Security",
+            } as Record<string, string>
+          )[path] ?? "Account",
+        ]
+      : breadcrumbs(path);
   return (
     <nav aria-label="Breadcrumb" className={styles.crumbs}>
       <ol>

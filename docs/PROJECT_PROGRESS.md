@@ -1,5 +1,17 @@
 # OpenMed CMS project progress
 
+## Phase 06 Batch A | local review
+
+Steps 6.1 through 6.4 cover isolated Pages, a protected management UI,
+structured editing and transaction-based publication. The local changes
+are pending owner review. See [CMS content](CMS_CONTENT_ARCHITECTURE.md)
+for the verification record and deferred operations. No Phase 06 acceptance
+or production activation is implied.
+
+Local checks passed with 528 API tests, 16 web tests, 23 regression
+checks and 93.49% API line coverage. The database, full-stack and both
+browser modes passed separately. No Phase 06 commit was made.
+
 ## Phase 05 — technically accepted in isolation
 
 Steps 5.1–5.5 were finalized in Batch A. Step 5.6 supports isolated MFA,

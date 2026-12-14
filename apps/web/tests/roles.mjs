@@ -3,7 +3,9 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { workspaceNavigation } from "../src/components/admin/navigation.ts";
 
-const review = fileURLToPath(
+import { verifyPages } from "./pages.mjs";
+
+export const review = fileURLToPath(
   new URL("../../../.turbo/admin-review/", import.meta.url),
 );
 
@@ -44,7 +46,7 @@ export async function verifyProfile(page, slug) {
   return permissions.getByRole("listitem").allTextContents();
 }
 
-export async function verifyRoles(browser, fixtures, origin) {
+export async function verifyRoles(browser, fixtures, origin, checkPages) {
   assert.equal(fixtures.length, 6);
   for (const { slug, token, expected } of fixtures) {
     const context = await browser.newContext({
@@ -69,6 +71,12 @@ export async function verifyRoles(browser, fixtures, origin) {
         },
       ]);
       const page = await context.newPage();
+      if (checkPages) {
+        if (slug !== "super-admin")
+          await verifyPages(page, origin, slug, expected, review);
+        process.send("pages access verified " + slug);
+        continue;
+      }
       await page.goto(origin + "/admin/profile");
       const actual = await verifyProfile(page, slug);
       assert.deepEqual(actual.sort(), [...expected].sort());
@@ -89,7 +97,13 @@ export async function verifyRoles(browser, fixtures, origin) {
         labels,
         items.map((item) => item.label + (item.href ? "" : " — unavailable")),
       );
-      assert.equal(await nav.locator("a").count(), 2);
+      const pages = Number(expected.includes("pages.read"));
+      assert.equal(await nav.locator('a[href="/admin/pages"]').count(), pages);
+      assert.equal(
+        await nav.locator('a:not([href="/admin/pages"])').count(),
+        2,
+      );
+      assert.equal(await nav.locator("a").count(), 2 + pages);
       const reporting = await page
         .getByText("Reporting unavailable", { exact: true })
         .count();

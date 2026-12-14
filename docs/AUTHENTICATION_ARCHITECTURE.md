@@ -1,5 +1,14 @@
 # Administrator authentication
 
+## Pages access in the disposable application
+
+Pages reuse the authenticated session validator and session-bound CSRF
+state. The write transaction resolves the principal again and locks the
+account. No new login mode, cookie, grant or production switch exists.
+Read requires pages.read. Editing additionally requires pages.edit.
+Publication and withdrawal additionally require pages.publish.
+The isolated public read returns a validated live snapshot only.
+
 ## Batch C local security boundary
 
 The default server has no authentication routes. The disposable factory
