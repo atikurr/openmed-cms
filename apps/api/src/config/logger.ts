@@ -1,3 +1,4 @@
+
 import { METHODS } from "node:http";
 
 import { pino, type LoggerOptions } from "pino";
@@ -8,13 +9,22 @@ import { LOG_MESSAGES, LOG_ROUTES } from "../constants/logger.constants.js";
 import { env } from "./env.js";
 
 const codes = new Set<string>(Object.values(ERROR_CODES));
-const signals = new Set(["SIGINT", "SIGTERM", "SERVER_ERROR", "STARTUP_ERROR"]);
 
-// Discard messages, stacks, causes and driver-specific fields.
+const signals = new Set([
+  "SIGINT",
+  "SIGTERM",
+  "SERVER_ERROR",
+  "STARTUP_ERROR",
+]);
+
 function serializeError(error: unknown) {
   const code = (error as NodeJS.ErrnoException | null)?.code;
+
   return {
-    code: code === "EADDRINUSE" || code === "EACCES" ? code : "UNKNOWN",
+    code:
+      code === "EADDRINUSE" || code === "EACCES"
+        ? code
+        : "UNKNOWN",
   };
 }
 
@@ -31,44 +41,82 @@ function safeFields(fields: Record<string, unknown>) {
     isOperational,
     err,
   } = fields;
+
   return {
     requestId:
       typeof requestId === "string" &&
-      /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(requestId)
+      /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(
+        requestId,
+      )
         ? requestId
         : undefined,
+
     method:
       typeof method === "string" && METHODS.includes(method)
         ? method
         : undefined,
+
     route:
       typeof route === "string" && LOG_ROUTES.has(route)
         ? route
         : route === "unclassified"
           ? route
           : undefined,
-    code: typeof code === "string" && codes.has(code) ? code : undefined,
+
+    code:
+      typeof code === "string" && codes.has(code)
+        ? code
+        : undefined,
+
     signal:
-      typeof signal === "string" && signals.has(signal) ? signal : undefined,
+      typeof signal === "string" && signals.has(signal)
+        ? signal
+        : undefined,
+
     port: Number.isInteger(port) ? port : undefined,
-    statusCode: Number.isInteger(statusCode) ? statusCode : undefined,
-    durationMs: Number.isFinite(durationMs) ? durationMs : undefined,
+
+    statusCode: Number.isInteger(statusCode)
+      ? statusCode
+      : undefined,
+
+    durationMs: Number.isFinite(durationMs)
+      ? durationMs
+      : undefined,
+
     isOperational:
-      typeof isOperational === "boolean" ? isOperational : undefined,
+      typeof isOperational === "boolean"
+        ? isOperational
+        : undefined,
+
     err: err instanceof Error ? err : undefined,
   };
 }
 
+// Never load pino-pretty inside Vercel production runtime.
+const isVercelRuntime = process.env.VERCEL === "1";
+
+const usePrettyTransport =
+  env.NODE_ENV === "development" && !isVercelRuntime;
+
 export const loggerOptions: LoggerOptions = {
   base: null,
-  level: env.LOG_LEVEL ?? (env.NODE_ENV === "test" ? "silent" : "info"),
-  transport:
-    env.NODE_ENV === "development"
-      ? {
+
+  level:
+    env.LOG_LEVEL ??
+    (env.NODE_ENV === "test" ? "silent" : "info"),
+
+  ...(usePrettyTransport
+    ? {
+        transport: {
           target: "pino-pretty",
-          options: { singleLine: true, colorize: false },
-        }
-      : undefined,
+          options: {
+            singleLine: true,
+            colorize: false,
+          },
+        },
+      }
+    : {}),
+
   redact: {
     paths: [
       "password",
@@ -85,18 +133,35 @@ export const loggerOptions: LoggerOptions = {
     ],
     remove: true,
   },
-  serializers: { err: serializeError },
-  formatters: { log: safeFields, bindings: safeFields },
+
+  serializers: {
+    err: serializeError,
+  },
+
+  formatters: {
+    log: safeFields,
+    bindings: safeFields,
+  },
+
   hooks: {
     logMethod(args, method) {
-      // Never interpolate arbitrary input or pass format arguments through.
       const [first, second] = args;
-      const fields = typeof first === "object" && first !== null ? first : {};
-      const message = typeof first === "string" ? first : second;
+
+      const fields =
+        typeof first === "object" && first !== null
+          ? first
+          : {};
+
+      const message =
+        typeof first === "string"
+          ? first
+          : second;
+
       method.call(
         this,
         fields,
-        typeof message === "string" && LOG_MESSAGES.has(message)
+        typeof message === "string" &&
+          LOG_MESSAGES.has(message)
           ? message
           : "Application event",
       );
