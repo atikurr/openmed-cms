@@ -1,0 +1,495 @@
+@use "./brand" as brand;
+
+$green: #18b185;
+$green-text: #087354;
+$magenta: #a82661;
+$gray: #606060;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Footer foundation
+
+.footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 1px solid #18b18535;
+  background: linear-gradient(
+    120deg,
+    #edf7f3,
+    #f7f8fa 60%,
+    #eaf5f0
+  );
+  color: $gray;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(calc(100% - 96px), 1440px);
+  margin-inline: auto;
+}
+
+// Minimal background wave
+
+.graphics {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wave {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 120px;
+}
+
+// Footer columns
+
+.grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    minmax(0, 0.75fr)
+    minmax(0, 1.1fr)
+    minmax(0, 1.1fr)
+    minmax(0, 1.2fr);
+  align-items: start;
+  gap: 28px;
+  padding: 42px 0 34px;
+}
+
+.brandColumn,
+.linkColumn,
+.contactColumn {
+  min-width: 0;
+}
+
+// Original brand identity
+
+.logo {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  margin-bottom: 13px;
+  text-decoration: none;
+}
+
+.logoImage {
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  height: 65px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.description {
+  max-width: 310px;
+  margin: 0 0 17px;
+  color: $gray;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.businessLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $green-text;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.6;
+  text-decoration: none;
+
+  svg {
+    flex-shrink: 0;
+    transition: transform 300ms $ease;
+  }
+
+  &:hover {
+    text-decoration: underline;
+
+    svg {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
+// Column headings
+
+.columnTitle {
+  position: relative;
+  margin: 0 0 19px;
+  padding-bottom: 11px;
+  color: $gray;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  &::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 38px;
+    height: 2px;
+    border-radius: 10px;
+    background: $magenta;
+    content: "";
+  }
+}
+
+// Navigation links
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    min-width: 0;
+  }
+
+  a {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    color: $gray;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 1.55;
+    text-decoration: none;
+    transition: color 250ms ease;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: $green-text;
+      transition: transform 250ms $ease;
+    }
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    &:hover {
+      color: $green-text;
+
+      svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+}
+
+// Contact information
+
+.contactColumn {
+  padding-left: 22px;
+  border-left: 1px solid #18b18530;
+}
+
+.contactList {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 0;
+  font-style: normal;
+}
+
+.contactItem {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+  color: $gray;
+  font-size: 12px;
+  line-height: 1.65;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: $green-text;
+  }
+
+  a,
+  span {
+    min-width: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      color: $green-text;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Copyright row
+
+.bottom {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 0;
+  border-top: 1px solid #18b18535;
+
+  p {
+    margin: 0;
+    color: $gray;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.bottomLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+
+  a {
+    color: $gray;
+    font-size: 12px;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 250ms ease;
+
+    &:hover {
+      color: $green-text;
+      text-decoration: underline;
+    }
+  }
+
+  > span {
+    width: 1px;
+    height: 13px;
+    background: #18b18560;
+  }
+}
+
+// Keyboard accessibility
+
+.footer {
+  a:focus-visible {
+    outline: 3px solid $green-text;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+}
+
+// Repeatable scroll animations
+
+.footer[data-footer-state="active"] {
+  .brandColumn {
+    animation: revealUp 750ms $ease backwards;
+  }
+
+  .linkColumn {
+    animation: revealUp 750ms $ease 80ms backwards;
+  }
+
+  .linkColumn:nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  .linkColumn:nth-child(4) {
+    animation-delay: 240ms;
+  }
+
+  .contactColumn {
+    animation: revealUp 750ms $ease 320ms backwards;
+  }
+
+  .columnTitle::after {
+    animation: revealLine 700ms $ease 200ms backwards;
+  }
+
+  .bottom {
+    animation: revealUp 650ms $ease 350ms backwards;
+  }
+}
+
+.footer:focus-within {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealLine {
+  from {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  to {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+// Small desktop
+
+@media (max-width: 1279px) {
+  .container {
+    width: calc(100% - 64px);
+  }
+
+  .grid {
+    gap: 20px;
+  }
+
+  .contactColumn {
+    padding-left: 15px;
+  }
+
+  .columnTitle {
+    font-size: 14px;
+  }
+
+  .logoImage {
+    width: 185px;
+  }
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 25px;
+    padding-top: 35px;
+  }
+
+  .brandColumn {
+    grid-column: span 2;
+  }
+
+  .contactColumn {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .description {
+    max-width: 400px;
+  }
+
+  .logoImage {
+    width: 210px;
+  }
+}
+
+// Portrait tablet
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 27px 20px;
+  }
+
+  .brandColumn {
+    grid-column: 1 / -1;
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+// Mobile
+
+@media (max-width: 599px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .grid {
+    gap: 25px 16px;
+    padding: 30px 0;
+  }
+
+  .columnTitle {
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .contactColumn {
+    grid-column: 1 / -1;
+  }
+
+  .links {
+    gap: 12px;
+
+    a {
+      font-size: 13px;
+    }
+  }
+
+  .contactItem {
+    font-size: 13px;
+  }
+
+  .bottom {
+    align-items: center;
+    text-align: center;
+  }
+
+  .bottomLinks {
+    justify-content: center;
+  }
+
+  .wave {
+    height: 80px;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .footer,
+  .footer *,
+  .footer *::before,
+  .footer *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .businessLink:hover svg,
+  .links a:hover svg {
+    transform: none;
+  }
+}

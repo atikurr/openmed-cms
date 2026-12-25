@@ -1,0 +1,44 @@
+// OpenMed brand colors
+$primary: #a82661;
+$primary-hover: #8c2051;
+
+$green: #18b185;
+$green-text: #087354;
+
+// Button design tokens
+$button: #18b185;
+$button-hover: #129d75;
+$button-text: #12372c;
+$button-border: #18b185;
+$button-radius: 100px;
+$button-shadow: 0 6px 18px #18b18525;
+$button-hover-shadow: 0 10px 24px #18b18538;
+
+// Typography
+$text: #606060;
+$heading: #606060;
+$muted: #717171;
+
+// Surfaces
+$white: #ffffff;
+$surface: #f7f8fa;
+$border: #e5e7eb;
+
+// Liquid glass
+$glass: #ffffff80;
+$glass-border: #ffffffd9;
+$glass-blur: 24px;
+
+// Hero and header background
+$hero-background: linear-gradient(
+  115deg,
+  #f7f8fa 0%,
+  #f4f7f6 48%,
+  #e8f3ef 100%
+);
+
+// Layout
+$container-width: 1440px;
+
+// Animation
+$motion-ease: cubic-bezier(0.16, 1, 0.3, 1);

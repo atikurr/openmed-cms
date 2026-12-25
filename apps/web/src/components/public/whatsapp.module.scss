@@ -1,0 +1,220 @@
+$whatsapp: #25d366;
+$whatsapp-hover: #128c7e;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Fixed bottom-right position
+
+.wrapper {
+  position: fixed;
+  z-index: 40;
+  right: calc(26px + env(safe-area-inset-right, 0px));
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+}
+
+// WhatsApp button
+
+.button {
+  position: relative;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  isolation: isolate;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: $whatsapp;
+  box-shadow:
+    0 5px 18px #128c7e35,
+    0 2px 6px #00000015;
+  color: #ffffff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color 300ms ease,
+    transform 350ms $ease,
+    box-shadow 350ms $ease;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.04);
+    background: $whatsapp-hover;
+    box-shadow: 0 9px 26px #128c7e40;
+
+    .icon {
+      transform: scale(1.08);
+    }
+
+    .pulse {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #087354;
+    outline-offset: 5px;
+  }
+}
+
+// WhatsApp icon
+
+.icon {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 31px;
+  height: 31px;
+  transition: transform 350ms $ease;
+}
+
+// Subtle notification pulse
+
+.pulse {
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+  border: 2px solid $whatsapp;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: whatsappPulse 2400ms ease-out 800ms 3;
+}
+
+@keyframes whatsappPulse {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+// Left-side desktop tooltip
+
+.tooltip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 14px);
+  padding: 10px 15px;
+  border: 1px solid #18b18525;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 5px 18px #00000012;
+  color: #087354;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(8px, -50%);
+
+  transition:
+    opacity 250ms ease,
+    visibility 250ms ease,
+    transform 350ms $ease;
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    right: -5px;
+    width: 9px;
+    height: 9px;
+    border-top: 1px solid #18b18525;
+    border-right: 1px solid #18b18525;
+    background: #ffffff;
+    content: "";
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+
+// Keyboard tooltip
+
+.button:focus-visible .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+
+// Desktop hover interaction
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .wrapper {
+    right: calc(22px + env(safe-area-inset-right, 0px));
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .button {
+    width: 56px;
+    height: 56px;
+  }
+
+  .icon {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+// Mobile
+
+@media (max-width: 599px) {
+  .wrapper {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .button {
+    width: 52px;
+    height: 52px;
+  }
+
+  .icon {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+// Touch devices
+
+@media (hover: none) {
+  .tooltip {
+    display: none;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icon,
+  .pulse,
+  .tooltip {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .button:hover,
+  .button:active,
+  .button:hover .icon {
+    transform: none;
+  }
+}

@@ -1,0 +1,780 @@
+@use "./brand" as brand;
+
+$green: #18b185;
+$green-text: #087354;
+$magenta: #a82661;
+$gray: #606060;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Section foundation
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 68px 0 60px;
+  background: #f7f8fa;
+  color: $gray;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(calc(100% - 96px), 1440px);
+  margin-inline: auto;
+}
+
+// Minimal background graphics
+
+.graphics {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.topGraphic,
+.rightGraphic {
+  position: absolute;
+  width: clamp(180px, 28vw, 420px);
+  height: auto;
+}
+
+.topGraphic {
+  top: 0;
+  left: 0;
+}
+
+.rightGraphic {
+  top: 25px;
+  right: 0;
+}
+
+// Section heading
+
+.heading {
+  max-width: 920px;
+  margin: 0 auto 30px;
+  text-align: center;
+
+  h2 {
+    margin: 10px 0 9px;
+    color: $gray;
+    font-size: clamp(29px, 3.2vw, 46px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+
+    span {
+      color: $magenta;
+    }
+  }
+
+  p {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: $green-text;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+
+  span {
+    width: 46px;
+    height: 1px;
+    background: $green;
+  }
+}
+
+// Contact layout
+
+.grid {
+  display: grid;
+  max-width: 1280px;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.65fr);
+  align-items: stretch;
+  gap: 25px;
+  margin-inline: auto;
+}
+
+.infoWrapper,
+.formWrapper {
+  display: flex;
+  min-width: 0;
+}
+
+.infoCard,
+.formCard {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #18b18530;
+  border-radius: 23px;
+  box-shadow: 0 10px 28px #23483a08;
+}
+
+// Office information card
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    #f2faf6,
+    #e7f4ee
+  );
+}
+
+.visual {
+  position: relative;
+  min-height: 250px;
+  margin: 0;
+  overflow: hidden;
+  background: #dcebe5;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 800ms $ease;
+}
+
+.visual:hover .image {
+  transform: scale(1.045);
+}
+
+.imageCaption {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #ffffffed;
+  color: #606060;
+  font-size: 10px;
+}
+
+.imageWave {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 65px;
+  pointer-events: none;
+}
+
+// Contact details
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 17px;
+  padding: 23px 25px 27px;
+  font-style: normal;
+}
+
+.detail {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 13px;
+
+  > div {
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    color: $gray;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  p,
+  a {
+    margin: 0;
+    color: $gray;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    text-decoration: none;
+    transition: color 250ms ease;
+
+    &:hover {
+      color: $green-text;
+      text-decoration: underline;
+    }
+  }
+
+  &:hover .detailIcon {
+    transform: translateY(-2px);
+    background: #ccecdf;
+  }
+}
+
+.detailIcon,
+.formIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid #18b18512;
+  border-radius: 13px;
+  background: #d9f1e7;
+  color: $green-text;
+  transition:
+    transform 300ms $ease,
+    background-color 300ms ease;
+}
+
+.detailIcon {
+  width: 43px;
+  height: 43px;
+}
+
+// Inquiry form card
+
+.formCard {
+  padding: 25px 28px;
+  background: #ffffffc9;
+  backdrop-filter: blur(18px);
+}
+
+.formHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 23px;
+
+  h3 {
+    margin: 0 0 5px;
+    color: $gray;
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}
+
+.formIcon {
+  width: 52px;
+  height: 52px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    color: $gray;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+
+    span {
+      color: $magenta;
+    }
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px 14px;
+    resize: vertical;
+    border: 1px solid #d1d9d6;
+    border-radius: 10px;
+    outline: none;
+    background: #f7f8fa80;
+    color: $gray;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.65;
+    transition:
+      border-color 250ms ease,
+      box-shadow 250ms ease;
+
+    &:focus {
+      border-color: $green-text;
+      box-shadow: 0 0 0 3px #18b18518;
+    }
+  }
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.control {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #d1d9d6;
+  border-radius: 9px;
+  background: #f7f8fa80;
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    background-color 250ms ease;
+
+  > svg {
+    flex-shrink: 0;
+    color: $green-text;
+    pointer-events: none;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: $gray;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  &:hover {
+    border-color: #18b18580;
+  }
+
+  &:focus-within {
+    border-color: $green-text;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px #18b18518;
+  }
+}
+
+.control input::placeholder,
+.field textarea::placeholder {
+  color: #717171;
+  opacity: 1;
+}
+
+// Submit actions
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.submit {
+  display: inline-flex;
+  min-height: 46px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 1px solid #18b185;
+  border-radius: 11px;
+  background: $green;
+  box-shadow: 0 5px 14px #08735420;
+  color: #123b2e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 300ms $ease,
+    box-shadow 300ms $ease,
+    background-color 250ms ease;
+
+  svg {
+    flex-shrink: 0;
+    transition: transform 300ms $ease;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    background: #20bf92;
+    box-shadow: 0 9px 22px #08735425;
+
+    svg:last-child {
+      transform: translateX(4px);
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.formNote {
+  max-width: 270px;
+  margin: 0;
+  color: $gray;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.status {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #18b18530;
+  border-radius: 10px;
+  background: #e9f5ef;
+  color: $green-text;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+// Keyboard accessibility
+
+.section {
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid $green-text;
+    outline-offset: 4px;
+  }
+}
+
+// Repeatable viewport animations
+
+.heading[data-contact-state="active"] {
+  .eyebrow {
+    animation: revealUp 600ms $ease backwards;
+  }
+
+  h2 {
+    animation: revealUp 750ms $ease 80ms backwards;
+  }
+
+  p {
+    animation: revealUp 750ms $ease 170ms backwards;
+  }
+}
+
+.infoWrapper[data-contact-state="active"] {
+  .infoCard {
+    animation: revealLeft 850ms $ease backwards;
+  }
+
+  .detail {
+    animation: revealUp 650ms $ease 160ms backwards;
+  }
+
+  .detail:nth-child(2) {
+    animation-delay: 240ms;
+  }
+
+  .detail:nth-child(3) {
+    animation-delay: 320ms;
+  }
+}
+
+.formWrapper[data-contact-state="active"] {
+  .formCard {
+    animation: revealRight 850ms $ease 80ms backwards;
+  }
+
+  .formHeading {
+    animation: revealUp 700ms $ease 180ms backwards;
+  }
+
+  .field {
+    animation: revealUp 650ms $ease 240ms backwards;
+  }
+
+  .actions {
+    animation: revealUp 750ms $ease 350ms backwards;
+  }
+}
+
+.section:focus-within {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
+
+// Keyframes
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// Small desktop
+
+@media (max-width: 1279px) {
+  .container {
+    width: calc(100% - 64px);
+  }
+
+  .grid {
+    gap: 20px;
+  }
+
+  .formCard {
+    padding: 22px;
+  }
+
+  .details {
+    padding: 22px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .formNote {
+    max-width: none;
+  }
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .section {
+    padding: 56px 0;
+  }
+
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: 16px;
+  }
+
+  .visual {
+    min-height: 225px;
+  }
+
+  .details {
+    gap: 15px;
+    padding: 18px;
+  }
+
+  .detail {
+    gap: 10px;
+  }
+
+  .detailIcon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .formCard {
+    padding: 18px;
+  }
+
+  .fields {
+    gap: 14px 12px;
+  }
+
+  .control {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+}
+
+// Mobile and portrait tablet
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 620px;
+    gap: 20px;
+  }
+
+  .visual {
+    min-height: 0;
+    aspect-ratio: 1.8 / 1;
+  }
+
+  .details {
+    padding: 20px;
+  }
+
+  .formCard {
+    padding: 23px;
+  }
+
+  .control input,
+  .control select,
+  .field textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 599px) {
+  .section {
+    padding: 44px 0;
+  }
+
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .heading {
+    margin-bottom: 24px;
+
+    h2 {
+      font-size: 29px;
+      letter-spacing: -0.7px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+
+  .eyebrow {
+    gap: 8px;
+    font-size: 10px;
+
+    span {
+      width: 25px;
+    }
+  }
+
+  .infoCard,
+  .formCard {
+    border-radius: 19px;
+  }
+
+  .visual {
+    aspect-ratio: 1.5 / 1;
+  }
+
+  .formCard {
+    padding: 17px;
+  }
+
+  .formHeading {
+    gap: 11px;
+    margin-bottom: 20px;
+  }
+
+  .formIcon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .control {
+    min-height: 48px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .submit {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .formNote {
+    text-align: center;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .visual:hover .image,
+  .detail:hover .detailIcon,
+  .submit:hover,
+  .submit:hover svg {
+    transform: none;
+  }
+}

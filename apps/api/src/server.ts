@@ -1,7 +1,7 @@
 import { APP_CONSTANTS } from "./constants/app.constants.js";
 
 import { logger } from "./config/logger.js";
-import app from "./app.js";
+import app, { createDevelopmentApplication } from "./app.js";
 import { env } from "./config/env.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
@@ -58,6 +58,18 @@ const shutdown = async (signal: string, exitCode = 0): Promise<void> => {
 
 const startServer = async (): Promise<void> => {
   try {
+    const developmentAuthEnabled =
+      process.env.OPENMED_DEV_AUTH_ENABLED === "true";
+
+    if (
+      developmentAuthEnabled &&
+      (env.NODE_ENV !== "development" || process.env.NODE_ENV !== "development")
+    ) {
+      throw new Error(
+        "Development authentication is restricted to development",
+      );
+    }
+
     logger.info("Database connecting");
 
     await connectDatabase();
@@ -67,21 +79,35 @@ const startServer = async (): Promise<void> => {
       return;
     }
 
-    // Initialize HTTP server
-    server = app.listen(env.PORT, "127.0.0.1");
+    // Initialize authentication after the database connection.
+    const activeApplication = developmentAuthEnabled
+      ? await createDevelopmentApplication()
+      : app;
 
-    // Handle server startup errors
+    if (isShuttingDown) {
+      await disconnectDatabase();
+      return;
+    }
+
+    server = activeApplication.listen(env.PORT, "127.0.0.1");
+
     server.on("error", (error: NodeJS.ErrnoException) => {
       logger.error({ err: error, port: env.PORT }, "Server listen failed");
+
       void shutdown("SERVER_ERROR", 1);
     });
 
-    // Log only after successful server startup
     server.once("listening", () => {
-      logger.info({ port: env.PORT }, "Server listening");
+      logger.info(
+        {
+          port: env.PORT,
+          developmentAuthEnabled,
+        },
+        "Server listening",
+      );
     });
-  } catch (err) {
-    logger.fatal({ err }, "Startup failed");
+  } catch {
+    logger.fatal("Startup failed");
 
     await shutdown("STARTUP_ERROR", 1);
   }

@@ -32,6 +32,7 @@
     gap: 6px;
     font-weight: 600;
   }
+  textarea,
   input,
   select {
     width: 100%;
@@ -43,7 +44,7 @@
     font-weight: 400;
     background: var(--surface);
   }
-  :is(input, select):focus-visible {
+  :is(input, select, textarea):focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
@@ -56,10 +57,7 @@
   display: grid;
   place-items: center;
   padding: clamp(12px, 4vw, 64px);
-  background:
-    radial-gradient(ellipse at top left, var(--accent), transparent 65%),
-    radial-gradient(ellipse at bottom right, var(--secondary), transparent 55%),
-    var(--background);
+  background: var(--background);
 }
 .panel,
 .codes,
@@ -67,7 +65,7 @@
 .section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 12px;
   padding: clamp(18px, 4vw, 38px);
   display: grid;
   gap: 18px;
@@ -76,7 +74,6 @@
 .panel,
 .dialog {
   width: min(100%, 440px);
-  box-shadow: 0 16px 60px #27183e0c;
   form {
     display: grid;
     gap: 18px;
@@ -139,6 +136,25 @@
 }
 .section {
   margin-bottom: 20px;
+  table {
+    width: 100%;
+    text-align: left;
+  }
+  th {
+    background: var(--muted);
+    font-size: 13px;
+  }
+  td {
+    border-bottom: 1px solid var(--border);
+    padding-block: 14px;
+  }
+  button:disabled {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
   h2 {
     font-size: 18px;
   }

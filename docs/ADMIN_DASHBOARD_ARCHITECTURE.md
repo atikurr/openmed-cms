@@ -1,5 +1,38 @@
 # Admin dashboard architecture
 
+## Phase 06 workspace update
+
+The admin palette uses #F6F7F9 and white with #18181B text, or #09090B,
+#121214 sidebar and #18181B surfaces with #FAFAFA text. Muted text uses
+#63636C or #A1A1AA. Purple marks actions. Admin tokens do not alter public
+pages. Use the text wordmark until the original approved SVG is available.
+
+Services, Technologies and Market Access use list, new, :id/edit and
+:id/preview routes. Packages is a tab under /admin/market-access/packages.
+Read, preview and counts require pages.read. Draft writes also require
+pages.edit and publication changes also require pages.publish. The server
+checks the full intersection for each write.
+
+GET /api/v1/admin/dashboard/summary returns metrics and updatedAt.
+Without pages.read the metrics object is empty and the UI skips the request.
+Totals cover nondeleted draft, in_review, scheduled and published records.
+Published and draft counters match status exactly. Pages and services show
+all three, technologies show total and published, programs and packages
+show totals. The editor manages draft and published records only.
+
+Five time-bounded aggregations share a snapshot. One session-scoped React
+provider supplies cards, navigation totals and the Packages tab. A queued
+refresh coalesces overlapping requests on focus, manual refresh and successful
+mutations. No automatic write retries, persistent cache, polling or server push.
+Session changes discard the protected tree. Unavailable reports remain
+distinct from zero. No new query dependency is needed.
+
+Edge verified the four lists and editors at 320, 375, 390, 768, 1024,
+1280, 1440, 1920 and 2560 CSS pixels in both schemes, checking document
+overflow. Normal text contrast on surfaces is 17.72 and 16.97 to one
+respectively. Muted text is 5.95 and 6.91 to one. These are selected
+token checks. Physical devices and screen readers remain pending.
+
 ## Phase 06 local Pages workspace
 
 In the isolated authenticated shell, Pages now links to /admin/pages.
@@ -180,9 +213,9 @@ account action outside the inventory at /admin/profile.
 | analytics | Analytics | Overview | — | None | Hidden | No approved mapping |
 | pages | Pages | Content management | /admin/pages | pages.read | Isolated | In-scope resources |
 | page-builder | Page Builder | Content management | — | pages.edit | Locked | In-scope resources |
-| services | Services | Content management | — | pages.read | Locked | In-scope resources |
-| technologies | Technologies | Content management | — | pages.read | Locked | In-scope resources |
-| market-access | Market Access | Content management | — | pages.read | Locked | In-scope resources |
+| services | Services | Content management | /admin/services | pages.read | Isolated | In-scope resources |
+| technologies | Technologies | Content management | /admin/technologies | pages.read | Isolated | In-scope resources |
+| market-access | Market Access | Content management | /admin/market-access | pages.read | Includes Packages | In-scope resources |
 | blog | Blog | Content management | — | pages.read | Locked | In-scope resources |
 | news | News | Content management | — | news.publish | Locked | Approved publication |
 | case-studies | Case Studies | Content management | — | pages.read | Locked | In-scope resources |

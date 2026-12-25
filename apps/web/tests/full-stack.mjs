@@ -109,10 +109,14 @@ async function lifecycle(page, credentials) {
   report("session issued");
   await heading("Dashboard");
   await responsive(page);
+  await page.waitForFunction(
+    () => document.querySelectorAll("article strong").length === 10,
+  );
   assert.equal(
-    await page.getByText("Unavailable", { exact: true }).count(),
+    await page.locator("article strong").filter({ hasText: /^0$/ }).count(),
     10,
   );
+  assert.equal(await page.getByText("Unavailable", { exact: true }).count(), 6);
   report("enrolled dashboard");
   if (credentials.pages) {
     const operator = credentials.fixtures.find(
@@ -220,30 +224,42 @@ try {
       ? route.continue()
       : route.abort();
   });
-  const spare = await lifecycle(page, credentials);
-  if (!credentials.pages) {
-    await page.locator('form button[type="submit"]:enabled').waitFor();
-    await page.locator('[name="email"]').fill(credentials.email);
-    await page.locator('[name="password"]').fill(credentials.password);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.waitForURL(origin + "/admin/mfa");
-    await page.getByRole("button", { name: "Use recovery code" }).click();
-    await page.locator('[name="code"]').fill(spare);
-    await page.getByRole("button", { name: "Verify", exact: true }).click();
-    await page.waitForURL(origin + "/admin/dashboard");
-    await page
-      .getByRole("heading", { name: "Dashboard", exact: true })
-      .waitFor();
-    const expired = once(process, "message");
-    report("expire");
-    await expired;
-    await page.goto(origin + "/admin/security");
-    await page.waitForURL(origin + "/admin/login?expired=1");
-    await page.getByText(/security check expired/).waitFor();
+  if (credentials.catalog)
+    await verifyRoles(
+      browser,
+      credentials.fixtures,
+      origin,
+      false,
+      credentials.catalog,
+    );
+  else {
+    const spare = await lifecycle(page, credentials);
+    if (!credentials.pages) {
+      await page.locator('form button[type="submit"]:enabled').waitFor();
+      await page.locator('[name="email"]').fill(credentials.email);
+      await page.locator('[name="password"]').fill(credentials.password);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/admin/mfa");
+      await page.getByRole("button", { name: "Use recovery code" }).click();
+      await page.locator('[name="code"]').fill(spare);
+      await page.getByRole("button", { name: "Verify", exact: true }).click();
+      await page.waitForURL(origin + "/admin/dashboard");
+      await page
+        .getByRole("heading", { name: "Dashboard", exact: true })
+        .waitFor();
+      const expired = once(process, "message");
+      report("expire");
+      await expired;
+      await page.goto(origin + "/admin/security");
+      await page.waitForURL(origin + "/admin/login?expired=1");
+      await page.getByText(/security check expired/).waitFor();
+    }
+    await verifyRoles(browser, credentials.fixtures, origin, credentials.pages);
   }
-  await verifyRoles(browser, credentials.fixtures, origin, credentials.pages);
   report("complete");
 } catch (error) {
+  const catalogLine = error.stack?.match(/catalog.mjs:(\d+)/)?.[1];
+  if (catalogLine) report("catalog line " + catalogLine);
   const roleLine = error.stack?.match(/roles.mjs:(\d+)/)?.[1];
   if (roleLine) report("roles line " + roleLine);
   const pagesLine = error.stack?.match(/pages.mjs:(\d+)/)?.[1];

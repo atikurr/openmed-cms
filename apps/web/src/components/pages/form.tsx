@@ -18,7 +18,7 @@ import { Editor } from "./editor";
 
 type Operation = "publish" | "unpublish" | "save";
 
-function Confirmation({
+export function Confirmation({
   action,
   confirm,
   disabled,

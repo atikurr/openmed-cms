@@ -1,3 +1,4 @@
+import { SummaryProvider } from "@/components/admin/summary";
 import { Suspense, type ReactNode } from "react";
 import { SessionBoundary } from "@/components/account/boundary";
 import { AdminShell } from "@/components/admin/shell";
@@ -7,7 +8,12 @@ async function Verified({ children }: { children: ReactNode }) {
   const actor = await requireAccount();
   return (
     <SessionBoundary actor={actor}>
-      <AdminShell grants={actor.permissions}>{children}</AdminShell>
+      <SummaryProvider
+        key={actor.id}
+        enabled={actor.permissions.includes("pages.read")}
+      >
+        <AdminShell grants={actor.permissions}>{children}</AdminShell>
+      </SummaryProvider>
     </SessionBoundary>
   );
 }

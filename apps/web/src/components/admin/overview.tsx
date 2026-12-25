@@ -1,8 +1,22 @@
+"use client";
+import { refresh, useSummary } from "./summary";
 import { ArrowUpRight, ChartNoAxesCombined, History } from "lucide-react";
 
 import { permits, type Permission } from "@/lib/contracts";
 import styles from "../account/account.module.scss";
 
+const counts: Record<string, string> = {
+  "Total pages": "pages",
+  "Published pages": "pagesPublished",
+  "Draft pages": "pagesDraft",
+  Services: "services",
+  "Published services": "servicesPublished",
+  "Draft services": "servicesDraft",
+  Technologies: "technologies",
+  "Published technologies": "technologiesPublished",
+  "Market Access": "programs",
+  Packages: "packages",
+};
 const requirements: Record<string, Permission> = {
   "Total pages": "pages.read",
   "Published pages": "pages.read",
@@ -19,10 +33,7 @@ const requirements: Record<string, Permission> = {
   "Campaign performance": "campaigns.manage",
 };
 const metrics = [
-  "Total pages",
-  "Published pages",
-  "Services",
-  "Technologies",
+  ...Object.keys(counts),
   "Blog posts",
   "News",
   "New leads",
@@ -83,10 +94,19 @@ export function Overview({
   grants: readonly Permission[];
   values?: Partial<Record<string, Metric>>;
 }) {
+  const result = useSummary();
   const visibleReports = reports.filter(
     (label) => !requirements[label] || permits(grants, requirements[label]),
   );
   function metricFor(title: string): Metric {
+    if (counts[title]) {
+      if (!permits(grants, "pages.read")) return { state: "denied" };
+      if (!result) return { state: result === null ? "error" : "loading" };
+      const value = result.metrics[counts[title]];
+      return value === undefined
+        ? { state: "unavailable" }
+        : { state: "ready", value };
+    }
     const key = requirements[title];
     // No visitor or traffic contract exists. Never forward a value for these.
     if (!key) return { state: "unavailable" };
@@ -108,7 +128,14 @@ export function Overview({
       </section>
       <section className={styles.section}>
         <h2>Website overview</h2>
-        <p>Metrics will appear when their data sources are connected.</p>
+        {grants.includes("pages.read") && (
+          <div className="flex items-center gap-3">
+            <button onClick={refresh}>Refresh</button>
+            {result && (
+              <p>Updated {new Date(result.updatedAt).toLocaleTimeString()}</p>
+            )}
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {metrics.map((title) => (
             <MetricCard key={title} title={title} metric={metricFor(title)} />

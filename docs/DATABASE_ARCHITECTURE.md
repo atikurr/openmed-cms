@@ -1,5 +1,15 @@
 # OpenMed CMS database architecture
 
+## Phase 06 isolated catalog storage
+
+Services, technologies, programs and packages accept an optional validated
+publishedSnapshot (98,304 bytes maximum). Package details can also carry
+included entries containing programId and module key A through D. Existing
+documents remain readable without the additions. Never infer a published
+snapshot from mutable draft data. Review existing labels, references and
+live copies before any future migration. No collection, index or seed change.
+No migration outside the disposable environment is approved.
+
 ## Phase 06 Pages transactions
 
 Reuse pages, pageSections, pageRevisions and auditLogs with existing

@@ -22,16 +22,27 @@ import { AdminSidebar } from "./sidebar";
 import styles from "./shell.module.scss";
 
 function pageTrail(path: string) {
-  if (path.endsWith("/new")) return ["New page"];
+  if (path.endsWith("/new"))
+    return [path.startsWith("/admin/pages/") ? "New page" : "New draft"];
   if (path.endsWith("/edit")) return ["Edit"];
   if (path.endsWith("/preview")) return ["Preview"];
   return [];
 }
 
 function AdminBreadcrumbs({ path }: { path: string }) {
-  const pages = path.startsWith("/admin/pages");
+  const pages = ["Pages", "Services", "Technologies", "Market Access"].find(
+    (label) =>
+      path.startsWith("/admin/" + label.toLowerCase().replace(" ", "-")),
+  );
   const labels = pages
-    ? ["Workspace", "Pages", ...pageTrail(path)]
+    ? [
+        "Workspace",
+        pages,
+        ...(path.startsWith("/admin/market-access/packages")
+          ? ["Packages"]
+          : []),
+        ...pageTrail(path),
+      ]
     : path.startsWith("/admin/")
       ? [
           "Workspace",

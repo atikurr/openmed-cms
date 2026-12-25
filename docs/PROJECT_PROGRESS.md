@@ -1,16 +1,33 @@
 # OpenMed CMS project progress
 
-## Phase 06 Batch A | local review
+## Phase 06 Batch B | local verification
+
+Steps 6.5–6.8 share pages.read for read operations and counts. Writes
+add pages.edit or pages.publish as specified in CMS_CONTENT_ARCHITECTURE.md.
+No role grants changed. Only the disposable environment is approved.
+Fresh checks passed with 537 API tests, 17 web tests and 23 regression
+checks. API line coverage was 91.70%, including 96.99% for Pages.
+The local manual launcher is excluded from the Batch A commit.
+
+The disposable MongoDB 8.0.40 run passed with 41 collections, 82 explicit
+and 41 automatic indexes. It verified duplicate slugs, private draft edits,
+concurrent publication, invalid references, audit rollback, withdrawal
+guards, aggregate totals and revoked session denial. The full-stack Edge
+suite passed authentication, Pages, both catalog workflows and role checks.
+The ordinary development and production browser suites passed. The
+development server logged an instant-validation diagnostic on the existing
+/wp-admin redirect. Its 307 destination was verified. Production remains off.
+
+## Phase 06 Batch A | synchronized at 1d00fcb
 
 Steps 6.1 through 6.4 cover isolated Pages, a protected management UI,
-structured editing and transaction-based publication. The local changes
-are pending owner review. See [CMS content](CMS_CONTENT_ARCHITECTURE.md)
+structured editing and transaction-based publication. See [CMS content](CMS_CONTENT_ARCHITECTURE.md)
 for the verification record and deferred operations. No Phase 06 acceptance
 or production activation is implied.
 
 Local checks passed with 528 API tests, 16 web tests, 23 regression
 checks and 93.49% API line coverage. The database, full-stack and both
-browser modes passed separately. No Phase 06 commit was made.
+browser modes passed separately.
 
 ## Phase 05 — technically accepted in isolation
 

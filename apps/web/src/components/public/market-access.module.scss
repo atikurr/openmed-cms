@@ -1,0 +1,1228 @@
+@use "./brand" as brand;
+
+// Motion configuration
+
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+$smooth: cubic-bezier(0.22, 1, 0.36, 1);
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+// ========================================
+// Section foundation
+// ========================================
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: 88px 92px;
+  background: linear-gradient(
+    145deg,
+    #f1f8f5 0%,
+    #ffffff 32%,
+    #f5faf7 70%,
+    #eaf7f2 100%
+  );
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: min(
+    calc(100% - 96px),
+    brand.$container-width
+  );
+  margin-inline: auto;
+}
+
+// ========================================
+// Decorative background
+// ========================================
+
+.topWave,
+.bottomWave {
+  position: absolute;
+  z-index: -1;
+  border: 3px solid #ffffffb3;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.topWave {
+  top: -260px;
+  right: -220px;
+  width: 850px;
+  height: 420px;
+  background: linear-gradient(
+    135deg,
+    #18b18510,
+    #18b18555
+  );
+  box-shadow:
+    0 0 0 28px #18b1850c,
+    0 0 0 58px #18b18506;
+  transform: rotate(16deg);
+}
+
+.bottomWave {
+  bottom: -320px;
+  left: -220px;
+  width: 1100px;
+  height: 430px;
+  background: linear-gradient(
+    135deg,
+    #18b18550,
+    #18b18510
+  );
+  box-shadow:
+    0 0 0 30px #18b18510,
+    0 0 0 60px #18b18508;
+  transform: rotate(10deg);
+}
+
+.pattern {
+  position: absolute;
+  z-index: -1;
+  top: 45px;
+  left: 25px;
+  width: 210px;
+  height: 170px;
+  background-image: radial-gradient(
+    circle,
+    #18b18540 1.4px,
+    transparent 2px
+  );
+  background-size: 13px 13px;
+  mask-image: linear-gradient(
+    135deg,
+    #000000,
+    transparent
+  );
+  pointer-events: none;
+}
+
+// ========================================
+// Section heading
+// ========================================
+
+.header {
+  max-width: 880px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px 16px;
+  border: 1px solid #18b18518;
+  border-radius: 100px;
+  background: #e0f5ed;
+  color: brand.$green-text;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: brand.$green;
+  box-shadow: 0 0 0 4px #18b18515;
+}
+
+.section .heading {
+  margin: 17px 0 16px;
+  color: brand.$heading;
+  font-family: var(--heading), sans-serif;
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+.highlight {
+  color: brand.$primary;
+}
+
+.animatedWord {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  transform-origin: center bottom;
+}
+
+.description {
+  max-width: 690px;
+  margin: 0 auto;
+  color: brand.$text;
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.8;
+}
+
+// ========================================
+// Timeline foundation
+// ========================================
+
+.timeline {
+  --timeline-progress: 1;
+  --timeline-column: 86px;
+
+  position: relative;
+  display: flex;
+  max-width: 1240px;
+  flex-direction: column;
+  gap: 48px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+
+  // Base timeline track
+
+  &::before {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    border-radius: 4px;
+    background: #18b18525;
+    content: "";
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  // Scroll-driven progress
+
+  &::after {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    border-radius: 4px;
+    background: linear-gradient(
+      to bottom,
+      #18b185,
+      #087354
+    );
+    content: "";
+    transform:
+      translateX(-50%)
+      scaleY(var(--timeline-progress));
+    transform-origin: center top;
+    pointer-events: none;
+  }
+}
+
+// ========================================
+// Alternating module layout
+// ========================================
+
+.module {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns:
+    minmax(0, 1fr)
+    var(--timeline-column)
+    minmax(0, 1fr);
+  grid-template-areas:
+    "visual marker content";
+  align-items: center;
+}
+
+.reversed {
+  grid-template-areas:
+    "content marker visual";
+}
+
+// ========================================
+// Timeline markers
+// ========================================
+
+.marker {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  grid-area: marker;
+  align-items: center;
+  justify-content: center;
+}
+
+.markerCircle {
+  position: relative;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 5px solid #ffffff;
+  border-radius: 50%;
+  background: brand.$green;
+  color: #12372c;
+  box-shadow:
+    0 0 0 1px #18b18550,
+    0 0 0 8px #18b18512,
+    0 8px 20px #08735418;
+  font-family: var(--heading), sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+// ========================================
+// Module image
+// ========================================
+
+.visual {
+  position: relative;
+  min-width: 0;
+  grid-area: visual;
+  border: 6px solid #ffffff;
+  border-radius: 30px;
+  background: #e0f3ea;
+  box-shadow:
+    0 18px 45px #08735412,
+    0 0 0 1px #18b18515;
+}
+
+.imageFrame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+}
+
+.image {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 1000ms $smooth;
+}
+
+.imageOverlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 45%,
+    #12372c35 100%
+  );
+  pointer-events: none;
+}
+
+.imageShine {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::after {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: -65%;
+    width: 40%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #ffffff55,
+      transparent
+    );
+    content: "";
+    transform: skewX(-20deg);
+  }
+}
+
+// Floating image label
+
+.imageLabel {
+  position: absolute;
+  z-index: 3;
+  bottom: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #ffffffd9;
+  border-radius: 100px;
+  background: #ffffffe6;
+  color: brand.$green-text;
+  box-shadow: 0 6px 20px #12372c12;
+  backdrop-filter: blur(20px);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+// ========================================
+// Module content
+// ========================================
+
+.content {
+  position: relative;
+  min-width: 0;
+  grid-area: content;
+  padding: 20px 14px;
+}
+
+.moduleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: brand.$green-text;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.moduleIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid #18b18518;
+  border-radius: 15px;
+  background: linear-gradient(
+    135deg,
+    #e7f8f0,
+    #d7f1e6
+  );
+  color: brand.$green-text;
+}
+
+.section .moduleTitle {
+  margin: 16px 0 13px;
+  color: brand.$heading;
+  font-family: var(--heading), sans-serif;
+  font-size: clamp(25px, 2.5vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.moduleDescription {
+  max-width: 500px;
+  margin: 0;
+  color: brand.$text;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+// ========================================
+// Module feature list
+// ========================================
+
+.features {
+  display: grid;
+  gap: 12px;
+  margin: 23px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: brand.$text;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: brand.$green-text;
+  }
+}
+
+// ========================================
+// Hover effects
+// ========================================
+
+@media (hover: hover) and (pointer: fine) {
+  .visual:hover {
+    .image {
+      transform: scale(1.06);
+    }
+
+    .imageShine::after {
+      animation: hoverSweep 1100ms $smooth both;
+    }
+  }
+}
+
+// ========================================
+// Call to action
+// ========================================
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 48px;
+}
+
+.primaryButton {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 26px;
+  overflow: hidden;
+  border: 1px solid brand.$button-border;
+  border-radius: brand.$button-radius;
+  background: brand.$button;
+  color: brand.$button-text;
+  box-shadow: brand.$button-shadow;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 300ms ease,
+    box-shadow 350ms ease,
+    transform 350ms $ease;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    top: -40%;
+    bottom: -40%;
+    left: -65%;
+    width: 40%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #ffffff65,
+      transparent
+    );
+    content: "";
+    transform: skewX(-20deg);
+    pointer-events: none;
+  }
+
+  svg {
+    flex-shrink: 0;
+    transition: transform 350ms $ease;
+  }
+
+  &:hover {
+    background: brand.$button-hover;
+    color: brand.$button-text;
+    box-shadow: brand.$button-hover-shadow;
+    transform: translateY(-3px);
+
+    &::before {
+      animation: hoverSweep 800ms $smooth both;
+    }
+
+    svg {
+      transform: translate(3px, -3px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.textLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: brand.$green-text;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+
+  svg {
+    flex-shrink: 0;
+    transition: transform 350ms $ease;
+  }
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    svg {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
+.primaryButton:focus-visible,
+.textLink:focus-visible {
+  outline: 3px solid brand.$green-text;
+  outline-offset: 4px;
+}
+
+// ========================================
+// Independent scroll animations
+// ========================================
+
+// Content remains visible by default.
+// Animations are applied only on entry.
+
+.header[data-motion-state="active"] {
+  .eyebrow {
+    animation: fadeUp 550ms $ease backwards;
+  }
+
+  .statusDot {
+    animation: statusPulse 850ms ease 2;
+  }
+
+  .letter {
+    animation:
+      characterReveal 450ms $ease backwards;
+    animation-delay: calc(
+      120ms + var(--motion-index, 0) * 35ms
+    );
+  }
+
+  .description {
+    animation:
+      blurReveal 750ms 850ms $ease backwards;
+  }
+}
+
+.module {
+  --image-enter-x: -30px;
+  --content-enter-x: 30px;
+  --image-mask: inset(0 100% 0 0);
+}
+
+.reversed {
+  --image-enter-x: 30px;
+  --content-enter-x: -30px;
+  --image-mask: inset(0 0 0 100%);
+}
+
+.module[data-motion-state="active"] {
+  .visual {
+    animation:
+      imageEntrance 950ms $ease backwards;
+  }
+
+  .imageFrame {
+    animation:
+      imageMask 1100ms $ease backwards;
+  }
+
+  .image {
+    animation:
+      cinematicZoom 1500ms $smooth backwards;
+  }
+
+  .imageLabel {
+    animation:
+      fadeUp 650ms 600ms $ease backwards;
+  }
+
+  .imageShine::after {
+    animation:
+      lightSweep 1100ms 650ms $smooth both;
+  }
+
+  .markerCircle {
+    animation:
+      markerEntrance 650ms 120ms $spring backwards;
+  }
+
+  .content {
+    animation:
+      contentEntrance 850ms 120ms $ease backwards;
+  }
+
+  .moduleIcon {
+    animation:
+      iconEntrance 650ms 220ms $spring backwards;
+  }
+
+  .moduleTitle {
+    animation:
+      blurReveal 700ms 300ms $ease backwards;
+  }
+
+  .moduleDescription {
+    animation:
+      fadeUp 650ms 420ms $ease backwards;
+  }
+
+  .feature {
+    animation:
+      featureEntrance 550ms $ease backwards;
+    animation-delay: calc(
+      520ms + var(--motion-index, 0) * 100ms
+    );
+  }
+}
+
+.actions[data-motion-state="active"] {
+  .primaryButton {
+    animation:
+      fadeUp 750ms $ease backwards;
+
+    &::before {
+      animation:
+        lightSweep 900ms 650ms $smooth both;
+    }
+
+    &:hover::before {
+      animation:
+        hoverSweep 800ms $smooth both;
+    }
+  }
+
+  .textLink {
+    animation:
+      fadeUp 750ms 180ms $ease backwards;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .module[data-motion-state="active"] {
+    .visual:hover {
+      .imageShine::after {
+        animation:
+          hoverSweep 1100ms $smooth both;
+      }
+    }
+  }
+}
+
+// ========================================
+// Animation keyframes
+// ========================================
+
+@keyframes characterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blurReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes imageEntrance {
+  from {
+    opacity: 0;
+    transform:
+      translateX(var(--image-enter-x))
+      scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes imageMask {
+  from {
+    clip-path: var(--image-mask);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes cinematicZoom {
+  from {
+    transform: scale(1.15);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes contentEntrance {
+  from {
+    opacity: 0;
+    transform:
+      translateX(var(--content-enter-x));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes markerEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes iconEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.65) rotate(-12deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes featureEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px #18b18515;
+  }
+
+  50% {
+    box-shadow: 0 0 0 8px #18b18508;
+  }
+}
+
+@keyframes lightSweep {
+  from {
+    transform: translateX(0) skewX(-20deg);
+  }
+
+  to {
+    transform: translateX(500%) skewX(-20deg);
+  }
+}
+
+@keyframes hoverSweep {
+  from {
+    transform: translateX(0) skewX(-20deg);
+  }
+
+  to {
+    transform: translateX(500%) skewX(-20deg);
+  }
+}
+
+// ========================================
+// Small desktop
+// ========================================
+
+@media (max-width: 1279px) {
+  .section {
+    padding-block: 72px;
+  }
+
+  .container {
+    width: calc(100% - 64px);
+  }
+
+  .timeline {
+    --timeline-column: 68px;
+
+    gap: 36px;
+  }
+
+  .visual {
+    border-radius: 26px;
+  }
+
+  .imageFrame {
+    border-radius: 20px;
+  }
+
+  .content {
+    padding: 12px 6px;
+  }
+
+  .markerCircle {
+    width: 46px;
+    height: 46px;
+    border-width: 4px;
+    font-size: 19px;
+  }
+
+  .moduleDescription {
+    font-size: 14px;
+  }
+
+  .features {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .feature {
+    font-size: 13px;
+  }
+}
+
+// ========================================
+// Tablet
+// ========================================
+
+@media (max-width: 1023px) {
+  .section {
+    padding-block: 64px;
+  }
+
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .header {
+    margin-bottom: 40px;
+  }
+
+  .timeline {
+    --timeline-column: 54px;
+
+    gap: 32px;
+  }
+
+  .moduleIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .moduleLabel {
+    gap: 9px;
+    font-size: 11px;
+  }
+
+  .section .moduleTitle {
+    margin: 12px 0 10px;
+    font-size: clamp(23px, 2.8vw, 29px);
+  }
+
+  .markerCircle {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+
+  .imageFrame {
+    aspect-ratio: 4 / 4.5;
+  }
+
+  .visual {
+    border-width: 4px;
+    border-radius: 24px;
+  }
+}
+
+// ========================================
+// Mobile timeline
+// ========================================
+
+@media (max-width: 767px) {
+  .container {
+    width: min(
+      calc(100% - 40px),
+      600px
+    );
+  }
+
+  .timeline {
+    --timeline-column: 36px;
+
+    gap: 36px;
+
+    &::before,
+    &::after {
+      left: 18px;
+      width: 2px;
+    }
+  }
+
+  .module,
+  .reversed {
+    --image-enter-x: 0px;
+    --content-enter-x: 0px;
+    --image-mask: inset(100% 0 0 0);
+
+    grid-template-columns:
+      var(--timeline-column)
+      minmax(0, 1fr);
+
+    grid-template-areas:
+      "marker visual"
+      ". content";
+
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 16px;
+  }
+
+  .marker {
+    padding-top: 14px;
+  }
+
+  .markerCircle {
+    width: 34px;
+    height: 34px;
+    border-width: 3px;
+    font-size: 15px;
+    box-shadow:
+      0 0 0 1px #18b18550,
+      0 0 0 4px #18b18512;
+  }
+
+  .imageFrame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .content {
+    padding: 0 2px 10px;
+  }
+
+  .module[data-motion-state="active"] {
+    .visual {
+      animation:
+        fadeUp 850ms $ease backwards;
+    }
+
+    .content {
+      animation:
+        fadeUp 750ms 100ms $ease backwards;
+    }
+  }
+}
+
+// ========================================
+// Small mobile
+// ========================================
+
+@media (max-width: 599px) {
+  .section {
+    padding-block: 48px 54px;
+  }
+
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .header {
+    margin-bottom: 32px;
+  }
+
+  .eyebrow {
+    padding: 7px 11px;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+  }
+
+  .section .heading {
+    margin: 14px 0 12px;
+    font-size: clamp(27px, 7vw, 38px);
+    line-height: 1.25;
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .timeline {
+    gap: 28px;
+  }
+
+  .visual {
+    border-radius: 20px;
+  }
+
+  .imageFrame {
+    border-radius: 16px;
+  }
+
+  .imageLabel {
+    bottom: 9px;
+    left: 9px;
+    gap: 6px;
+    padding: 7px 10px;
+    font-size: 10px;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .moduleIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .section .moduleTitle {
+    font-size: 23px;
+  }
+
+  .moduleDescription {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .features {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .feature {
+    gap: 8px;
+    font-size: 12px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .primaryButton {
+    width: 100%;
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+
+  .textLink {
+    font-size: 13px;
+  }
+
+  .topWave {
+    right: -520px;
+  }
+
+  .bottomWave {
+    left: -580px;
+  }
+
+  .pattern {
+    width: 110px;
+    height: 110px;
+  }
+}
+
+// ========================================
+// Keyboard accessibility
+// ========================================
+
+.actions:focus-within {
+  .primaryButton,
+  .textLink {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none;
+  }
+}
+
+// ========================================
+// Reduced motion accessibility
+// ========================================
+
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .section [data-market-motion],
+  .section [data-market-motion] * {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+
+  .timeline {
+    --timeline-progress: 1 !important;
+  }
+}

@@ -1,0 +1,579 @@
+@use "./brand" as brand;
+
+// Public website foundation
+
+.site {
+  --site-purple: #{brand.$primary};
+  --site-green: #{brand.$green};
+  --site-green-text: #{brand.$green-text};
+  --site-lavender: #f9eaf1;
+  --site-mint: #e6f7f1;
+  --site-text: #{brand.$text};
+  --site-muted: #{brand.$muted};
+  --site-border: #{brand.$border};
+
+  display: flex;
+  min-height: 100vh;
+  flex: 1;
+  flex-direction: column;
+  background: var(--public-background, #f7f8fa);
+  color: brand.$text;
+  font-family: var(--interface), Arial, sans-serif;
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--heading), Arial, sans-serif;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid brand.$green-text;
+    outline-offset: 4px;
+  }
+
+  section[id] {
+    scroll-margin-top: 132px;
+  }
+}
+
+// Shared content container
+
+.container {
+  width: min(
+    calc(100% - 96px),
+    brand.$container-width
+  );
+  margin-inline: auto;
+}
+
+// Main public content
+
+.main {
+  min-width: 0;
+  flex: 1;
+  background-color: var(--public-background, #f7f8fa);
+}
+
+// Keyboard navigation
+
+.skipLink {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: brand.$white;
+  color: brand.$primary;
+
+  &:focus {
+    top: 12px;
+  }
+}
+
+// Shared CTA buttons
+
+.primaryButton,
+.secondaryButton,
+.whiteButton {
+  display: inline-flex;
+  min-height: 48px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border: 1px solid brand.$button-border;
+  border-radius: brand.$button-radius;
+  background: brand.$button;
+  color: brand.$button-text;
+  box-shadow: brand.$button-shadow;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms ease;
+
+  svg {
+    flex-shrink: 0;
+    color: inherit;
+  }
+
+  &:hover {
+    border-color: brand.$button-hover;
+    background: brand.$button-hover;
+    color: brand.$button-text;
+    box-shadow: brand.$button-hover-shadow;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Common section styles
+
+.section {
+  padding-block: 88px;
+  background: transparent;
+}
+
+.softSection {
+  background: transparent;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: brand.$green-text;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.sectionHeading {
+  max-width: 800px;
+  margin: 0 auto 42px;
+  text-align: center;
+
+  h2 {
+    margin-block: 12px 16px;
+    color: brand.$heading;
+    font-size: clamp(28px, 3.2vw, 42px);
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    color: brand.$text;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+}
+
+// Dedicated public page hero
+
+.pageHero {
+  padding-block: 24px 72px;
+  background: transparent;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: brand.$muted;
+  font-size: 12px;
+  line-height: 1.6;
+
+  a {
+    color: brand.$green-text;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.pageHeroContent {
+  max-width: 860px;
+  padding-top: 48px;
+
+  h1 {
+    margin-block: 16px 20px;
+    color: brand.$heading;
+    font-size: clamp(34px, 4vw, 56px);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+
+    span {
+      color: brand.$primary;
+    }
+  }
+
+  p {
+    max-width: 680px;
+    margin-bottom: 28px;
+    color: brand.$text;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+}
+
+// Service cards
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.serviceCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid brand.$border;
+  border-radius: 20px;
+  background: brand.$white;
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms ease;
+
+  h3 {
+    margin-block: 20px 12px;
+    color: brand.$heading;
+    font-size: 20px;
+  }
+
+  p {
+    margin-bottom: 24px;
+    color: brand.$text;
+    font-size: 15px;
+    line-height: 1.8;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    color: brand.$green-text;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &:hover {
+    border-color: #18b18555;
+    box-shadow: 0 14px 40px #12372c0a;
+    transform: translateY(-4px);
+  }
+}
+
+.serviceIcon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 14px;
+  background: #e6f7f1;
+  color: brand.$green-text;
+}
+
+// Market access and process cards
+
+.programGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.programCard {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid brand.$border;
+  border-radius: 18px;
+  background: #f0f8f5;
+
+  span {
+    color: brand.$green-text;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin-top: 14px;
+    color: brand.$heading;
+    font-size: 20px;
+  }
+
+  p {
+    margin-top: 12px;
+    color: brand.$text;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+}
+
+// Information notice
+
+.notice {
+  margin-top: 28px;
+  padding: 18px 22px;
+  border-left: 3px solid brand.$green;
+  border-radius: 0 12px 12px 0;
+  background: brand.$white;
+  color: brand.$text;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+// Shared contact section
+
+.contactSection {
+  padding-block: 64px;
+  background: transparent;
+  color: brand.$text;
+}
+
+.contactInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+
+  h2 {
+    margin-bottom: 12px;
+    color: brand.$heading;
+    font-size: clamp(26px, 3vw, 36px);
+  }
+
+  p {
+    max-width: 650px;
+    color: brand.$text;
+    line-height: 1.8;
+  }
+}
+
+// Shared footer foundation
+
+.footer {
+  padding-top: 64px;
+  border-top: 1px solid #18b18526;
+  background: linear-gradient(
+    180deg,
+    var(--public-background, #f7f8fa) 0%,
+    #edf7f3 42%,
+    #eaf5f0 100%
+  );
+  color: brand.$text;
+}
+
+.footerGrid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  gap: 40px;
+  padding-bottom: 48px;
+
+  h2 {
+    margin-bottom: 20px;
+    color: brand.$heading;
+    font-size: 16px;
+  }
+
+  p {
+    margin-top: 14px;
+    color: brand.$text;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  nav a {
+    color: brand.$text;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 250ms ease;
+
+    &:hover {
+      color: brand.$green-text;
+      text-decoration: underline;
+    }
+  }
+}
+
+.footerBrand {
+  color: brand.$heading;
+  font-family: var(--heading), sans-serif;
+  font-size: 24px;
+  text-decoration: none;
+}
+
+.footerAction {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 18px;
+  border-radius: brand.$button-radius;
+  background: brand.$button;
+  color: brand.$button-text;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 250ms ease;
+
+  &:hover {
+    background: brand.$button-hover;
+    color: brand.$button-text;
+  }
+}
+
+.footerBottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 24px;
+  border-top: 1px solid #18b18535;
+  color: brand.$text;
+  font-size: 13px;
+}
+
+// Small desktop
+
+@media (max-width: 1279px) {
+  .container {
+    width: calc(100% - 64px);
+  }
+
+  .footerGrid {
+    gap: 28px;
+  }
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .section {
+    padding-block: 64px;
+  }
+
+  .serviceGrid,
+  .programGrid,
+  .footerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contactInner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+// Mobile
+
+@media (max-width: 599px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .section {
+    padding-block: 48px;
+  }
+
+  .sectionHeading {
+    margin-bottom: 28px;
+
+    p {
+      font-size: 15px;
+    }
+  }
+
+  .pageHero {
+    padding-block: 20px 48px;
+  }
+
+  .pageHeroContent {
+    padding-top: 32px;
+
+    h1 {
+      font-size: clamp(30px, 8vw, 40px);
+    }
+
+    p {
+      font-size: 15px;
+    }
+  }
+
+  .serviceGrid,
+  .programGrid,
+  .footerGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .serviceCard,
+  .programCard {
+    padding: 22px;
+  }
+
+  .contactSection {
+    padding-block: 48px;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .whiteButton {
+    width: 100%;
+  }
+
+  .footerGrid {
+    gap: 32px;
+  }
+
+  .footerBottom {
+    flex-direction: column;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton,
+  .whiteButton,
+  .serviceCard,
+  .footerAction,
+  .footerGrid nav a {
+    transition: none;
+  }
+
+  .primaryButton:hover,
+  .secondaryButton:hover,
+  .whiteButton:hover,
+  .primaryButton:active,
+  .secondaryButton:active,
+  .whiteButton:active,
+  .serviceCard:hover {
+    transform: none;
+  }
+}

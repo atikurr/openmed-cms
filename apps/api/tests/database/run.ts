@@ -85,9 +85,18 @@ async function waitUntil(ready: () => Promise<boolean>) {
 
 async function run() {
   assert.equal(process.platform, "win32");
-  const browser = ["test:full-stack", "test:pages"].includes(
-    process.env.npm_lifecycle_event ?? "",
-  );
+  const manual = process.env.npm_lifecycle_event === "review:manual";
+  if (manual) assert(process.stdin.isTTY && process.stdout.isTTY);
+  const browser =
+    manual ||
+    [
+      "test:full-stack",
+      "test:pages",
+      "test:catalog:programs",
+      "test:catalog:services",
+      "test:catalog:roles",
+      "test:catalog:restricted",
+    ].includes(process.env.npm_lifecycle_event ?? "");
   assert.deepEqual(process.argv.slice(2), ["--disposable"]);
   assert(!process.env.NODE_ENV || process.env.NODE_ENV === "test");
   assert(!process.env.MONGODB_URI && !process.env.MONGODB_DB_NAME);
@@ -238,7 +247,7 @@ async function run() {
           ? [
               async function fullStack() {
                 const { verifyBrowser } = await import("./browser.js");
-                await verifyBrowser(replica, owned);
+                await verifyBrowser(replica, owned, manual);
               },
             ]
           : [

@@ -1,0 +1,797 @@
+
+@use "./brand" as brand;
+
+// Header layout
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  padding-bottom: 0;
+  background: #f7f8faed;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.headerInner {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+
+  width: min(
+    calc(100% - 64px),
+    brand.$container-width
+  );
+
+  min-height: 68px;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  margin: 8px auto 0;
+  padding: 7px 16px;
+
+  border: 1px solid brand.$glass-border;
+  border-radius: 100px;
+
+  background: brand.$glass;
+
+  box-shadow:
+    0 5px 24px #00000006,
+    inset 0 1px 2px #ffffff;
+
+  backdrop-filter: blur(brand.$glass-blur);
+
+  -webkit-backdrop-filter: blur(
+    brand.$glass-blur
+  );
+}
+
+// Brand logo
+
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+
+  padding-inline: 4px;
+
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid brand.$green-text;
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+.brandLogo {
+  display: block;
+
+  width: 166px;
+  height: auto;
+  max-height: 50px;
+
+  flex-shrink: 0;
+
+  object-fit: contain;
+  object-position: left center;
+}
+
+// Main navigation
+
+.navigation {
+  display: flex;
+
+  min-width: 0;
+
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+
+  gap: 2px;
+}
+
+.navLink,
+.navTrigger {
+  display: inline-flex;
+  box-sizing: border-box;
+
+  min-height: 42px;
+
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  padding: 9px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 100px;
+
+  background: transparent;
+
+  color: brand.$text;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+
+  svg {
+    flex-shrink: 0;
+
+    color: brand.$green-text;
+
+    transition:
+      color 220ms ease,
+      transform 220ms ease;
+  }
+
+  &:hover,
+  &[aria-current="page"],
+  &[aria-expanded="true"] {
+    border-color: #ffffff;
+
+    background: #ffffffc9;
+
+    color: brand.$primary;
+
+    box-shadow:
+      0 3px 12px #a8266109,
+      inset 0 1px 1px #ffffff;
+
+    svg {
+      color: brand.$primary;
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid brand.$green-text;
+    outline-offset: 2px;
+  }
+}
+
+.navGroup {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chevron {
+  margin-left: 1px;
+  color: brand.$green-text;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+// Dropdown navigation
+
+.dropdown {
+  position: absolute;
+
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 60;
+
+  box-sizing: border-box;
+
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  max-height: 70dvh;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 10px;
+
+  border: 1px solid #ffffff;
+  border-radius: 20px;
+
+  background: #fafcfbf7;
+
+  box-shadow:
+    0 16px 48px #00000012,
+    inset 0 1px 2px #ffffff;
+
+  backdrop-filter: blur(brand.$glass-blur);
+
+  -webkit-backdrop-filter: blur(
+    brand.$glass-blur
+  );
+
+  transform-origin: top left;
+
+  animation:
+    glassReveal
+    280ms
+    brand.$motion-ease
+    backwards;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Keep the last dropdown inside the viewport.
+
+.navGroup:last-of-type {
+  .dropdown {
+    right: 0;
+    left: auto;
+
+    transform-origin: top right;
+  }
+}
+
+.dropdownHeading {
+  margin: 0 5px 6px;
+
+  padding: 9px 8px 12px;
+
+  border-bottom: 1px solid brand.$border;
+
+  color: brand.$primary;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.dropdownItem {
+  display: flex;
+  box-sizing: border-box;
+
+  min-height: 68px;
+
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 10px;
+
+  border-radius: 12px;
+
+  color: brand.$text;
+
+  text-decoration: none;
+
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+
+  &:hover {
+    background: #ffffff;
+
+    .dropdownTitle {
+      color: brand.$primary;
+    }
+
+    .dropdownIcon {
+      background: #f9eaf1;
+      color: brand.$primary;
+    }
+
+    .dropdownArrow {
+      color: brand.$primary;
+
+      transform: translate(2px, -2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid brand.$green-text;
+    outline-offset: -2px;
+
+    background: #ffffff;
+  }
+}
+
+.dropdownIcon {
+  display: grid;
+
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  place-items: center;
+
+  border-radius: 11px;
+
+  background: #e6f7f1;
+
+  color: brand.$green-text;
+
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.dropdownContent {
+  display: flex;
+
+  min-width: 0;
+
+  flex: 1;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.dropdownTitle {
+  color: brand.$text;
+
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dropdownDescription {
+  color: brand.$muted;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.dropdownArrow {
+  flex-shrink: 0;
+
+  color: brand.$green-text;
+
+  transition:
+    transform 220ms ease,
+    color 220ms ease;
+}
+
+// Brand CTA buttons
+
+.contactButton,
+.mobileContact {
+  display: inline-flex;
+  box-sizing: border-box;
+
+  min-height: 44px;
+
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 10px 14px;
+
+  border: 1px solid brand.$button-border;
+  border-radius: brand.$button-radius;
+
+  background: brand.$button;
+
+  color: brand.$button-text;
+
+  box-shadow: brand.$button-shadow;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+
+  svg {
+    flex-shrink: 0;
+    color: inherit;
+  }
+
+  &:hover {
+    border-color: brand.$button-hover;
+
+    background: brand.$button-hover;
+
+    color: brand.$button-text;
+
+    transform: translateY(-2px);
+
+    box-shadow: brand.$button-hover-shadow;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 3px solid brand.$green-text;
+    outline-offset: 4px;
+  }
+}
+
+.mobileContact,
+.menuToggle {
+  display: none;
+}
+
+// Liquid glass animation
+
+@keyframes glassReveal {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(-6px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0) scale(1);
+  }
+}
+
+// Large desktop
+
+@media (min-width: 1440px) {
+  .headerInner {
+    gap: 16px;
+
+    padding-inline: 18px;
+  }
+
+  .brandLogo {
+    width: 180px;
+    max-height: 54px;
+  }
+
+  .navigation {
+    gap: 3px;
+  }
+
+  .navLink,
+  .navTrigger {
+    gap: 7px;
+
+    padding-inline: 10px;
+
+    font-size: 13px;
+  }
+
+  .contactButton {
+    padding-inline: 16px;
+  }
+}
+
+// Compact desktop
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .headerInner {
+    width: calc(100% - 48px);
+
+    gap: 10px;
+
+    padding-inline: 12px;
+  }
+
+  .brandLogo {
+    width: 145px;
+    max-height: 46px;
+  }
+
+  .navigation {
+    gap: 1px;
+  }
+
+  .navLink,
+  .navTrigger {
+    gap: 5px;
+
+    padding-inline: 7px;
+
+    font-size: 12px;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .chevron {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  .contactButton {
+    gap: 6px;
+
+    padding-inline: 11px;
+
+    font-size: 11px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+// Tablet and mobile navigation
+
+@media (max-width: 1279px) {
+  .headerInner {
+    width: calc(100% - 64px);
+
+    min-height: 68px;
+
+    gap: 12px;
+
+    padding-inline: 14px;
+  }
+
+  .brandLogo {
+    width: 160px;
+    max-height: 48px;
+  }
+
+  .contactButton {
+    display: none;
+  }
+
+  .menuToggle {
+    display: grid;
+
+    width: 44px;
+    height: 44px;
+
+    flex-shrink: 0;
+
+    place-items: center;
+
+    padding: 0;
+
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+
+    background: #ffffffa6;
+
+    color: brand.$primary;
+
+    cursor: pointer;
+
+    transition:
+      background-color 220ms ease,
+      box-shadow 220ms ease;
+
+    &:hover {
+      background: #ffffff;
+
+      box-shadow: 0 4px 14px #00000008;
+    }
+
+    &:focus-visible {
+      outline: 3px solid brand.$green-text;
+      outline-offset: 3px;
+    }
+  }
+
+  .navigation {
+    position: absolute;
+
+    top: calc(100% + 10px);
+    right: 0;
+    left: 0;
+
+    display: none;
+    box-sizing: border-box;
+
+    max-height: 70dvh;
+
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+
+    gap: 5px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 12px;
+
+    border: 1px solid #ffffff;
+    border-radius: 22px;
+
+    background: #fafcfbfa;
+
+    box-shadow:
+      0 18px 40px #00000012;
+
+    backdrop-filter:
+      blur(brand.$glass-blur);
+
+    -webkit-backdrop-filter:
+      blur(brand.$glass-blur);
+  }
+
+  .navigationOpen {
+    display: flex;
+
+    transform-origin: top center;
+
+    animation:
+      glassReveal
+      280ms
+      brand.$motion-ease
+      backwards;
+  }
+
+  .navLink,
+  .navTrigger {
+    width: 100%;
+
+    min-height: 46px;
+
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    padding: 12px 14px;
+
+    border-radius: 12px;
+
+    font-size: 14px;
+
+    white-space: normal;
+
+    text-align: left;
+  }
+
+  .chevron {
+    margin-left: auto;
+  }
+
+  .dropdown {
+    position: static;
+
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+
+    margin-top: 4px;
+
+    padding: 7px;
+
+    overflow: visible;
+
+    border-radius: 13px;
+
+    background: #f1f5f3;
+
+    box-shadow: none;
+  }
+
+  .dropdownItem {
+    gap: 9px;
+
+    padding: 9px 7px;
+  }
+
+  .dropdownIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mobileContact {
+    display: inline-flex;
+
+    width: 100%;
+
+    min-height: 46px;
+
+    margin-top: 8px;
+
+    padding: 12px 14px;
+
+    white-space: normal;
+  }
+}
+
+// Tablet spacing
+
+@media (max-width: 1023px) {
+  .headerInner {
+    width: calc(100% - 48px);
+  }
+}
+
+// Mobile layout
+
+@media (max-width: 599px) {
+  .headerInner {
+    width: calc(100% - 32px);
+
+    min-height: 62px;
+
+    margin-top: 7px;
+
+    padding: 7px 11px;
+  }
+
+  .brandLogo {
+    width: 140px;
+    height: auto;
+    max-height: 42px;
+  }
+
+  .navigation {
+    padding: 10px;
+
+    border-radius: 20px;
+  }
+
+  .navLink,
+  .navTrigger {
+    padding-inline: 11px;
+  }
+
+  .dropdownTitle {
+    font-size: 12px;
+  }
+
+  .dropdownDescription {
+    font-size: 11px;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .navigationOpen,
+  .dropdown {
+    animation: none;
+  }
+
+  .navLink,
+  .navLink svg,
+  .navTrigger,
+  .navTrigger svg,
+  .dropdownItem,
+  .dropdownIcon,
+  .dropdownArrow,
+  .contactButton,
+  .mobileContact,
+  .menuToggle {
+    transition: none;
+  }
+
+  .contactButton:hover,
+  .mobileContact:hover,
+  .dropdownItem:hover .dropdownArrow {
+    transform: none;
+  }
+}

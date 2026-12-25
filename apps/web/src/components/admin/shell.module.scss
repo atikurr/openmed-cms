@@ -3,7 +3,7 @@
   flex-direction: column;
   background: var(--sidebar);
   color: var(--sidebar-foreground);
-  --ring: var(--mint);
+  border-inline-end: 1px solid var(--sidebar-border);
   height: 100dvh;
 }
 .shell {
@@ -44,7 +44,7 @@
 }
 .brand {
   height: 82px;
-  color: var(--white);
+  color: var(--sidebar-foreground);
   font:
     600 21px/1.1 var(--heading),
     sans-serif;
@@ -111,7 +111,7 @@
     color: var(--sidebar-icon);
   }
   a[aria-current] {
-    color: var(--white);
+    color: var(--sidebar-foreground);
     background: var(--sidebar-active);
     box-shadow: inset 3px 0 var(--green);
   }
@@ -184,7 +184,6 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 10px 32px #25133916;
   font:
     500 14px var(--interface),
     sans-serif;
@@ -243,7 +242,6 @@
   border-radius: 18px;
   padding: 42px 20px;
   min-height: clamp(390px, 57vh, 620px);
-  box-shadow: 0 4px 18px #25133904;
   h2 {
     font:
       600 clamp(19px, 2vw, 24px)/1.4 var(--heading),

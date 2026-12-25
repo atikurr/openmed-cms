@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { workspaceNavigation } from "../src/components/admin/navigation.ts";
 
 import { verifyPages } from "./pages.mjs";
+import { verifyCatalog } from "./catalog.mjs";
 
 export const review = fileURLToPath(
   new URL("../../../.turbo/admin-review/", import.meta.url),
@@ -46,7 +47,13 @@ export async function verifyProfile(page, slug) {
   return permissions.getByRole("listitem").allTextContents();
 }
 
-export async function verifyRoles(browser, fixtures, origin, checkPages) {
+export async function verifyRoles(
+  browser,
+  fixtures,
+  origin,
+  checkPages,
+  catalog = false,
+) {
   assert.equal(fixtures.length, 6);
   for (const { slug, token, expected } of fixtures) {
     const context = await browser.newContext({
@@ -71,7 +78,26 @@ export async function verifyRoles(browser, fixtures, origin, checkPages) {
         },
       ]);
       const page = await context.newPage();
+      if (catalog) {
+        const reader = expected.includes("pages.read");
+        if (catalog === "roles" && !reader) continue;
+        if (catalog === "restricted" && reader) continue;
+        if (
+          ["programs", "services"].includes(catalog) &&
+          slug !== "super-admin"
+        )
+          continue;
+        await verifyCatalog(page, origin, expected, review, catalog);
+        // Run denied Pages checks in the same isolated shard as denied catalog reads.
+        if (catalog === "restricted") {
+          await verifyPages(page, origin, slug, expected, review);
+          process.send("pages access verified " + slug);
+        }
+        process.send("catalog verified " + slug);
+        continue;
+      }
       if (checkPages) {
+        if (!expected.includes("pages.read")) continue;
         if (slug !== "super-admin")
           await verifyPages(page, origin, slug, expected, review);
         process.send("pages access verified " + slug);
@@ -100,10 +126,12 @@ export async function verifyRoles(browser, fixtures, origin, checkPages) {
       const pages = Number(expected.includes("pages.read"));
       assert.equal(await nav.locator('a[href="/admin/pages"]').count(), pages);
       assert.equal(
-        await nav.locator('a:not([href="/admin/pages"])').count(),
+        await nav
+          .locator('a[href="/admin/dashboard"],a[href="/admin/security"]')
+          .count(),
         2,
       );
-      assert.equal(await nav.locator("a").count(), 2 + pages);
+      assert.equal(await nav.locator("a").count(), 2 + 4 * pages);
       const reporting = await page
         .getByText("Reporting unavailable", { exact: true })
         .count();
@@ -124,7 +152,7 @@ export async function verifyRoles(browser, fixtures, origin, checkPages) {
         "sales-manager": 2,
         "support-agent": 2,
       };
-      assert.equal(restricted, 9 - allowedCounts[slug]);
+      assert.equal(restricted, 9 - allowedCounts[slug] + 6 * (1 - pages));
       assert.equal(
         await page.getByText("Activity feed unavailable").count(),
         Number(expected.includes("audit.read")),

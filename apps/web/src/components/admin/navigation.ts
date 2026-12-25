@@ -1,4 +1,5 @@
 import type { Permission } from "../../lib/contracts";
+
 export type ModuleLink = {
   label: string;
   permission?: Permission;
@@ -6,7 +7,11 @@ export type ModuleLink = {
 };
 
 export const previewPath = "/design-preview";
-export const navigation: { label: string; items: ModuleLink[] }[] = [
+
+export const navigation: {
+  label: string;
+  items: ModuleLink[];
+}[] = [
   {
     label: "Overview",
     items: [{ label: "Dashboard", href: previewPath }, { label: "Analytics" }],
@@ -32,7 +37,10 @@ export const navigation: { label: string; items: ModuleLink[] }[] = [
     items: [
       { label: "Themes", permission: "themes.manage" },
       { label: "Navigation", permission: "menus.manage" },
-      { label: "Header and Footer", permission: "settings.manage" },
+      {
+        label: "Header and Footer",
+        permission: "settings.manage",
+      },
     ],
   },
   {
@@ -63,6 +71,16 @@ export const navigation: { label: string; items: ModuleLink[] }[] = [
   },
 ];
 
+const availableRoutes: Readonly<Record<string, string>> = {
+  Pages: "/admin/pages",
+  Services: "/admin/services",
+  Technologies: "/admin/technologies",
+  "Market Access": "/admin/market-access",
+  Blog: "/admin/blog",
+  "Case Studies": "/admin/case-studies",
+  Academy: "/admin/academy",
+};
+
 export function activeModule(path: string, groups = navigation) {
   return groups
     .flatMap((group) => group.items)
@@ -77,10 +95,11 @@ export function activeModule(path: string, groups = navigation) {
 
 export function breadcrumbs(path: string, children: readonly string[] = []) {
   const page = activeModule(path);
+
   return page ? ["Workspace", page.label, ...children] : ["Workspace"];
 }
 
-// Self-service security is available independently of business grants.
+// Self-service security is independent of business grants.
 export function workspaceNavigation(grants: readonly Permission[]) {
   return navigation
     .map((group) => ({
@@ -88,12 +107,20 @@ export function workspaceNavigation(grants: readonly Permission[]) {
       items: group.items.flatMap((item): ModuleLink[] => {
         if (item.label === "Dashboard" || item.label === "Security") {
           return [
-            { label: item.label, href: "/admin/" + item.label.toLowerCase() },
+            {
+              label: item.label,
+              href: "/admin/" + item.label.toLowerCase(),
+            },
           ];
         }
-        if (!item.permission || !grants.includes(item.permission)) return [];
-        if (item.label === "Pages") return [{ ...item, href: "/admin/pages" }];
-        return [item];
+
+        if (!item.permission || !grants.includes(item.permission)) {
+          return [];
+        }
+
+        const href = availableRoutes[item.label];
+
+        return href ? [{ ...item, href }] : [item];
       }),
     }))
     .filter((group) => group.items.length > 0);

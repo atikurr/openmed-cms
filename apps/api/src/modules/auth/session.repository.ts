@@ -3,6 +3,7 @@ import mongoose, { Types } from "mongoose";
 import { Session } from "./credential.model.js";
 import { AuditLog } from "./history.model.js";
 import { User } from "./identity.model.js";
+import { developmentAccountFilter } from "./development.account.js";
 
 import type { ClientSession } from "mongoose";
 
@@ -17,16 +18,21 @@ export function eligibleAccount() {
   } as const;
 }
 
-// Serialize count-and-insert and account-wide mutations on an existing user.
-// Only the version key is touched. No user-provided update objects are accepted.
+// Serialize account-wide mutations on an existing user.
 export async function lockAccount(userId: UserId, session: ClientSession) {
-  if (!(userId instanceof Types.ObjectId)) throw new Error("Invalid account");
+  if (!(userId instanceof Types.ObjectId)) {
+    throw new Error("Invalid account");
+  }
+
   const result = await User.collection.updateOne(
     { _id: userId },
     { $inc: { __v: 1 } },
     { session },
   );
-  if (result.matchedCount !== 1) throw new Error("Account unavailable");
+
+  if (result.matchedCount !== 1) {
+    throw new Error("Account unavailable");
+  }
 }
 
 export function live(now: Date) {
@@ -43,28 +49,53 @@ export async function findSession(
   now: Date,
   transaction: ClientSession,
 ) {
+  const isTest = process.env.NODE_ENV === "test";
+
+  const isDevelopment =
+    process.env.NODE_ENV === "development" &&
+    process.env.OPENMED_DEV_AUTH_ENABLED === "true";
+
+  // Authentication remains unavailable in unsupported environments.
+  if (!isTest && !isDevelopment) {
+    return null;
+  }
+
+  const accountFilter = isDevelopment
+    ? developmentAccountFilter()
+    : {
+        ...eligibleAccount(),
+        email: /@example\.test$/,
+      };
+
   const record = await Session.findOne({
     ...live(now),
     tokenHash,
-    assurance: { $in: ["synthetic-mfa", "totp", "recovery"] },
+    assurance: {
+      $in: isTest
+        ? ["synthetic-mfa", "totp", "recovery"]
+        : ["totp", "recovery"],
+    },
   })
     .select("+credentialVersion +tokenHash")
     .session(transaction);
+
   if (
     !record ||
     !Number.isSafeInteger(record.credentialVersion) ||
     record.credentialVersion < 1
-  )
+  ) {
     return null;
+  }
+
   const owner = await User.exists({
-    ...eligibleAccount(),
+    ...accountFilter,
     _id: record.userId,
     credentialVersion: record.credentialVersion,
-    email: /@example\.test$/,
     ...(record.assurance === "synthetic-mfa"
       ? { roleIds: { $size: 0 } }
       : { "roleIds.0": { $exists: true } }),
   }).session(transaction);
+
   return owner ? record : null;
 }
 
@@ -75,8 +106,8 @@ export async function revokeRecords(
   selection: { only?: UserId; except?: UserId } = {},
 ) {
   const filter = selection.except ? { _id: { $ne: selection.except } } : {};
-  // A malformed expiry must never block account-wide revocation. This
-  // fixed, monotonic write cannot change credentials or restore a session.
+
+  // Revocation must not depend on session expiry.
   const result = await Session.collection.updateMany(
     {
       userId,
@@ -84,9 +115,15 @@ export async function revokeRecords(
       ...filter,
       ...(selection.only ? { _id: selection.only } : {}),
     },
-    { $set: { revokedAt: now, updatedAt: now } },
+    {
+      $set: {
+        revokedAt: now,
+        updatedAt: now,
+      },
+    },
     { session: transaction },
   );
+
   return result.modifiedCount;
 }
 
@@ -102,7 +139,10 @@ export async function securityEvent(
     resourceId: userId,
     requestId,
     outcome: action === "reset_delivery_failed" ? "failure" : "success",
-    metadata: { channel: "system", reason: "security" },
+    metadata: {
+      channel: "system",
+      reason: "security",
+    },
   }).save({ session });
 }
 

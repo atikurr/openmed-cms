@@ -1,5 +1,5 @@
+import { Count } from "./summary";
 import {
-  Activity,
   BookOpen,
   Bot,
   BriefcaseBusiness,
@@ -86,9 +86,7 @@ export function AdminSidebar({
   return (
     <>
       <div className={styles.brand} aria-label="OpenMed Solutions">
-        <span className={styles.mark}>
-          <Activity aria-hidden="true" size={24} />
-        </span>
+        {compact && "OM"}
         {!compact && (
           <span>
             OpenMed<small>Solutions</small>
@@ -104,6 +102,9 @@ export function AdminSidebar({
               <>
                 <Icon size={18} aria-hidden="true" />
                 {!compact && item.label}
+                {workspace && !compact && item.href && (
+                  <Count label={item.label} />
+                )}
               </>
             );
             return (

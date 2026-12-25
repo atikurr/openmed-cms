@@ -25,40 +25,70 @@ export function localAuthentication(
   owned: () => void,
 ): Router {
   const parsed = configuration.safeParse(input);
+
   if (
     !parsed.success ||
     !securityConfig.environment.isTest ||
     securityConfig.cors.allowedOrigins.length !== 1 ||
     securityConfig.cors.allowedOrigins[0] !== parsed.data.origin
   ) {
-    throw new Error("Invalid local authentication configuration");
+    throw new Error(
+      "Invalid local authentication configuration",
+    );
   }
-  const { origin, key, version } = parsed.data;
+
+  const {
+    origin,
+    key,
+    version,
+  } = parsed.data;
+
   const guard = disposableGuard(replica, owned);
+
   const router = Router();
-  // Recheck the owned process and connection before any session lookup.
-  router.use(["/auth", "/admin/pages", "/public/pages"], (req, res, next) => {
-    res.setHeader("Cache-Control", "no-store");
-    guard();
-    if (
-      !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
-        req.socket.remoteAddress ?? "",
-      )
-    ) {
-      res.sendStatus(403);
-      return;
-    }
-    next();
-  });
+
+  router.use(
+    [
+      "/auth",
+      "/admin/catalog",
+      "/admin/pages",
+      "/admin/dashboard",
+      "/public",
+    ],
+    (req, res, next) => {
+      res.setHeader("Cache-Control", "no-store");
+
+      guard();
+
+      if (
+        ![
+          "127.0.0.1",
+          "::1",
+          "::ffff:127.0.0.1",
+        ].includes(req.socket.remoteAddress ?? "")
+      ) {
+        res.sendStatus(403);
+        return;
+      }
+
+      next();
+    },
+  );
+
   router.use(
     "/auth",
     adminRouter(
-      disposableMfa(replica, owned, mfaVault(key, version)),
+      disposableMfa(
+        replica,
+        owned,
+        mfaVault(key, version),
+      ),
       disposableSessions(replica, owned),
       sessionCookie("development", origin),
       origin,
       router,
     ),
   );
+
   return router;
 }

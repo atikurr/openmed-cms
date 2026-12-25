@@ -14,6 +14,14 @@ import {
 } from "../shared/persistence.js";
 
 import {
+  accessFields,
+  accessPersistenceFields,
+  accessSchema,
+  contentVersionSchema,
+  hasValidAccessState,
+} from "./access.model.js";
+
+import {
   appearance,
   block,
   path,
@@ -24,8 +32,15 @@ import {
 } from "./blocks.js";
 
 const title = text(160);
+
 const template = z.enum(["home", "standard", "landing", "listing", "detail"]);
-const identity = { title, slug: publicSlug, canonicalPath: path, template };
+
+const identity = {
+  title,
+  slug: publicSlug,
+  canonicalPath: path,
+  template,
+};
 
 const identityFields = {
   title: String,
@@ -79,12 +94,14 @@ export const pageRecord = z
   .strictObject({
     ...identity,
     ...lifecycle,
+    ...accessFields,
     parentId: id.optional(),
     draftVersion: version,
     publishedRevisionId: id.optional(),
     scheduledRevisionId: id.optional(),
   })
   .refine(hasValidPublicationState)
+  .refine(hasValidAccessState)
   .refine(
     (page) =>
       pageInput.safeParse({
@@ -104,6 +121,7 @@ export const Page = persistence(
   {
     ...identityFields,
     ...publicationFields,
+    ...accessPersistenceFields,
     parentId: ref("Page"),
     draftVersion: Number,
     publishedRevisionId: ref("PageRevision"),
@@ -148,13 +166,18 @@ const blocks = z
       unique(items.map((section) => section.blockId)) &&
       items.every((section, index) => {
         const previousSection = items[index - 1];
+
         return !previousSection || previousSection.position < section.position;
       }),
   );
 
 export const snapshot = z
-  .strictObject({ page: pageInput, blocks })
+  .strictObject({
+    page: pageInput,
+    blocks,
+  })
   .refine((revision) => bounded(revision, 2 * 1024 * 1024));
+
 export type PublishedPage = z.output<typeof snapshot>;
 
 export const PageRevision = persistence(
@@ -182,7 +205,7 @@ export const PageRevision = persistence(
   },
 );
 
-const details = {
+export const details = {
   Service: z.strictObject({
     category: z.enum([
       "medical_device_registration",
@@ -196,9 +219,25 @@ const details = {
       "academy",
     ]),
   }),
-  Technology: z.strictObject({ application: text(500) }),
-  Program: z.strictObject({ modules: z.array(title).min(1).max(40) }),
+
+  Technology: z.strictObject({
+    application: text(500),
+  }),
+
+  Program: z.strictObject({
+    modules: z.array(title).min(1).max(40),
+  }),
+
   Package: z.strictObject({
+    included: z
+      .array(
+        z.strictObject({
+          programId: z.string().regex(/^[a-f0-9]{24}$/),
+          key: z.enum(["A", "B", "C", "D"]),
+        }),
+      )
+      .max(40)
+      .optional(),
     tier: z.enum(["Starter", "Growth", "Complete"]),
     features: z.array(title).min(1).max(40),
     price: z
@@ -208,9 +247,20 @@ const details = {
       })
       .optional(),
   }),
-  Post: z.strictObject({ tags: z.array(publicSlug).max(12).refine(unique) }),
-  Faq: z.strictObject({ question: text(300) }),
-  CaseStudy: z.strictObject({ challenge: text(1000), outcome: text(1000) }),
+
+  Post: z.strictObject({
+    tags: z.array(publicSlug).max(12).refine(unique),
+  }),
+
+  Faq: z.strictObject({
+    question: text(300),
+  }),
+
+  CaseStudy: z.strictObject({
+    challenge: text(1000),
+    outcome: text(1000),
+  }),
+
   TrainingProgram: z.strictObject({
     audience: title,
     durationMinutes: z.int().min(1).max(100000).optional(),
@@ -229,25 +279,67 @@ export const resourceInput = z.strictObject({
   body: richText,
   relatedServiceIds: related,
 });
+
 export type ResourceView = z.output<typeof resourceInput>;
 
 function businessModel<K extends keyof typeof details>(
   name: K,
   collection: string,
 ) {
+  const snapshotSchema = resourceInput.extend({
+    sortOrder: position,
+    details: details[name],
+  });
+
+  const managed = [
+    "Service",
+    "Technology",
+    "Program",
+    "Package",
+    "Post",
+    "CaseStudy",
+    "TrainingProgram",
+  ].includes(name);
+
   const record = resourceInput
     .extend({
       ...lifecycle,
+      ...(managed ? accessFields : {}),
+      contentVersion: managed
+        ? contentVersionSchema.optional()
+        : z.never().optional(),
+      publishedSnapshot: managed
+        ? snapshotSchema.optional()
+        : z.never().optional(),
       featuredMediaId: id.optional(),
       details: details[name],
     })
-    .refine(hasValidPublicationState);
+    .refine(hasValidPublicationState)
+    .refine((value) => {
+      if (!managed) return true;
+
+      const access = accessSchema.safeParse({
+        assignedTo: value.assignedTo,
+        approvedBy: value.approvedBy,
+        approvedAt: value.approvedAt,
+        approvedVersion: value.approvedVersion,
+        embargoUntil: value.embargoUntil,
+      });
+
+      return access.success && hasValidAccessState(access.data);
+    });
+
   return persistence(
     name,
     collection,
     record,
     {
       ...publicationFields,
+      ...(managed ? accessPersistenceFields : {}),
+      ...(managed ? { contentVersion: Number } : {}),
+      ...(managed
+        ? { publishedSnapshot: structured(snapshotSchema, 98304) }
+        : {}),
       title: String,
       slug: normalize,
       summary: String,
@@ -267,12 +359,19 @@ function businessModel<K extends keyof typeof details>(
 }
 
 export const Service = businessModel("Service", "services");
+
 export const Technology = businessModel("Technology", "technologies");
+
 export const Program = businessModel("Program", "programs");
+
 export const Package = businessModel("Package", "packages");
+
 export const Post = businessModel("Post", "posts");
+
 export const Faq = businessModel("Faq", "faqs");
+
 export const CaseStudy = businessModel("CaseStudy", "caseStudies");
+
 export const TrainingProgram = businessModel(
   "TrainingProgram",
   "trainingPrograms",
@@ -287,7 +386,9 @@ export const publicMedia = mediaInput.extend({
   visibility: z.literal("public"),
   status: z.literal("ready"),
 });
+
 export type PublicMedia = z.output<typeof publicMedia>;
+
 const dimension = z.int().min(1).max(50000).optional();
 
 const media = mediaInput
@@ -335,11 +436,11 @@ export const Media = persistence(
     resourceType: String,
     mime: String,
     bytes: Number,
+    alt: String,
+    caption: String,
     originalName: String,
     width: Number,
     height: Number,
-    alt: String,
-    caption: String,
     uploadedBy: ref("User"),
     visibility: { type: String, default: "private" },
     status: String,

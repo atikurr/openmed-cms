@@ -1,0 +1,443 @@
+@use "./brand" as brand;
+
+$green: #18b185;
+$green-text: #087354;
+$magenta: #a82661;
+$gray: #606060;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Section layout
+
+.section {
+  position: relative;
+  padding: 0 0 68px;
+  background: #f7f8fa;
+  color: $gray;
+}
+
+.container {
+  width: min(calc(100% - 96px), 1440px);
+  margin-inline: auto;
+}
+
+// FAQ glass panel
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 2fr);
+  align-items: stretch;
+  gap: 25px;
+  padding: 16px;
+  border: 1px solid #e5eae7;
+  border-radius: 23px;
+  background: #ffffffbd;
+  box-shadow:
+    0 6px 18px #243d3207,
+    inset 0 1px 1px #ffffff;
+}
+
+// FAQ photography
+
+.visual {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #e0eee8;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center 48%;
+  transition: transform 800ms $ease;
+}
+
+.visual:hover .image {
+  transform: scale(1.045);
+}
+
+// FAQ content
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 4px 4px 0;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0 0 4px;
+    color: $gray;
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.6px;
+  }
+
+  p {
+    margin: 0;
+    color: $gray;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.headingIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  color: $magenta;
+}
+
+// Compact accordion
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.item {
+  overflow: hidden;
+  border: 1px solid #e7e9e8;
+  border-radius: 11px;
+  background: #f7f8fa;
+  box-shadow: 0 2px 5px #00000003;
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+
+  &:hover {
+    border-color: #18b18560;
+  }
+}
+
+.itemOpen {
+  border-color: #18b18526;
+  background: linear-gradient(
+    115deg,
+    #e4f5ee,
+    #dcefe8
+  );
+
+  .trigger {
+    color: $green-text;
+  }
+
+  .chevron {
+    transform: rotate(180deg);
+    color: $green-text;
+  }
+
+  .answerGrid {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 350ms $ease,
+      opacity 250ms ease,
+      visibility 0s;
+  }
+}
+
+.question {
+  margin: 0;
+  padding: 0;
+}
+
+.trigger {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 14px;
+  border: 0;
+  background: transparent;
+  color: $gray;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: color 250ms ease;
+
+  span {
+    min-width: 0;
+  }
+
+  &:hover {
+    color: $green-text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $green-text;
+    outline-offset: -3px;
+    border-radius: 10px;
+  }
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: $gray;
+  transition:
+    transform 350ms $ease,
+    color 250ms ease;
+}
+
+// Smooth answer expansion
+
+.answerGrid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 350ms $ease,
+    opacity 200ms ease,
+    visibility 0s 350ms;
+}
+
+.answerInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.answer {
+  margin: 0;
+  padding: 0 14px 14px;
+  color: #4d6058;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+// Repeatable viewport animations
+// Support the state attribute on the section or its descendants.
+
+.section[data-faq-state="active"],
+.section [data-faq-state="active"] {
+  .panel {
+    animation: panelReveal 850ms $ease backwards;
+  }
+
+  .visual {
+    animation: imageReveal 900ms $ease 80ms backwards;
+  }
+
+  .heading {
+    animation: contentReveal 750ms $ease 120ms backwards;
+  }
+
+  .headingIcon {
+    animation: iconReveal 750ms $ease 170ms backwards;
+  }
+
+  .accordion {
+    animation: contentReveal 850ms $ease 220ms backwards;
+  }
+}
+
+// Keep keyboard-focused content visible.
+
+.section:focus-within {
+  .panel,
+  .visual,
+  .heading,
+  .headingIcon,
+  .accordion {
+    animation: none !important;
+  }
+}
+
+// Animation keyframes
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes imageReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0 round 16px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 16px);
+  }
+}
+
+@keyframes contentReveal {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes iconReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.75) rotate(-12deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+// Small desktop
+
+@media (max-width: 1279px) {
+  .container {
+    width: calc(100% - 64px);
+  }
+
+  .panel {
+    gap: 20px;
+  }
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .section {
+    padding-bottom: 56px;
+  }
+
+  .panel {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+    gap: 16px;
+  }
+
+  .heading {
+    gap: 8px;
+  }
+
+  .headingIcon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .trigger {
+    font-size: 12px;
+  }
+}
+
+// Portrait tablet and mobile
+
+@media (max-width: 767px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .visual {
+    min-height: 0;
+    aspect-ratio: 2 / 1;
+  }
+
+  .image {
+    object-position: center 40%;
+  }
+
+  .content {
+    padding: 0 2px 2px;
+  }
+
+  .heading {
+    margin-bottom: 14px;
+  }
+
+  .trigger {
+    min-height: 48px;
+    font-size: 13px;
+  }
+}
+
+// Small mobile
+
+@media (max-width: 599px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .section {
+    padding-bottom: 44px;
+  }
+
+  .panel {
+    gap: 15px;
+    padding: 12px;
+    border-radius: 19px;
+  }
+
+  .visual {
+    aspect-ratio: 1.7 / 1;
+    border-radius: 13px;
+  }
+
+  .heading {
+    h2 {
+      font-size: 21px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+  }
+
+  .trigger {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .answer {
+    padding: 0 12px 12px;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .visual:hover .image {
+    transform: none;
+  }
+}

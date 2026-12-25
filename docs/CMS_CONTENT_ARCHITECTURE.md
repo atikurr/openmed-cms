@@ -1,5 +1,42 @@
 # Pages | Phase 06 Batch A
 
+## Phase 06 catalog management in isolation
+
+The approved policy covers services, technologies, market-access (programs)
+and packages. Each uses /api/v1/admin/catalog/{kind}. All requests require
+a current MFA session and an eligible principal in the single site scope.
+No client-supplied scope, role or identity participates in authorization.
+
+| Method and suffix | Required permissions | Result |
+| --- | --- | --- |
+| GET / | pages.read | Search by literal title, filter status, page and sort |
+| GET /:id | pages.read | Draft details for editing, private preview or selection |
+| POST / | pages.read AND pages.edit | Create a draft |
+| PATCH /:id | pages.read AND pages.edit | Replace editable fields |
+| POST /:id/publish | pages.read AND pages.publish | Publish the saved version |
+| POST /:id/unpublish | pages.read AND pages.publish | Withdraw the snapshot |
+
+Writes require CSRF, repeat authorization inside the transaction, lock the
+actor and record an audit event. Updates use expectedVersion. Resolve 409
+by reloading. Publishing copies validated fields to a bounded snapshot.
+Draft edits preserve that copy and cannot rename a live slug. Withdrawal
+removes the copy. Public catalog delivery, archive, delete, duplicate,
+scheduling and standalone catalog SEO editing remain unavailable.
+
+The shared editor reuses the Pages JSON subset. Services use the approved
+category enum. Technologies use application and related services. Program
+module strings use stable A through D prefixes in display order for Product
+Introduction, Find the Right Dealer, Trial and Pricing and Exhibition Launch.
+Review legacy strings before editing. Packages use Starter, Growth or
+Complete, features and selected program/module references. Optional prices
+use integer minor units and a three-letter uppercase currency. Missing prices
+show an inquiry message. Selectors currently show at most 100 records.
+
+Check references on save and recheck published dependencies on publish.
+Dependency writes advance parent versions, so reload stale parent forms.
+Withdrawal of a service or program referenced by a live snapshot is blocked.
+Withdraw dependent publications first. No changes to the 21 builder blocks.
+
 ## Isolated contract
 
 Only the guarded local application mounts these routes. Every request checks

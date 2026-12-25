@@ -7,22 +7,29 @@ import { securityConfig } from "./config/security.js";
 import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 import { helmetMiddleware } from "./middlewares/helmet.middleware.js";
 import { corsMiddleware } from "./middlewares/cors.middleware.js";
-import { globalRateLimiter } from "./middlewares/rate-limit.middleware.js";
+import {
+  createRateLimiter,
+  globalRateLimiter,
+} from "./middlewares/rate-limit.middleware.js";
 import { contentTypeMiddleware } from "./middlewares/content-type.middleware.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import apiRouter from "./routes/index.js";
 
-import type { Application } from "express";
+import type { Application, RequestHandler } from "express";
 
-function createApplication(localAuth?: express.Router): Application {
+const DISPOSABLE_GLOBAL_REQUEST_LIMIT = 1000;
+
+function createApplication(
+  localAuth?: express.Router,
+  rateLimiter: RequestHandler = globalRateLimiter,
+): Application {
   const app: Application = express();
 
   app.disable("x-powered-by");
 
   app.set("trust proxy", securityConfig.proxy.trustProxy);
 
-  // Correlate security rejections before any middleware can end a request.
   app.use(requestIdMiddleware);
   app.use(loggerMiddleware);
   app.use(helmetMiddleware);
@@ -33,7 +40,7 @@ function createApplication(localAuth?: express.Router): Application {
   });
 
   app.use(corsMiddleware);
-  app.use(globalRateLimiter);
+  app.use(rateLimiter);
   app.use(contentTypeMiddleware);
 
   app.use(
@@ -45,7 +52,10 @@ function createApplication(localAuth?: express.Router): Application {
     }),
   );
 
-  if (localAuth) app.use(APP_CONSTANTS.API_PREFIX, localAuth);
+  if (localAuth) {
+    app.use(APP_CONSTANTS.API_PREFIX, localAuth);
+  }
+
   app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 
   app.use(notFoundMiddleware);
@@ -54,15 +64,69 @@ function createApplication(localAuth?: express.Router): Application {
   return app;
 }
 
+export async function createDevelopmentApplication(): Promise<Application> {
+  if (
+    process.env.NODE_ENV !== "development" ||
+    securityConfig.environment.isTest ||
+    process.env.OPENMED_DEV_AUTH_ENABLED !== "true"
+  ) {
+    throw new Error("Development authentication unavailable");
+  }
+
+  const { developmentAuthentication } =
+    await import("./modules/auth/dev-auth.js");
+
+  const localAuth = developmentAuthentication();
+
+  return createApplication(localAuth);
+}
+
 export async function createDisposableApplication(
   config: unknown,
   replica: string,
   owned: () => void,
-) {
-  if (!securityConfig.environment.isTest || process.env.NODE_ENV !== "test")
+): Promise<Application> {
+  if (!securityConfig.environment.isTest || process.env.NODE_ENV !== "test") {
     throw new Error("Local authentication unavailable");
+  }
+
+  const { disposableGuard } = await import("./modules/auth/disposable.js");
+
   const { localAuthentication } = await import("./modules/auth/local.js");
-  return createApplication(localAuthentication(config, replica, owned));
+
+  const guard = disposableGuard(replica, owned);
+
+  guard();
+
+  const localAuth = localAuthentication(config, replica, owned);
+
+  const disposableRateLimiter = createRateLimiter(
+    {
+      ...securityConfig.rateLimit.global,
+      limit: DISPOSABLE_GLOBAL_REQUEST_LIMIT,
+    },
+    "disposable-global-api",
+  );
+
+  // Keep the test request budget isolated from the development API.
+  const guardedRateLimiter: RequestHandler = (req, res, next): void => {
+    guard();
+
+    if (
+      !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
+        req.socket.remoteAddress ?? "",
+      )
+    ) {
+      res.setHeader("Cache-Control", securityConfig.headers.cacheControl);
+
+      res.sendStatus(403);
+      return;
+    }
+
+    disposableRateLimiter(req, res, next);
+  };
+
+  return createApplication(localAuth, guardedRateLimiter);
 }
 
 export default createApplication();

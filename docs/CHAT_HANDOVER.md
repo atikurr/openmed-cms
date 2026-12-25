@@ -1,16 +1,24 @@
 # OpenMed CMS handover
 
-## Current checkpoint | Phase 06 Batch A
+## Current checkpoint | Phase 06 Batch B
 
 Phase 05 synchronized at 63ebccfcdd22d60b02b204f0e0449b7abd33f36a.
-Pages work remains unstaged. Read [CMS content](CMS_CONTENT_ARCHITECTURE.md)
-and the current verification record before continuing. Keep Step 6.5 and
+Batch A synchronized at 1d00fcb01caa300f2906a10fe6933bbaa0f58b9a.
+Keep the local launcher and Batch B unstaged. Read [CMS content](CMS_CONTENT_ARCHITECTURE.md)
+and the current verification record before continuing. Keep Step 6.9 and
 all later work pending authorization. Preserve all operational restrictions
 from the Phase 05 handover below.
 
-The local mandatory suite passed. Preserve the real GET readiness gate,
+Preserve the real GET readiness gate,
 the independent Pages runner and existing authentication assertions.
 Wait for owner review before staging work or starting the next batch.
+
+Keep the 100-request limit unchanged. The full-stack command now runs
+restricted Pages assertions alongside restricted catalog assertions in a
+fresh fixture. The original mixed catalog run returned 429. See
+DATABASE_OPERATIONS.md for review instructions. Keep the original SVG
+pending asset delivery. Review the development /wp-admin diagnostic
+before deployment. No real admin, Atlas access or live publication.
 
 ## Phase 05 checkpoint
 

@@ -1,0 +1,206 @@
+@use "./brand" as brand;
+
+// Public website design tokens
+
+.canvas.canvas {
+  --public-background: #f7f8fa;
+  --public-mint: #eaf6f1;
+  --public-white: #ffffff;
+
+  --public-green: #{brand.$green};
+  --public-magenta: #{brand.$primary};
+  --public-heading: #{brand.$heading};
+  --public-text: #{brand.$text};
+
+  --public-heading-font: var(--heading), Arial, sans-serif;
+  --public-body-font: var(--interface), Arial, sans-serif;
+
+  position: relative;
+  background: var(--public-background);
+  color: var(--public-text);
+  color-scheme: light;
+  font-family: var(--public-body-font);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--public-heading-font);
+    font-weight: 600;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--public-body-font);
+  }
+
+  ::selection {
+    background: #18b18530;
+    color: #087354;
+  }
+}
+
+// Continuous public website background
+
+.content {
+  position: relative;
+  min-width: 0;
+
+  background-color: var(--public-background);
+
+  background-image:
+    url("/images/brand/background-wave.svg"),
+    radial-gradient(
+      ellipse 65% 420px at 105% 600px,
+      #18b18512,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 65% 420px at -5% 1500px,
+      #18b18510,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      #f7f8fa 0%,
+      #ffffff 25%,
+      #edf7f2 50%,
+      #ffffff 75%,
+      #f7f8fa 100%
+    );
+
+  background-position: center top;
+  background-size: 100% 2400px;
+  background-repeat: repeat-y;
+}
+
+// Transparent section surfaces
+
+.canvas .content > section {
+  background: transparent;
+}
+
+// Market Access and Service Packages
+
+.content :global(#market-access),
+.content :global(#service-packages) {
+  background: transparent;
+
+  > :global([aria-hidden="true"]) {
+    opacity: 0.25;
+  }
+}
+
+// Traders and EPC
+
+.content :global(#traders-epc) {
+  background: transparent;
+
+  > :global([aria-hidden="true"]) {
+    opacity: 0.2;
+  }
+}
+
+// Why OpenMed and Other Services
+
+.content :global(#about),
+.content :global(#other-services) {
+  background: transparent;
+
+  > :global([aria-hidden="true"]) {
+    opacity: 0.35;
+  }
+}
+
+// Insights and Resources
+
+.content :global(#insights) {
+  background: transparent;
+
+  > :global([aria-hidden="true"]) {
+    opacity: 0.25;
+  }
+}
+
+// FAQ section
+
+.content :global(#faq) {
+  background: transparent;
+}
+
+// Contact section
+// Preserve the office image and card-level decorations.
+
+.content :global(#contact) {
+  background: transparent;
+
+  > :global([aria-hidden="true"]) {
+    opacity: 0.25;
+  }
+}
+
+// Footer background transition
+// Preserve the existing footer layout and content.
+
+.canvas > footer {
+  background: linear-gradient(
+    180deg,
+    var(--public-background) 0%,
+    #edf7f3 42%,
+    #eaf5f0 100%
+  );
+
+  border-top-color: #18b18526;
+
+  > :global([aria-hidden="true"]) {
+    opacity: 0.35;
+  }
+}
+
+// Legacy shared decoration classes
+
+.waveTop,
+.waveBottom {
+  display: none;
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .content {
+    background-size: 100% 2000px;
+  }
+}
+
+// Mobile
+
+@media (max-width: 599px) {
+  .content {
+    background-size: 100% 1800px;
+  }
+
+  .content :global(#market-access),
+  .content :global(#service-packages),
+  .content :global(#traders-epc),
+  .content :global(#about),
+  .content :global(#other-services),
+  .content :global(#insights),
+  .content :global(#contact) {
+    > :global([aria-hidden="true"]) {
+      opacity: 0.15;
+    }
+  }
+
+  .canvas > footer {
+    > :global([aria-hidden="true"]) {
+      opacity: 0.2;
+    }
+  }
+}

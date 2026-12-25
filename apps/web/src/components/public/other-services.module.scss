@@ -1,0 +1,1031 @@
+
+/* ========================================
+   Other Services
+======================================== */
+
+.section {
+  --other-primary: #a82661;
+  --other-green: #18b185;
+  --other-green-text: #087354;
+  --other-heading: #606060;
+  --other-text: #606060;
+  --other-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 80px 0 88px;
+  background: #fcfcfd;
+  scroll-margin-top: 110px;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(calc(100% - 96px), 1440px);
+  margin-inline: auto;
+}
+
+/* ========================================
+   Section heading
+======================================== */
+
+.header {
+  max-width: 1280px;
+  margin-bottom: 38px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+
+  color: var(--other-green-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.eyebrowLine {
+  display: block;
+  width: 56px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--other-primary);
+  transform-origin: left center;
+}
+
+.heading {
+  margin: 0 0 10px;
+
+  color: var(--other-heading);
+  font-size: clamp(30px, 3.15vw, 46px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.highlight {
+  color: var(--other-primary);
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+}
+
+.description {
+  max-width: 900px;
+  margin: 0;
+
+  color: var(--other-text);
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.7;
+}
+
+/* ========================================
+   Asymmetric service grid
+======================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  min-height: 270px;
+  grid-column: span 12;
+}
+
+.card:nth-child(1) {
+  grid-column: span 13;
+}
+
+.card:nth-child(2) {
+  grid-column: span 11;
+}
+
+.card:nth-child(3) {
+  grid-column: span 11;
+  min-height: 238px;
+}
+
+.card:nth-child(4) {
+  grid-column: span 13;
+  min-height: 238px;
+}
+
+/* ========================================
+   Card color variants
+======================================== */
+
+.greenCard {
+  --card-accent: #18b185;
+  --card-icon: #087354;
+  --card-background: #edf8f4;
+  --card-soft: #dff3eb;
+  --card-glow: rgba(24, 177, 133, 0.15);
+}
+
+.pinkCard {
+  --card-accent: #a82661;
+  --card-icon: #a82661;
+  --card-background: #fcf1f6;
+  --card-soft: #f6e4ed;
+  --card-glow: rgba(168, 38, 97, 0.13);
+}
+
+/* ========================================
+   Glass card surface
+======================================== */
+
+.cardSurface {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: stretch;
+
+  box-sizing: border-box;
+  height: 100%;
+  min-height: inherit;
+
+  border: 5px solid #ffffff;
+  border-radius: 29px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    var(--card-background) 52%,
+    var(--card-soft) 100%
+  );
+
+  box-shadow:
+    0 14px 32px rgba(32, 42, 38, 0.065),
+    0 3px 8px rgba(32, 42, 38, 0.025);
+
+  transition:
+    transform 450ms var(--other-ease),
+    box-shadow 450ms var(--other-ease);
+}
+
+/* ========================================
+   Colored image corner accent
+======================================== */
+
+.imageAccent {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: -1;
+
+  width: 37%;
+  height: 48%;
+
+  border-top: 5px solid var(--card-accent);
+  border-right: 5px solid var(--card-accent);
+  border-top-right-radius: 34px;
+
+  pointer-events: none;
+
+  transition:
+    width 600ms var(--other-ease),
+    height 600ms var(--other-ease);
+}
+
+/* ========================================
+   Curved diagonal image
+======================================== */
+
+.visual {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+
+  width: 54%;
+  overflow: hidden;
+
+  border-top-right-radius: 24px;
+  border-bottom-right-radius: 24px;
+
+  pointer-events: none;
+}
+
+.imageMask {
+  position: absolute;
+  top: 0;
+  right: -55px;
+  bottom: 0;
+  left: 28px;
+
+  isolation: isolate;
+  overflow: hidden;
+
+  border-left: 5px solid #ffffff;
+  border-top-left-radius: 48px;
+  border-bottom-left-radius: 22px;
+
+  background: var(--card-soft);
+
+  transform: skewX(-20deg);
+  transform-origin: center;
+}
+
+.imageInner {
+  position: absolute;
+  inset: 0 -65px;
+
+  overflow: hidden;
+
+  transform: skewX(20deg);
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+
+  transition: transform 900ms var(--other-ease);
+}
+
+.card:nth-child(2) .image {
+  object-position: 58% center;
+}
+
+.card:nth-child(4) .image {
+  object-position: 54% center;
+}
+
+.imageShine {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 75%
+  );
+
+  transform: translateX(-150%);
+  transition: transform 1000ms var(--other-ease);
+}
+
+/* ========================================
+   Card content
+======================================== */
+
+.content {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  box-sizing: border-box;
+  width: 53%;
+  min-width: 0;
+  padding: 22px 8px 24px 28px;
+}
+
+.iconBox {
+  display: grid;
+  flex-shrink: 0;
+  width: 57px;
+  height: 57px;
+  margin-bottom: 10px;
+  place-items: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+
+  background: var(--card-soft);
+  color: var(--card-icon);
+
+  transition:
+    transform 450ms var(--other-ease),
+    background 350ms ease,
+    color 350ms ease;
+
+  svg {
+    transition: transform 450ms var(--other-ease);
+  }
+}
+
+.cardTitle {
+  max-width: 100%;
+  margin: 0 0 8px;
+
+  color: var(--other-heading);
+  font-size: clamp(19px, 1.9vw, 27px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  color: var(--card-icon);
+  font-weight: 700;
+}
+
+.cardDescription {
+  max-width: 260px;
+  margin: 0 0 20px;
+
+  color: var(--other-text);
+  font-size: clamp(13px, 1.15vw, 16px);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  margin-top: auto;
+}
+
+/* ========================================
+   Green CTA
+======================================== */
+
+.button {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+
+  min-height: 42px;
+  padding: 10px 19px;
+  overflow: hidden;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: var(--other-green);
+  box-shadow: 0 5px 14px rgba(24, 177, 133, 0.12);
+
+  color: #10382d;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+
+  transition:
+    transform 400ms var(--other-ease),
+    background 300ms ease,
+    box-shadow 400ms var(--other-ease);
+
+  span,
+  svg {
+    position: relative;
+    z-index: 1;
+  }
+
+  svg {
+    flex-shrink: 0;
+    transition: transform 400ms var(--other-ease);
+  }
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.3) 50%,
+      transparent 80%
+    );
+
+    content: "";
+    transform: translateX(-130%);
+    transition: transform 750ms var(--other-ease);
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: #25c095;
+    transform: translateY(-2px);
+
+    box-shadow: 0 9px 22px rgba(24, 177, 133, 0.2);
+
+    &::before {
+      transform: translateX(130%);
+    }
+
+    svg {
+      transform: translateX(4px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--other-green-text);
+    outline-offset: 4px;
+  }
+}
+
+/* ========================================
+   Premium hover effects
+======================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    .cardSurface {
+      transform: translateY(-5px);
+
+      box-shadow:
+        0 20px 38px var(--card-glow),
+        0 5px 12px rgba(32, 42, 38, 0.04);
+    }
+
+    .image {
+      transform: scale(1.075);
+    }
+
+    .imageShine {
+      transform: translateX(150%);
+    }
+
+    .imageAccent {
+      width: 48%;
+      height: 70%;
+    }
+
+    .iconBox {
+      transform: translateY(-3px);
+      background: var(--card-icon);
+      color: #ffffff;
+
+      svg {
+        transform: rotate(-6deg) scale(1.06);
+      }
+    }
+  }
+}
+
+/* ========================================
+   Minimal background curves
+======================================== */
+
+.graphics {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.topCurve {
+  position: absolute;
+  top: -35px;
+  right: -25px;
+  width: 280px;
+  height: auto;
+  color: rgba(24, 177, 133, 0.23);
+}
+
+.bottomCurve {
+  position: absolute;
+  bottom: -55px;
+  left: -35px;
+  width: 270px;
+  height: auto;
+  color: rgba(24, 177, 133, 0.23);
+}
+
+/* ========================================
+   Repeatable header entrance
+======================================== */
+
+.header[data-other-state="active"] {
+  .eyebrow {
+    animation:
+      fadeUp 650ms var(--other-ease)
+      backwards;
+  }
+
+  .eyebrowLine {
+    animation:
+      lineReveal 750ms var(--other-ease)
+      100ms backwards;
+  }
+
+  .letter {
+    animation:
+      letterReveal 550ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      100ms + var(--letter-index, 0) * 14ms
+    );
+  }
+
+  .description {
+    animation:
+      fadeUp 750ms var(--other-ease)
+      300ms backwards;
+  }
+}
+
+/* ========================================
+   Repeatable card entrance
+======================================== */
+
+.card[data-other-state="active"] {
+  .cardSurface {
+    animation:
+      cardReveal 850ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      var(--card-index, 0) * 110ms
+    );
+  }
+
+  .imageMask {
+    animation:
+      maskReveal 1050ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      100ms + var(--card-index, 0) * 110ms
+    );
+  }
+
+  .imageAccent {
+    animation:
+      accentReveal 850ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      120ms + var(--card-index, 0) * 110ms
+    );
+  }
+
+  .iconBox {
+    animation:
+      iconReveal 700ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      160ms + var(--card-index, 0) * 110ms
+    );
+  }
+
+  .cardTitle {
+    animation:
+      fadeUp 650ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      220ms + var(--card-index, 0) * 110ms
+    );
+  }
+
+  .cardDescription {
+    animation:
+      fadeUp 700ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      280ms + var(--card-index, 0) * 110ms
+    );
+  }
+
+  .button {
+    animation:
+      buttonReveal 700ms var(--other-ease)
+      backwards;
+
+    animation-delay: calc(
+      350ms + var(--card-index, 0) * 110ms
+    );
+  }
+}
+
+/* Keep focused cards visible during keyboard navigation. */
+
+.card[data-other-state="active"]:focus-within {
+  .cardSurface,
+  .imageMask,
+  .imageAccent,
+  .iconBox,
+  .cardTitle,
+  .cardDescription,
+  .button {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   Keyframes
+======================================== */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes letterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(3deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes lineReveal {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes maskReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+@keyframes accentReveal {
+  from {
+    opacity: 0;
+    width: 10%;
+    height: 10%;
+  }
+
+  to {
+    opacity: 1;
+    width: 37%;
+    height: 48%;
+  }
+}
+
+@keyframes iconReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.65) rotate(-12deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes buttonReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ========================================
+   Small desktop
+======================================== */
+
+@media (max-width: 1279px) {
+  .container {
+    width: min(calc(100% - 64px), 1440px);
+  }
+
+  .grid {
+    gap: 18px;
+  }
+
+  .card,
+  .card:nth-child(3),
+  .card:nth-child(4) {
+    min-height: 250px;
+  }
+
+  .content {
+    width: 56%;
+    padding: 20px 6px 22px 22px;
+  }
+
+  .visual {
+    width: 50%;
+  }
+
+  .iconBox {
+    width: 51px;
+    height: 51px;
+    border-radius: 14px;
+
+    svg {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .cardTitle {
+    font-size: 21px;
+  }
+
+  .cardDescription {
+    font-size: 14px;
+  }
+}
+
+/* ========================================
+   Tablet
+======================================== */
+
+@media (max-width: 1023px) {
+  .section {
+    padding-block: 64px;
+  }
+
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .header {
+    margin-bottom: 28px;
+  }
+
+  .heading {
+    font-size: clamp(30px, 4.2vw, 40px);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .card:nth-child(n) {
+    grid-column: span 1;
+    min-height: 0;
+  }
+
+  .cardSurface {
+    flex-direction: column;
+    border-radius: 26px;
+  }
+
+  .visual {
+    position: relative;
+    inset: auto;
+
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    border-radius: 21px 21px 32px 12px;
+  }
+
+  .imageMask {
+    inset: 0;
+    border: 0;
+    border-radius: inherit;
+    transform: none;
+  }
+
+  .imageInner {
+    inset: 0;
+    transform: none;
+  }
+
+  .content {
+    flex: 1;
+    width: 100%;
+    padding: 20px 22px 24px;
+  }
+
+  .imageAccent {
+    width: 45%;
+    height: 35%;
+    border-top-right-radius: 30px;
+  }
+
+  .cardTitle {
+    font-size: 22px;
+  }
+
+  .cardDescription {
+    max-width: none;
+    font-size: 14px;
+  }
+
+  .card[data-other-state="active"] {
+    .cardSurface {
+      animation-delay: calc(
+        var(--card-index, 0) * 60ms
+      );
+    }
+
+    .imageMask {
+      animation-delay: 100ms;
+    }
+
+    .imageAccent {
+      animation: fadeUp 650ms var(--other-ease) backwards;
+    }
+
+    .iconBox {
+      animation-delay: 120ms;
+    }
+
+    .cardTitle {
+      animation-delay: 180ms;
+    }
+
+    .cardDescription {
+      animation-delay: 240ms;
+    }
+
+    .button {
+      animation-delay: 300ms;
+    }
+  }
+}
+
+/* ========================================
+   Mobile
+======================================== */
+
+@media (max-width: 599px) {
+  .section {
+    padding-block: 52px;
+  }
+
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .header {
+    margin-bottom: 24px;
+  }
+
+  .eyebrow {
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 11px;
+  }
+
+  .eyebrowLine {
+    width: 38px;
+  }
+
+  .heading {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.25;
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .cardSurface {
+    border-width: 4px;
+    border-radius: 24px;
+  }
+
+  .visual {
+    aspect-ratio: 16 / 10;
+    border-radius: 20px 20px 30px 10px;
+  }
+
+  .content {
+    padding: 18px 20px 22px;
+  }
+
+  .iconBox {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+
+    svg {
+      width: 27px;
+      height: 27px;
+    }
+  }
+
+  .cardTitle {
+    font-size: 22px;
+  }
+
+  .cardDescription {
+    margin-bottom: 18px;
+    font-size: 14px;
+  }
+
+  .button {
+    min-height: 44px;
+    padding-inline: 20px;
+  }
+
+  .topCurve {
+    top: -40px;
+    right: -60px;
+    width: 200px;
+    opacity: 0.7;
+  }
+
+  .bottomCurve {
+    bottom: -45px;
+    left: -45px;
+    width: 200px;
+    opacity: 0.7;
+  }
+
+  .card[data-other-state="active"] {
+    .cardSurface {
+      animation-delay: 0ms;
+    }
+  }
+}
+
+/* ========================================
+   Reduced motion accessibility
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .card:hover {
+    .cardSurface,
+    .image,
+    .iconBox,
+    .iconBox svg {
+      transform: none;
+    }
+  }
+
+  .button:hover,
+  .button:hover svg {
+    transform: none;
+  }
+}

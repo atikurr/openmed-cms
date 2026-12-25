@@ -393,10 +393,10 @@ Enable administrators to manage website content.
 
 ## Development Steps
 
-- [ ] 6.1 Page CRUD APIs
-- [ ] 6.2 Page management interface
-- [ ] 6.3 Rich text editor
-- [ ] 6.4 Publishing workflow
+- [x] 6.1 Page CRUD APIs within the approved isolated scope
+- [x] 6.2 Page management interface
+- [x] 6.3 Rich text editor
+- [x] 6.4 Publishing workflow
 - [ ] 6.5 Service management
 - [ ] 6.6 Technology management
 - [ ] 6.7 Market Access modules

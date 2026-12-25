@@ -1,5 +1,15 @@
 
 
+## Phase 06 isolated business content
+
+See [Catalog contracts](CMS_CONTENT_ARCHITECTURE.md). The four modules
+reuse scoped pages.read for lists, details, previews, selectors and counts.
+Creating and editing additionally require pages.edit. Publishing and
+withdrawing additionally require pages.publish. Matrix V2.0 is unchanged.
+The guarded Express factory alone mounts the routes. Production remains
+disabled. The dashboard projection and catalog share the MFA session and
+no-store policy. The public site has no new catalog routes.
+
 ## Phase 06 Batch A local scope
 
 The guarded application adds the Pages API and a private Next.js editor.

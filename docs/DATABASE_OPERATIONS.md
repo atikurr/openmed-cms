@@ -1,5 +1,20 @@
 # Database inventory and operations
 
+## Phase 06 guarded verification
+
+Run pnpm.cmd --filter api test:database for persisted catalog checks.
+The full-stack command includes test:catalog. Separate disposable processes
+cover services with technologies, programs with packages, readers, and
+restricted roles. This keeps each fixture independent under unchanged
+request limits. Reserve ports 3000, 5000 and 37017. Wait for shutdown and
+owned-directory removal between runs. Never substitute an existing server.
+The local-only review:manual launcher requires an interactive terminal.
+Keep its output private, enroll MFA locally and use Q for shutdown.
+
+Restricted Pages checks share the restricted catalog run. A separate
+positive Pages run preserves populated-list and editor checks. The
+review launcher must remain local. Do not include it in a catalog commit.
+
 ## Phase 06 browser verification
 
 Use pnpm.cmd --filter api test:pages for the targeted lifecycle.
