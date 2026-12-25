@@ -1,6 +1,13 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Bypass the Next.js image optimization endpoint.
+    // Serve existing public images directly.
+    unoptimized: true,
+  },
+
   async headers() {
     return [
       {
@@ -13,8 +20,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
   cacheComponents: true,
   partialPrefetching: true,
+
   turbopack: {
     rules: {
       "*.css": {
