@@ -1,5 +1,5 @@
+
 import { createRequire } from "node:module";
-import { dirname } from "node:path";
 
 import { Router } from "express";
 import helmet from "helmet";
@@ -9,10 +9,19 @@ import { API_PREFIX, DOC_PATHS } from "../constants/api.constants.js";
 import { openapi } from "../config/openapi.js";
 import { env } from "../config/env.js";
 
+interface SwaggerUiDist {
+  getAbsoluteFSPath(): string;
+}
+
+const require = createRequire(import.meta.url);
+
+// Keep a literal package require so serverless bundlers
+// can trace and include the runtime dependency.
+const swaggerUiDist = require("swagger-ui-dist") as SwaggerUiDist;
+
+const assetRoot = swaggerUiDist.getAbsoluteFSPath();
+
 export const docsRouter: Router = Router();
-const assetRoot = dirname(
-  createRequire(import.meta.url).resolve("swagger-ui-dist"),
-);
 
 // Override the global deny-all policy only for the HTML document.
 const uiPolicy = helmet.contentSecurityPolicy({
@@ -27,7 +36,8 @@ const uiPolicy = helmet.contentSecurityPolicy({
     styleSrc: ["'self'"],
     imgSrc: ["'self'", "data:"],
     connectSrc: ["'self'"],
-    upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null,
+    upgradeInsecureRequests:
+      env.NODE_ENV === "production" ? [] : null,
   },
 });
 
@@ -41,7 +51,9 @@ const html = `<!doctype html>
   <script defer src="${API_PREFIX}${DOC_PATHS.BUNDLE}"></script>
   <script defer src="${API_PREFIX}${DOC_PATHS.INIT}"></script>
 </head>
-<body><main id="swagger-ui"></main></body>
+<body>
+  <main id="swagger-ui"></main>
+</body>
 </html>`;
 
 const init = `SwaggerUIBundle({
@@ -54,22 +66,33 @@ const init = `SwaggerUIBundle({
 });`;
 
 docsRouter.get(DOC_PATHS.UI, uiPolicy, (_req, res) => {
-  res.set("Cache-Control", "no-store").type("html").send(html);
+  res
+    .set("Cache-Control", "no-store")
+    .type("html")
+    .send(html);
 });
 
 docsRouter.get(DOC_PATHS.SPEC, (_req, res) => {
-  res.set("Cache-Control", "no-store").json(openapi);
+  res
+    .set("Cache-Control", "no-store")
+    .json(openapi);
 });
 
 docsRouter.get(DOC_PATHS.INIT, (_req, res) => {
-  res.type("application/javascript").send(init);
+  res
+    .type("application/javascript")
+    .send(init);
 });
 
-// Expose only the two required local files, never the distribution directory.
+// Expose only the two required local files.
 docsRouter.get(DOC_PATHS.CSS, (_req, res) => {
-  res.sendFile("swagger-ui.css", { root: assetRoot });
+  res.sendFile("swagger-ui.css", {
+    root: assetRoot,
+  });
 });
 
 docsRouter.get(DOC_PATHS.BUNDLE, (_req, res) => {
-  res.sendFile("swagger-ui-bundle.js", { root: assetRoot });
+  res.sendFile("swagger-ui-bundle.js", {
+    root: assetRoot,
+  });
 });
