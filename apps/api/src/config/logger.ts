@@ -92,30 +92,14 @@ function safeFields(fields: Record<string, unknown>) {
   };
 }
 
-// Never load pino-pretty inside Vercel production runtime.
-const isVercelRuntime = process.env.VERCEL === "1";
-
-const usePrettyTransport =
-  env.NODE_ENV === "development" && !isVercelRuntime;
-
+// Production-safe logger configuration.
+// No pino-pretty transport is loaded at runtime.
 export const loggerOptions: LoggerOptions = {
   base: null,
 
   level:
     env.LOG_LEVEL ??
     (env.NODE_ENV === "test" ? "silent" : "info"),
-
-  ...(usePrettyTransport
-    ? {
-        transport: {
-          target: "pino-pretty",
-          options: {
-            singleLine: true,
-            colorize: false,
-          },
-        },
-      }
-    : {}),
 
   redact: {
     paths: [
