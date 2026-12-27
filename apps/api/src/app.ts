@@ -29,7 +29,10 @@ function createApplication(
 
   app.disable("x-powered-by");
 
-  app.set("trust proxy", securityConfig.proxy.trustProxy);
+    app.set(
+    "trust proxy",
+    process.env.VERCEL ? 1 : securityConfig.proxy.trustProxy,
+  );
 
   app.use(requestIdMiddleware);
   app.use(loggerMiddleware);
