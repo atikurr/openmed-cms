@@ -1,12 +1,14 @@
+
 import { SECURITY_CONSTANTS } from "../constants/security.constants.js";
 
 import { env } from "./env.js";
 
 const isProduction = env.NODE_ENV === "production";
-
 const isDevelopment = env.NODE_ENV === "development";
-
 const isTest = env.NODE_ENV === "test";
+
+// Vercel forwards requests through its trusted proxy layer.
+const isVercelRuntime = process.env.VERCEL === "1";
 
 const createRateLimitPolicy = (windowMs: number, limit: number) => ({
   windowMs,
@@ -29,15 +31,10 @@ export const securityConfig = {
 
   cors: {
     allowedOrigins: [env.CLIENT_URL],
-
     credentials: true,
-
     methods: [...SECURITY_CONSTANTS.CORS.METHODS],
-
     allowedHeaders: [...SECURITY_CONSTANTS.CORS.ALLOWED_HEADERS],
-
     exposedHeaders: [...SECURITY_CONSTANTS.CORS.EXPOSED_HEADERS],
-
     maxAge: SECURITY_CONSTANTS.CORS.MAX_AGE_SECONDS,
   },
 
@@ -87,16 +84,15 @@ export const securityConfig = {
 
     hsts: {
       enabled: isProduction,
-
       maxAge: SECURITY_CONSTANTS.HEADERS.HSTS_MAX_AGE_SECONDS,
-
       includeSubDomains: true,
-
       preload: false,
     },
   },
 
   proxy: {
-    trustProxy: false,
+    // Trust exactly one proxy hop in Vercel runtime.
+    // Never trust all proxies.
+    trustProxy: isVercelRuntime ? 1 : false,
   },
 };

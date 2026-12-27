@@ -1,3 +1,4 @@
+
 import { rateLimit } from "express-rate-limit";
 
 import { HTTP_STATUS } from "../constants/app.constants.js";
@@ -26,8 +27,18 @@ export const createRateLimiter = (
 
     passOnStoreError: false,
 
+    // Express req.ip uses the trusted proxy configuration.
+    // The standardized Forwarded header is intentionally not
+    // used as an alternative client-IP source.
+    validate: {
+      forwardedHeader: false,
+    },
+
     handler: (_req, res): void => {
-      res.setHeader("Cache-Control", securityConfig.headers.cacheControl);
+      res.setHeader(
+        "Cache-Control",
+        securityConfig.headers.cacheControl,
+      );
 
       sendError(
         res,

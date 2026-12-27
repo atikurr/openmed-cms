@@ -1,16 +1,24 @@
+
 import { APP_CONSTANTS } from "./constants/app.constants.js";
 
 import { logger } from "./config/logger.js";
 import app, { createDevelopmentApplication } from "./app.js";
 import { env } from "./config/env.js";
-import { connectDatabase, disconnectDatabase } from "./config/database.js";
+
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from "./config/database.js";
 
 import type { Server } from "node:http";
 
 let server: Server | undefined;
 let isShuttingDown = false;
 
-const shutdown = async (signal: string, exitCode = 0): Promise<void> => {
+const shutdown = async (
+  signal: string,
+  exitCode = 0,
+): Promise<void> => {
   if (isShuttingDown) return;
 
   isShuttingDown = true;
@@ -47,8 +55,11 @@ const shutdown = async (signal: string, exitCode = 0): Promise<void> => {
     logger.info("Shutdown complete");
 
     process.exitCode = exitCode;
-  } catch (err) {
-    logger.error({ err }, "Shutdown failed");
+  } catch (error: unknown) {
+    logger.error(
+      { err: error },
+      "Shutdown failed",
+    );
 
     process.exitCode = 1;
   } finally {
@@ -63,7 +74,10 @@ const startServer = async (): Promise<void> => {
 
     if (
       developmentAuthEnabled &&
-      (env.NODE_ENV !== "development" || process.env.NODE_ENV !== "development")
+      (
+        env.NODE_ENV !== "development" ||
+        process.env.NODE_ENV !== "development"
+      )
     ) {
       throw new Error(
         "Development authentication is restricted to development",
@@ -79,7 +93,6 @@ const startServer = async (): Promise<void> => {
       return;
     }
 
-    // Initialize authentication after the database connection.
     const activeApplication = developmentAuthEnabled
       ? await createDevelopmentApplication()
       : app;
@@ -89,24 +102,49 @@ const startServer = async (): Promise<void> => {
       return;
     }
 
-    server = activeApplication.listen(env.PORT, "127.0.0.1");
+    server = activeApplication.listen(
+      env.PORT,
+      "127.0.0.1",
+    );
 
-    server.on("error", (error: NodeJS.ErrnoException) => {
-      logger.error({ err: error, port: env.PORT }, "Server listen failed");
+    server.on("error", () => {
+      logger.error(
+        { port: env.PORT },
+        "Server listen failed",
+      );
 
       void shutdown("SERVER_ERROR", 1);
     });
 
     server.once("listening", () => {
+      const address = server?.address();
+
+      const listeningPort =
+        address && typeof address !== "string"
+          ? address.port
+          : env.PORT;
+
       logger.info(
         {
-          port: env.PORT,
+          port: listeningPort,
           developmentAuthEnabled,
         },
         "Server listening",
       );
     });
-  } catch {
+  } catch (error: unknown) {
+    if (env.NODE_ENV === "test") {
+      console.error(
+        "[TEST STARTUP FAILURE]",
+        error instanceof Error
+          ? {
+              name: error.name,
+              message: error.message,
+            }
+          : "Unknown startup failure",
+      );
+    }
+
     logger.fatal("Startup failed");
 
     await shutdown("STARTUP_ERROR", 1);
