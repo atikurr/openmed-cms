@@ -15,6 +15,7 @@ import { contentTypeMiddleware } from "./middlewares/content-type.middleware.js"
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import apiRouter from "./routes/index.js";
+import { connectDatabase } from "./config/database.js";
 
 import type { Application, RequestHandler } from "express";
 
@@ -55,6 +56,18 @@ function createApplication(
   if (localAuth) {
     app.use(APP_CONSTANTS.API_PREFIX, localAuth);
   }
+    // Vercel may load this file directly, so connect here.
+  app.use(async (_req, _res, next): Promise<void> => {
+    if (process.env.VERCEL) {
+      try {
+        await connectDatabase();
+      } catch {
+        // connectDatabase already logs the failure.
+      }
+    }
+
+    next();
+  });
 
   app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 
