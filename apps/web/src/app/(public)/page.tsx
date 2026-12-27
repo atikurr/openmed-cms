@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { Hero } from "@/components/public/hero";
 import { Registration } from "@/components/public/registration";
-import { HomeServices } from "@/components/public/home-services";
-import { Technologies } from "@/components/public/technologies";
+// import { HomeServices } from "@/components/public/home-services";
+// import { Technologies } from "@/components/public/technologies";
 import { Manufacturers } from "@/components/public/manufacturers";
 import { MarketAccess } from "@/components/public/market-access";
 import { ServicePackages } from "@/components/public/service-packages";
@@ -32,9 +32,9 @@ export default function HomePage() {
 
       <Registration />
 
-      <HomeServices />
+      {/* <HomeServices /> */}
 
-      <Technologies />
+      {/* <Technologies /> */}
 
       <Manufacturers />
 
