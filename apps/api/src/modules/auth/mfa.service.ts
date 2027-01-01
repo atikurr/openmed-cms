@@ -1,3 +1,4 @@
+
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { z } from "zod";
@@ -11,7 +12,11 @@ import { MfaCredential, Session } from "./credential.model.js";
 import { AuditLog, LoginHistory } from "./history.model.js";
 import { User } from "./identity.model.js";
 import { recoverySet, useRecovery } from "./mfa.crypto.js";
-import { developmentMfaPolicy, disposableMfaPolicy } from "./mfa.policy.js";
+import {
+  developmentMfaPolicy,
+  disposableMfaPolicy,
+  productionMfaPolicy,
+} from "./mfa.policy.js";
 import { supportedHash, verifyPassword } from "./password.js";
 import {
   atomic,
@@ -39,7 +44,11 @@ const challengeInput = z.strictObject({
   code: z.string().max(64),
 });
 
-function binding(proof: string, browser: string, version: number) {
+function binding(
+  proof: string,
+  browser: string,
+  version: number,
+) {
   return createHash("sha256")
     .update([proof, browser, version].join(":"))
     .digest("hex");
@@ -102,7 +111,12 @@ async function establish(
 
   await history(transaction, requestId, userId, true);
 
-  await securityEvent(userId, "session_issue", requestId, transaction);
+  await securityEvent(
+    userId,
+    "session_issue",
+    requestId,
+    transaction,
+  );
 
   return {
     token,
@@ -111,7 +125,11 @@ async function establish(
   };
 }
 
-function acceptStep(vault: Vault, factor: Factor, code: string) {
+function acceptStep(
+  vault: Vault,
+  factor: Factor,
+  code: string,
+) {
   const step = vault.check(
     String(factor.userId),
     factor.encryptedTotp,
@@ -119,7 +137,10 @@ function acceptStep(vault: Vault, factor: Factor, code: string) {
     Date.now(),
   );
 
-  if (step === null || step <= (factor.lastStep ?? -1)) {
+  if (
+    step === null ||
+    step <= (factor.lastStep ?? -1)
+  ) {
     return false;
   }
 
@@ -134,15 +155,26 @@ function invalidate(factor: Factor) {
   factor.attempts = 0;
 }
 
-function createMfa(policy: MfaAccessPolicy, vault: Vault) {
+function createMfa(
+  policy: MfaAccessPolicy,
+  vault: Vault,
+) {
   const guard = policy.guard;
+  const isProduction = policy.mode === "production";
 
-  async function begin(input: unknown, browser: string, requestId: string) {
+  async function begin(
+    input: unknown,
+    browser: string,
+    requestId: string,
+  ) {
     guard();
 
     const parsed = loginInput.safeParse(input);
 
-    if (!parsed.success || !validToken(browser)) {
+    if (
+      !parsed.success ||
+      !validToken(browser)
+    ) {
       return null;
     }
 
@@ -152,7 +184,8 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
       ? await lookupCredential(parsed.data.email)
       : null;
 
-    const usable = candidate && supportedHash(candidate.hash);
+    const usable =
+      candidate && supportedHash(candidate.hash);
 
     const match = await verifyPassword(
       usable ? candidate.hash : fallback,
@@ -162,13 +195,24 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
     return atomic(async (transaction) => {
       guard();
 
-      if (!match || !usable || !candidate.active) {
-        await history(transaction, requestId, candidate?.id);
+      if (
+        !match ||
+        !usable ||
+        !candidate.active
+      ) {
+        await history(
+          transaction,
+          requestId,
+          candidate?.id,
+        );
 
         return null;
       }
 
-      await lockAccount(candidate.id, transaction);
+      await lockAccount(
+        candidate.id,
+        transaction,
+      );
 
       const user = await User.findOne({
         ...policy.accountFilter(),
@@ -181,7 +225,10 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
       if (
         !user ||
         !policy.allowsEmail(user.email) ||
-        !(await resolveRoles(user.roleIds, transaction))
+        !(await resolveRoles(
+          user.roleIds,
+          transaction,
+        ))
       ) {
         return null;
       }
@@ -192,10 +239,53 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
         .select(fields)
         .session(transaction);
 
+      // Production accounts must complete secure
+      // operator-controlled MFA enrollment first.
+      if (
+        isProduction &&
+        (
+          !factor ||
+          factor.state !== "verified" ||
+          !factor.verifiedAt
+        )
+      ) {
+        await history(
+          transaction,
+          requestId,
+          user._id,
+        );
+
+        return null;
+      }
+
+      // Do not reset an exhausted production challenge
+      // before its original expiration.
+      if (
+        isProduction &&
+        factor &&
+        (factor.attempts ?? 0) >= 5 &&
+        factor.challengeExpiresAt &&
+        factor.challengeExpiresAt.getTime() > Date.now()
+      ) {
+        await history(
+          transaction,
+          requestId,
+          user._id,
+        );
+
+        return null;
+      }
+
       let secret: string | undefined;
 
       if (!factor || factor.state === "pending") {
-        const enrollment = vault.enroll(String(user._id));
+        if (isProduction) {
+          return null;
+        }
+
+        const enrollment = vault.enroll(
+          String(user._id),
+        );
 
         secret = enrollment.secret;
 
@@ -203,16 +293,36 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
           userId: user._id,
         });
 
-        factor.set("encryptedTotp", enrollment.encrypted);
+        factor.set(
+          "encryptedTotp",
+          enrollment.encrypted,
+        );
       }
 
       const proof = randomToken();
+      const now = Date.now();
 
-      factor.challengeHash = binding(proof, browser, candidate.version);
+      // Preserve the attempt budget and expiration
+      // when replacing an unexpired production challenge.
+      const preserveBudget =
+        isProduction &&
+        factor.challengeExpiresAt !== undefined &&
+        factor.challengeExpiresAt !== null &&
+        factor.challengeExpiresAt.getTime() > now;
 
-      factor.challengeExpiresAt = new Date(Date.now() + 180000);
+      factor.challengeHash = binding(
+        proof,
+        browser,
+        candidate.version,
+      );
 
-      factor.attempts = 0;
+      if (!preserveBudget) {
+        factor.challengeExpiresAt = new Date(
+          now + 180000,
+        );
+
+        factor.attempts = 0;
+      }
 
       await factor.save({
         session: transaction,
@@ -220,7 +330,9 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
 
       await securityEvent(
         user._id,
-        secret ? "enrollment_started" : "challenge_started",
+        secret
+          ? "enrollment_started"
+          : "challenge_started",
         requestId,
         transaction,
       );
@@ -228,7 +340,9 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
       return {
         id: String(factor._id),
         proof,
-        secret,
+        secret: isProduction
+          ? undefined
+          : secret,
       };
     });
   }
@@ -240,6 +354,14 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
     requestId: string,
   ) {
     guard();
+
+    // Public login cannot enroll production MFA.
+    if (
+      isProduction &&
+      method === "enroll"
+    ) {
+      return null;
+    }
 
     const parsed = challengeInput.safeParse(input);
 
@@ -258,8 +380,12 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
 
       const factor = await MfaCredential.findOne({
         _id: id,
-        challengeExpiresAt: { $gt: new Date() },
-        attempts: { $lt: 5 },
+        challengeExpiresAt: {
+          $gt: new Date(),
+        },
+        attempts: {
+          $lt: 5,
+        },
       })
         .select(fields)
         .session(transaction);
@@ -276,6 +402,16 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
         return null;
       }
 
+      if (
+        isProduction &&
+        (
+          factor.state !== "verified" ||
+          !factor.verifiedAt
+        )
+      ) {
+        return null;
+      }
+
       const user = await User.findOne({
         ...policy.accountFilter(),
         _id: factor.userId,
@@ -288,30 +424,55 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
         !factor.challengeHash ||
         !/^[a-f0-9]{64}$/.test(factor.challengeHash) ||
         !timingSafeEqual(
-          Buffer.from(binding(proof, browser, user.credentialVersion)),
+          Buffer.from(
+            binding(
+              proof,
+              browser,
+              user.credentialVersion,
+            ),
+          ),
           Buffer.from(factor.challengeHash),
         ) ||
-        (factor.state === "pending") !== (method === "enroll") ||
-        !(await resolveRoles(user.roleIds, transaction))
+        (factor.state === "pending") !==
+          (method === "enroll") ||
+        !(await resolveRoles(
+          user.roleIds,
+          transaction,
+        ))
       ) {
         return null;
       }
 
-      await lockAccount(user._id, transaction);
+      await lockAccount(
+        user._id,
+        transaction,
+      );
 
       const valid =
         method === "recovery"
-          ? await useRecovery(factor.recoveryCodes ?? [], code)
-          : acceptStep(vault, factor, code);
+          ? await useRecovery(
+              factor.recoveryCodes ?? [],
+              code,
+            )
+          : acceptStep(
+              vault,
+              factor,
+              code,
+            );
 
       if (!valid) {
-        factor.attempts = (factor.attempts ?? 0) + 1;
+        factor.attempts =
+          (factor.attempts ?? 0) + 1;
 
         await factor.save({
           session: transaction,
         });
 
-        await history(transaction, requestId, user._id);
+        await history(
+          transaction,
+          requestId,
+          user._id,
+        );
 
         return null;
       }
@@ -324,20 +485,39 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
         factor.state = "verified";
         factor.verifiedAt = new Date();
 
-        factor.set("recoveryCodes", generated.records);
+        factor.set(
+          "recoveryCodes",
+          generated.records,
+        );
 
         codes = generated.codes;
 
-        await securityEvent(user._id, "mfa_enrolled", requestId, transaction);
+        await securityEvent(
+          user._id,
+          "mfa_enrolled",
+          requestId,
+          transaction,
+        );
       }
 
       if (method === "recovery") {
-        await revokeRecords(user._id, new Date(), transaction);
+        await revokeRecords(
+          user._id,
+          new Date(),
+          transaction,
+        );
 
-        await securityEvent(user._id, "recovery_used", requestId, transaction);
+        await securityEvent(
+          user._id,
+          "recovery_used",
+          requestId,
+          transaction,
+        );
       }
 
-      if (factor.challengeExpiresAt.getTime() <= Date.now()) {
+      if (
+        factor.challengeExpiresAt.getTime() <= Date.now()
+      ) {
         throw new Error("Expired challenge");
       }
 
@@ -350,7 +530,9 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
       const issued = await establish(
         user._id,
         user.credentialVersion,
-        method === "recovery" ? "recovery" : "totp",
+        method === "recovery"
+          ? "recovery"
+          : "totp",
         transaction,
         requestId,
       );
@@ -362,13 +544,20 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
     });
   }
 
-  async function regenerate(token: string, code: string, requestId: string) {
+  async function regenerate(
+    token: string,
+    code: string,
+    requestId: string,
+  ) {
     guard();
 
     return atomic(async (transaction) => {
       guard();
 
-      const actor = await principal(token, transaction);
+      const actor = await principal(
+        token,
+        transaction,
+      );
 
       if (!actor?.recent) {
         return null;
@@ -381,23 +570,36 @@ function createMfa(policy: MfaAccessPolicy, vault: Vault) {
         .select(fields)
         .session(transaction);
 
-      if (!factor || !acceptStep(vault, factor, code)) {
+      if (
+        !factor ||
+        !acceptStep(vault, factor, code)
+      ) {
         return null;
       }
 
-      await lockAccount(factor.userId, transaction);
+      await lockAccount(
+        factor.userId,
+        transaction,
+      );
 
       const generated = await recoverySet();
 
       invalidate(factor);
 
-      factor.set("recoveryCodes", generated.records);
+      factor.set(
+        "recoveryCodes",
+        generated.records,
+      );
 
       await factor.save({
         session: transaction,
       });
 
-      await revokeRecords(factor.userId, new Date(), transaction);
+      await revokeRecords(
+        factor.userId,
+        new Date(),
+        transaction,
+      );
 
       await securityEvent(
         factor.userId,
@@ -422,9 +624,22 @@ export function disposableMfa(
   owned: () => void,
   vault: Vault,
 ) {
-  return createMfa(disposableMfaPolicy(replica, owned), vault);
+  return createMfa(
+    disposableMfaPolicy(replica, owned),
+    vault,
+  );
 }
 
 export function developmentMfa(vault: Vault) {
-  return createMfa(developmentMfaPolicy(), vault);
+  return createMfa(
+    developmentMfaPolicy(),
+    vault,
+  );
+}
+
+export function productionMfa(vault: Vault) {
+  return createMfa(
+    productionMfaPolicy(),
+    vault,
+  );
 }

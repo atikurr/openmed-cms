@@ -1,0 +1,322 @@
+
+@use "./brand" as brand;
+
+// Public CMS catalog
+
+.catalogSection {
+  padding-block: 0 80px;
+}
+
+.catalogGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.catalogCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid brand.$border;
+  border-radius: 20px;
+  background: brand.$white;
+  overflow-wrap: anywhere;
+
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms ease;
+
+  h2,
+  h3 {
+    margin-block: 12px 16px;
+    color: brand.$heading;
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  p {
+    margin-bottom: 24px;
+    color: brand.$text;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  &:hover {
+    border-color: brand.$green;
+    box-shadow: 0 14px 40px #12372c0a;
+    transform: translateY(-3px);
+  }
+}
+
+.cardLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  color: brand.$green-text;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Published content details
+
+.detailArticle {
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid brand.$border;
+  border-radius: 20px;
+  background: brand.$white;
+  overflow-wrap: anywhere;
+}
+
+.richText {
+  color: brand.$text;
+  font-size: 16px;
+  line-height: 1.9;
+
+  p {
+    margin-block: 0 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  strong {
+    color: brand.$heading;
+    font-weight: 700;
+  }
+
+  em {
+    font-style: italic;
+  }
+
+  s {
+    text-decoration: line-through;
+  }
+}
+
+// Section-specific information
+
+.detailPanel {
+  max-width: 960px;
+  margin: 28px auto 0;
+  padding: clamp(24px, 4vw, 36px);
+  border: 1px solid brand.$border;
+  border-radius: 18px;
+  background: brand.$white;
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin-bottom: 24px;
+    color: brand.$heading;
+    font-size: 24px;
+  }
+
+  h3 {
+    margin-bottom: 12px;
+    color: brand.$heading;
+    font-size: 18px;
+  }
+
+  p {
+    color: brand.$text;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+}
+
+.detailFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+}
+
+.detailField {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid brand.$border;
+  border-radius: 12px;
+
+  dt {
+    margin-bottom: 8px;
+    color: brand.$muted;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: brand.$heading;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+}
+
+.featureList {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+  padding-inline-start: 24px;
+  color: brand.$text;
+  font-size: 15px;
+  line-height: 1.8;
+  list-style: disc;
+
+  li::marker {
+    color: brand.$green-text;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tag {
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid brand.$border;
+  border-radius: 8px;
+  background: #e6f7f1;
+  color: brand.$green-text;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+// Pagination
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+  padding: 20px 24px;
+  border: 1px solid brand.$border;
+  border-radius: 14px;
+  background: brand.$white;
+}
+
+.pageInfo {
+  color: brand.$muted;
+  font-size: 14px;
+}
+
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+// Loading, empty and error states
+
+.state {
+  padding: 40px 24px;
+  border: 1px solid brand.$border;
+  border-radius: 18px;
+  background: brand.$white;
+  color: brand.$text;
+  text-align: center;
+
+  h2 {
+    margin-bottom: 12px;
+    color: brand.$heading;
+    font-size: 24px;
+  }
+
+  p {
+    max-width: 560px;
+    margin-inline: auto;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+}
+
+.stateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+// Tablet
+
+@media (max-width: 1023px) {
+  .catalogGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalogSection {
+    padding-bottom: 64px;
+  }
+}
+
+// Mobile
+
+@media (max-width: 599px) {
+  .catalogGrid,
+  .detailFields {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .catalogSection {
+    padding-bottom: 48px;
+  }
+
+  .catalogCard {
+    padding: 22px;
+  }
+
+  .richText {
+    font-size: 15px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+  }
+
+  .pageActions {
+    flex-direction: column;
+  }
+
+  .pageInfo {
+    text-align: center;
+  }
+}
+
+// Reduced motion accessibility
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogCard {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

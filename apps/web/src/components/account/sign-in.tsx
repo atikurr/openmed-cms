@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Eye, EyeOff } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { usePathname } from "next/navigation";
@@ -169,7 +171,16 @@ export function SignIn({ enabled }: { enabled: boolean }) {
     return (
       <>
         <p>Start a new sign-in to continue.</p>
-        <a href="/admin/login">Return to sign in</a>
+        <Link
+          href="/admin/login"
+          prefetch={false}
+          onNavigate={(event) => {
+            event.preventDefault();
+            window.location.assign("/admin/login");
+          }}
+        >
+          Return to sign in
+        </Link>
       </>
     );
   return (
@@ -223,9 +234,27 @@ export function SignIn({ enabled }: { enabled: boolean }) {
         {busy ? "Checking…" : isLogin ? "Sign in" : "Verify"}
       </Button>
       {isLogin ? (
-        <a href="/admin/forgot-password">Password reset unavailable</a>
+        <Link
+          href="/admin/forgot-password"
+          prefetch={false}
+          onNavigate={(event) => {
+            event.preventDefault();
+            window.location.assign("/admin/forgot-password");
+          }}
+        >
+          Password reset unavailable
+        </Link>
       ) : (
-        <a href="/admin/login">Return to sign in</a>
+        <Link
+          href="/admin/login"
+          prefetch={false}
+          onNavigate={(event) => {
+            event.preventDefault();
+            window.location.assign("/admin/login");
+          }}
+        >
+          Return to sign in
+        </Link>
       )}
     </form>
   );

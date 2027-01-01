@@ -4,20 +4,50 @@ import mongoose from "mongoose";
 import { logger } from "./logger.js";
 import { env } from "./env.js";
 
+import {
+  productionDatabaseGuard,
+  validateProductionDatabaseTarget,
+} from "./production-database.guard.js";
+
 let connectionPromise: Promise<void> | undefined;
+
+let verifiedProductionConnection:
+  | (() => void)
+  | undefined;
+
+const production =
+  env.NODE_ENV === "production";
 
 // Verify the active MongoDB connection and database identity.
 export const isDatabaseConnected = (): boolean => {
   const connection = mongoose.connection;
 
-  return (
+  const connected =
     connection.readyState === 1 &&
     connection.name === env.MONGODB_DB_NAME &&
-    connection.db?.databaseName === env.MONGODB_DB_NAME
-  );
+    connection.db?.databaseName ===
+      env.MONGODB_DB_NAME;
+
+  if (!connected) {
+    return false;
+  }
+
+  if (production) {
+    try {
+      if (!verifiedProductionConnection) {
+        return false;
+      }
+
+      verifiedProductionConnection();
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
 };
 
-// Establish a shared MongoDB connection.
+// Establish a shared and verified MongoDB connection.
 export const connectDatabase = async (): Promise<void> => {
   if (isDatabaseConnected()) {
     return;
@@ -31,7 +61,16 @@ export const connectDatabase = async (): Promise<void> => {
     try {
       mongoose.set("strictQuery", true);
 
-      const production = env.NODE_ENV === "production";
+      // Validate the production target before connecting.
+      if (production) {
+        validateProductionDatabaseTarget();
+
+        verifiedProductionConnection = undefined;
+
+        if (mongoose.connection.readyState !== 0) {
+          await mongoose.disconnect();
+        }
+      }
 
       await mongoose.connect(env.MONGODB_URI, {
         dbName: env.MONGODB_DB_NAME,
@@ -42,27 +81,62 @@ export const connectDatabase = async (): Promise<void> => {
         connectTimeoutMS:
           env.MONGODB_CONNECT_TIMEOUT_MS,
 
-        maxPoolSize: env.MONGODB_MAX_POOL_SIZE,
+        maxPoolSize:
+          env.MONGODB_MAX_POOL_SIZE,
 
-        minPoolSize: env.MONGODB_MIN_POOL_SIZE,
+        minPoolSize:
+          env.MONGODB_MIN_POOL_SIZE,
 
-        ...(production ? { tls: true } : {}),
+        ...(production
+          ? {
+              tls: true,
+              tlsInsecure: false,
+              tlsAllowInvalidCertificates: false,
+              tlsAllowInvalidHostnames: false,
+            }
+          : {}),
 
-        autoIndex: env.NODE_ENV === "development",
+        autoIndex:
+          env.NODE_ENV === "development",
 
-        autoCreate: env.NODE_ENV === "development",
+        autoCreate:
+          env.NODE_ENV === "development",
       });
 
-      if (!isDatabaseConnected()) {
-        await mongoose.disconnect();
+      // Verify the actual connected production database.
+      if (production) {
+        verifiedProductionConnection =
+          productionDatabaseGuard();
 
-        throw new Error("Database identity verification failed");
+        verifiedProductionConnection();
       }
 
-      logger.info("Database connected");
+      if (!isDatabaseConnected()) {
+        throw new Error(
+          "Database identity verification failed",
+        );
+      }
+
+      logger.info(
+        "Database connected and verified",
+      );
     } catch {
+      verifiedProductionConnection = undefined;
+
+      try {
+        if (mongoose.connection.readyState !== 0) {
+          await mongoose.disconnect();
+        }
+      } catch {
+        logger.error(
+          "Database connection cleanup failed",
+        );
+      }
+
       // Never expose MongoDB driver errors or their causes.
-      const failure = new Error("Database connection failed");
+      const failure = new Error(
+        "Database connection failed",
+      );
 
       logger.error(
         { err: failure },
@@ -80,12 +154,16 @@ export const connectDatabase = async (): Promise<void> => {
 
 // Gracefully disconnect MongoDB.
 export const disconnectDatabase = async (): Promise<void> => {
+  verifiedProductionConnection = undefined;
+
   try {
     await mongoose.disconnect();
 
     logger.info("Database disconnected");
   } catch {
-    const failure = new Error("Database disconnection failed");
+    const failure = new Error(
+      "Database disconnection failed",
+    );
 
     logger.error(
       { err: failure },

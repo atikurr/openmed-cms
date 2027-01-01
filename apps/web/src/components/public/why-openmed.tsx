@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
+
 import {
   ArrowRight,
   Layers,
@@ -10,6 +11,8 @@ import {
   ShieldCheck,
   Headset,
 } from "lucide-react";
+
+import { publicNavigation as routes } from "@/lib/public/navigation";
 
 import styles from "./why-openmed.module.scss";
 
@@ -86,7 +89,10 @@ function AnimatedText({
 
 function BackgroundGraphics() {
   return (
-    <div className={styles.graphics} aria-hidden="true">
+    <div
+      className={styles.graphics}
+      aria-hidden="true"
+    >
       <svg
         className={styles.topCurve}
         viewBox="0 0 300 160"
@@ -146,11 +152,13 @@ export function WhyOpenmed() {
   useEffect(() => {
     const element = sectionRef.current;
 
-    if (!element || !("IntersectionObserver" in window)) {
+    if (
+      !element ||
+      !("IntersectionObserver" in window)
+    ) {
       return;
     }
 
-    // Preserve the non-null type inside nested callbacks.
     const section: HTMLElement = element;
 
     const targets = Array.from(
@@ -180,8 +188,6 @@ export function WhyOpenmed() {
         return;
       }
 
-      // Observe stable wrappers instead of animated elements.
-      // Reset the animation whenever a wrapper leaves the viewport.
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -281,7 +287,7 @@ export function WhyOpenmed() {
 
             <div className={styles.actions}>
               <Link
-                href="/#services"
+                href={routes.services}
                 className={styles.primaryButton}
               >
                 <span>Explore Our Expertise</span>
@@ -335,7 +341,10 @@ export function WhyOpenmed() {
                       className={styles.iconBox}
                       aria-hidden="true"
                     >
-                      <Icon size={34} strokeWidth={1.8} />
+                      <Icon
+                        size={34}
+                        strokeWidth={1.8}
+                      />
                     </div>
 
                     <div className={styles.cardContent}>

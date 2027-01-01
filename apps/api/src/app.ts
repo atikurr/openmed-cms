@@ -2,24 +2,64 @@ import express from "express";
 
 import { APP_CONSTANTS } from "./constants/app.constants.js";
 
-import { loggerMiddleware } from "./middlewares/logger.middleware.js";
+import { env } from "./config/env.js";
 import { securityConfig } from "./config/security.js";
+
+import { connectDatabase } from "./config/database.js";
+
+import { AppError } from "./errors/app.error.js";
+
+import { loggerMiddleware } from "./middlewares/logger.middleware.js";
 import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 import { helmetMiddleware } from "./middlewares/helmet.middleware.js";
 import { corsMiddleware } from "./middlewares/cors.middleware.js";
+
 import {
   createRateLimiter,
   globalRateLimiter,
 } from "./middlewares/rate-limit.middleware.js";
+
 import { contentTypeMiddleware } from "./middlewares/content-type.middleware.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
+
+import { productionAuthentication } from "./modules/auth/production-auth.js";
+
 import apiRouter from "./routes/index.js";
-import { connectDatabase } from "./config/database.js";
 
 import type { Application, RequestHandler } from "express";
 
 const DISPOSABLE_GLOBAL_REQUEST_LIMIT = 1000;
+
+const production = env.NODE_ENV === "production";
+
+/* =========================================================
+   DATABASE AVAILABILITY MIDDLEWARE
+========================================================= */
+
+const requireDatabase: RequestHandler = async (
+  _req,
+  res,
+  next,
+): Promise<void> => {
+  try {
+    await connectDatabase();
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+
+    throw new AppError("Service temporarily unavailable.", {
+      statusCode: 503,
+      code: "SERVICE_UNAVAILABLE",
+      isOperational: true,
+    });
+  }
+
+  next();
+};
+
+/* =========================================================
+   APPLICATION FACTORY
+========================================================= */
 
 function createApplication(
   localAuth?: express.Router,
@@ -29,7 +69,7 @@ function createApplication(
 
   app.disable("x-powered-by");
 
-    app.set(
+  app.set(
     "trust proxy",
     process.env.VERCEL ? 1 : securityConfig.proxy.trustProxy,
   );
@@ -44,7 +84,15 @@ function createApplication(
   });
 
   app.use(corsMiddleware);
+
+  // Production rate limiting requires MongoDB.
+  // Establish and verify the database connection first.
+  if (production || process.env.VERCEL) {
+    app.use(requireDatabase);
+  }
+
   app.use(rateLimiter);
+
   app.use(contentTypeMiddleware);
 
   app.use(
@@ -56,21 +104,15 @@ function createApplication(
     }),
   );
 
-  if (localAuth) {
-    app.use(APP_CONSTANTS.API_PREFIX, localAuth);
-  }
-    // Vercel may load this file directly, so connect here.
-  app.use(async (_req, _res, next): Promise<void> => {
-    if (process.env.VERCEL) {
-      try {
-        await connectDatabase();
-      } catch {
-        // connectDatabase already logs the failure.
-      }
+  if (production) {
+    if (localAuth) {
+      throw new Error("Local authentication is forbidden in production");
     }
 
-    next();
-  });
+    app.use(APP_CONSTANTS.API_PREFIX, productionAuthentication());
+  } else if (localAuth) {
+    app.use(APP_CONSTANTS.API_PREFIX, localAuth);
+  }
 
   app.use(APP_CONSTANTS.API_PREFIX, apiRouter);
 
@@ -79,6 +121,10 @@ function createApplication(
 
   return app;
 }
+
+/* =========================================================
+   DEVELOPMENT APPLICATION
+========================================================= */
 
 export async function createDevelopmentApplication(): Promise<Application> {
   if (
@@ -96,6 +142,10 @@ export async function createDevelopmentApplication(): Promise<Application> {
 
   return createApplication(localAuth);
 }
+
+/* =========================================================
+   DISPOSABLE TEST APPLICATION
+========================================================= */
 
 export async function createDisposableApplication(
   config: unknown,
@@ -124,7 +174,7 @@ export async function createDisposableApplication(
     "disposable-global-api",
   );
 
-  // Keep the test request budget isolated from the development API.
+  // Keep disposable test requests isolated.
   const guardedRateLimiter: RequestHandler = (req, res, next): void => {
     guard();
 
@@ -136,6 +186,7 @@ export async function createDisposableApplication(
       res.setHeader("Cache-Control", securityConfig.headers.cacheControl);
 
       res.sendStatus(403);
+
       return;
     }
 
@@ -144,5 +195,9 @@ export async function createDisposableApplication(
 
   return createApplication(localAuth, guardedRateLimiter);
 }
+
+/* =========================================================
+   DEFAULT APPLICATION
+========================================================= */
 
 export default createApplication();

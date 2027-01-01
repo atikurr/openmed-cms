@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireAccount } from "@/lib/auth-server";
 import styles from "@/components/account/account.module.scss";
 
@@ -22,7 +24,9 @@ export default async function Profile() {
         </ul>
       </section>
       <p>Personal details and editing are unavailable.</p>
-      <a href="/admin/security">Manage sessions</a>
+      <Link href="/admin/security" prefetch={false}>
+        Manage sessions
+      </Link>
     </section>
   );
 }

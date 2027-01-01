@@ -1,4 +1,7 @@
 "use client";
+
+import Link from "next/link";
+
 import { refresh, useSummary } from "./summary";
 import { ArrowUpRight, ChartNoAxesCombined, History } from "lucide-react";
 
@@ -118,12 +121,12 @@ export function Overview({
       <section className={styles.section}>
         <h1>Dashboard</h1>
         <div className="flex flex-wrap gap-5">
-          <a href="/admin/profile">
+          <Link href="/admin/profile" prefetch={false}>
             View profile <ArrowUpRight className="inline" size={16} />
-          </a>
-          <a href="/admin/security">
+          </Link>
+          <Link href="/admin/security" prefetch={false}>
             Manage sessions <ArrowUpRight className="inline" size={16} />
-          </a>
+          </Link>
         </div>
       </section>
       <section className={styles.section}>

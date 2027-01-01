@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 
 import { securityConfig } from "../../config/security.js";
@@ -33,6 +34,7 @@ export function developmentAuthentication(): Router {
     "/admin/catalog",
     "/admin/pages",
     "/admin/dashboard",
+    "/admin/news",
     "/public",
   ];
 

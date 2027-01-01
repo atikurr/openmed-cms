@@ -25,6 +25,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { publicNavigation as routes } from "@/lib/public/navigation";
+
 import styles from "./header.module.scss";
 
 type NavigationLink = {
@@ -63,32 +65,37 @@ const navigation: readonly NavigationEntry[] = [
     links: [
       {
         label: "All Services",
-        description: "Explore our healthcare business services",
-        href: "/#services",
+        description:
+          "Explore our healthcare business services",
+        href: routes.services,
         icon: LayoutGrid,
       },
       {
         label: "Medical Device Registration",
-        description: "Regulatory and documentation support",
-        href: "/medical-device-registration",
+        description:
+          "Regulatory and documentation support",
+        href: routes.medicalDeviceRegistration,
         icon: ClipboardCheck,
       },
       {
         label: "Healthcare Business Support",
-        description: "Local business development",
-        href: "/#services",
+        description:
+          "Local business development",
+        href: routes.sections.services,
         icon: BriefcaseBusiness,
       },
       {
         label: "Technology Specializations",
-        description: "Explore our healthcare technology sectors",
-        href: "/#technologies",
+        description:
+          "Explore our healthcare technology sectors",
+        href: routes.technologies,
         icon: Cpu,
       },
       {
         label: "Technical & After-Sales",
-        description: "Technical coordination and support",
-        href: "/#services",
+        description:
+          "Technical coordination and support",
+        href: routes.manufacturers,
         icon: Headset,
       },
     ],
@@ -97,28 +104,28 @@ const navigation: readonly NavigationEntry[] = [
     type: "link",
     id: "manufacturers",
     label: "Manufacturers",
-    href: "/#manufacturers",
+    href: routes.manufacturers,
     icon: Factory,
   },
   {
     type: "link",
     id: "market-access",
     label: "Market Access Program",
-    href: "/#market-access",
+    href: routes.marketAccess,
     icon: Globe,
   },
   {
     type: "link",
     id: "traders-epc",
     label: "Traders & EPC",
-    href: "/#traders-epc",
+    href: routes.tradersEpc,
     icon: Handshake,
   },
   {
     type: "link",
     id: "about",
     label: "About",
-    href: "/#about",
+    href: routes.about,
     icon: Building2,
   },
   {
@@ -129,32 +136,37 @@ const navigation: readonly NavigationEntry[] = [
     links: [
       {
         label: "All Other Services",
-        description: "Additional healthcare business support",
-        href: "/#other-services",
+        description:
+          "Additional healthcare business support",
+        href: routes.otherServices,
         icon: LayoutGrid,
       },
       {
         label: "Hospitals",
-        description: "Hospital and lab planning, price benchmarking",
-        href: "/#other-service-hospitals",
+        description:
+          "Hospital and lab planning, price benchmarking",
+        href: routes.hospitals,
         icon: Hospital,
       },
       {
         label: "Hospital & Doctor Branding",
-        description: "Google profiles, patient campaigns and doctor pages",
-        href: "/#other-service-doctor-branding",
+        description:
+          "Google profiles, patient campaigns and doctor pages",
+        href: routes.doctorBranding,
         icon: Stethoscope,
       },
       {
         label: "Device Suppliers",
-        description: "Sales training, tender database and AI sales assistant",
-        href: "/#other-service-device-suppliers",
+        description:
+          "Sales training, tender database and AI sales assistant",
+        href: routes.deviceSuppliers,
         icon: PackageCheck,
       },
       {
         label: "OpenMed Academy",
-        description: "Equipment and career training",
-        href: "/#other-service-academy",
+        description:
+          "Equipment and career training",
+        href: routes.academy,
         icon: GraduationCap,
       },
     ],
@@ -166,15 +178,19 @@ type Props = {
   onNavigate: () => void;
 };
 
-export function Navbar({ open, onNavigate }: Props) {
+export function Navbar({
+  open,
+  onNavigate,
+}: Props) {
   const navRef = useRef<HTMLElement>(null);
 
-  const [active, setActive] = useState<string | null>(
-    null,
-  );
+  const [active, setActive] =
+    useState<string | null>(null);
 
   useEffect(() => {
-    function handleOutside(event: PointerEvent) {
+    function handleOutside(
+      event: PointerEvent,
+    ) {
       if (
         event.target instanceof Node &&
         !navRef.current?.contains(event.target)
@@ -228,7 +244,10 @@ export function Navbar({ open, onNavigate }: Props) {
         open ? styles.navigationOpen : ""
       }`}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && active) {
+        if (
+          event.key === "Escape" &&
+          active
+        ) {
           event.stopPropagation();
 
           const trigger =
@@ -238,7 +257,9 @@ export function Navbar({ open, onNavigate }: Props) {
 
           setActive(null);
 
-          if (trigger instanceof HTMLButtonElement) {
+          if (
+            trigger instanceof HTMLButtonElement
+          ) {
             trigger.focus();
           }
         }
@@ -274,7 +295,8 @@ export function Navbar({ open, onNavigate }: Props) {
           );
         }
 
-        const expanded = active === item.id;
+        const expanded =
+          active === item.id;
 
         return (
           <div
@@ -315,7 +337,9 @@ export function Navbar({ open, onNavigate }: Props) {
               className={styles.dropdown}
               hidden={!expanded}
             >
-              <div className={styles.dropdownHeading}>
+              <div
+                className={styles.dropdownHeading}
+              >
                 {item.label}
               </div>
 
@@ -329,19 +353,27 @@ export function Navbar({ open, onNavigate }: Props) {
                     className={styles.dropdownItem}
                     onClick={closeNavigation}
                   >
-                    <span className={styles.dropdownIcon}>
+                    <span
+                      className={styles.dropdownIcon}
+                    >
                       <LinkIcon
                         size={20}
                         aria-hidden="true"
                       />
                     </span>
 
-                    <span className={styles.dropdownContent}>
-                      <span className={styles.dropdownTitle}>
+                    <span
+                      className={styles.dropdownContent}
+                    >
+                      <span
+                        className={styles.dropdownTitle}
+                      >
                         {link.label}
                       </span>
 
-                      <span className={styles.dropdownDescription}>
+                      <span
+                        className={styles.dropdownDescription}
+                      >
                         {link.description}
                       </span>
                     </span>
@@ -360,7 +392,7 @@ export function Navbar({ open, onNavigate }: Props) {
       })}
 
       <Link
-        href="/#contact"
+        href={routes.contact}
         className={styles.mobileContact}
         onClick={closeNavigation}
       >

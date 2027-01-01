@@ -389,6 +389,24 @@ export const publicMedia = mediaInput.extend({
 
 export type PublicMedia = z.output<typeof publicMedia>;
 
+export const mediaPublicId = z
+  .string()
+  .min(1)
+  .max(240)
+  .regex(/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/);
+
+export const mediaDeliveryVersion = z.int().min(1).max(Number.MAX_SAFE_INTEGER);
+
+export const mediaDeliveryType = z.enum(["upload", "private", "authenticated"]);
+
+export const mediaDeliveryMetadata = z.strictObject({
+  publicId: mediaPublicId,
+  version: mediaDeliveryVersion,
+  deliveryType: mediaDeliveryType,
+});
+
+export type MediaDeliveryMetadata = z.output<typeof mediaDeliveryMetadata>;
+
 const dimension = z.int().min(1).max(50000).optional();
 
 const media = mediaInput
@@ -398,6 +416,9 @@ const media = mediaInput
       .string()
       .max(240)
       .regex(/^[\w-]+(?:\/[\w-]+)*$/),
+    publicId: mediaPublicId.optional(),
+    version: mediaDeliveryVersion.optional(),
+    deliveryType: mediaDeliveryType.optional(),
     resourceType: z.enum(["image", "video", "document"]),
     mime: z.enum([
       "image/jpeg",
@@ -424,6 +445,49 @@ const media = mediaInput
           ? "application/"
           : asset.resourceType + "/",
       ),
+  )
+  .refine(
+    (asset) => {
+      const hasDeliveryMetadata =
+        asset.publicId !== undefined ||
+        asset.version !== undefined ||
+        asset.deliveryType !== undefined;
+
+      // Preserve legacy records without delivery metadata.
+      if (!hasDeliveryMetadata) {
+        return true;
+      }
+
+      return mediaDeliveryMetadata.safeParse({
+        publicId: asset.publicId,
+        version: asset.version,
+        deliveryType: asset.deliveryType,
+      }).success;
+    },
+    {
+      message: "Incomplete media delivery metadata.",
+      path: ["publicId"],
+    },
+  )
+  .refine(
+    (asset) =>
+      asset.deliveryType === undefined ||
+      asset.visibility !== "private" ||
+      asset.deliveryType === "authenticated",
+    {
+      message: "Private media requires authenticated delivery.",
+      path: ["deliveryType"],
+    },
+  )
+  .refine(
+    (asset) =>
+      asset.deliveryType === undefined ||
+      asset.visibility !== "public" ||
+      asset.deliveryType === "upload",
+    {
+      message: "Public media requires public delivery.",
+      path: ["deliveryType"],
+    },
   );
 
 export const Media = persistence(
@@ -433,6 +497,9 @@ export const Media = persistence(
   {
     provider: String,
     assetId: String,
+    publicId: String,
+    version: Number,
+    deliveryType: String,
     resourceType: String,
     mime: String,
     bytes: Number,
@@ -446,7 +513,13 @@ export const Media = persistence(
     status: String,
   },
   {
-    privateFields: ["assetId", "originalName"],
+    privateFields: [
+      "assetId",
+      "originalName",
+      "publicId",
+      "version",
+      "deliveryType",
+    ],
     indexes: [
       [{ provider: 1, assetId: 1 }, { unique: true }],
       [{ visibility: 1, status: 1, createdAt: -1 }],

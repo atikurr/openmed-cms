@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function PasswordHelp() {
   return (
     <>
@@ -5,7 +7,9 @@ export default function PasswordHelp() {
       <p>
         Password reset is unavailable until secure email delivery is configured.
       </p>
-      <a href="/admin/login">Return to sign in</a>
+      <Link href="/admin/login" prefetch={false}>
+        Return to sign in
+      </Link>
     </>
   );
 }

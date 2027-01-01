@@ -1,3 +1,4 @@
+
 {
   "name": "api",
   "version": "0.1.0",
@@ -24,7 +25,11 @@
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",
     "test:regression": "tsx scripts/security-regression.ts && tsx scripts/logging-regression.ts && tsx scripts/openapi-regression.ts",
-    "lint:fix": "eslint src --fix"
+    "lint:fix": "eslint src --fix",
+    "security:initialize": "tsx scripts/initialize-security.ts",
+    "production:admin:initialize": "tsx scripts/initialize-production-admin.ts",
+    "production:admin:create": "tsx scripts/create-production-super-admin.ts",
+    "production:admin:activate": "tsx scripts/activate-production-admin.ts"
   },
   "keywords": [],
   "author": "",

@@ -5,6 +5,7 @@ import { HTTP_STATUS } from "../constants/app.constants.js";
 import { ERROR_CODES } from "../constants/error.constants.js";
 
 import { securityConfig } from "../config/security.js";
+import { MongoRateLimitStore } from "../modules/rate-limit/rate-limit.store.js";
 import { sendError } from "../utils/api-response.js";
 
 import type { RequestHandler } from "express";
@@ -20,6 +21,12 @@ export const createRateLimiter = (
     ...policy,
 
     identifier,
+
+    ...(securityConfig.environment.isProduction
+      ? {
+          store: new MongoRateLimitStore(identifier),
+        }
+      : {}),
 
     skipSuccessfulRequests: false,
 

@@ -1,3 +1,5 @@
+import "server-only";
+
 import {
   publicDetailResponse,
   publicListResponse,
@@ -6,49 +8,110 @@ import {
 } from "./contract";
 
 import {
+  publicNewsDetailResponse,
+  publicNewsListResponse,
+  publicNewsSlug,
+  type PublicNewsDetail,
+  type PublicNewsList,
+} from "./news-contract";
+
+import {
   publicRoutes,
   type PublicSection,
 } from "./routes";
 
+/* =========================================================
+   TRUSTED PUBLIC API BASE
+========================================================= */
+
 function apiBase(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL;
+  if (process.env.NODE_ENV === "development") {
+    const configured =
+      process.env.NEXT_PUBLIC_API_URL ??
+      "http://127.0.0.1:5000/api/v1";
+
+    const url = new URL(configured);
+
+    if (
+      url.protocol !== "http:" ||
+      !["localhost", "127.0.0.1"].includes(url.hostname) ||
+      url.port !== "5000" ||
+      url.pathname.replace(/\/+$/, "") !== "/api/v1" ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    ) {
+      throw new Error(
+        "Invalid development public API URL.",
+      );
+    }
+
+    return url.toString().replace(/\/+$/, "");
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    throw new Error(
+      "Unsupported public API environment.",
+    );
+  }
+
+  const configured = process.env.OPENMED_SITE_ORIGIN;
 
   if (!configured) {
-    throw new Error("Public API URL is not configured.");
+    throw new Error(
+      "Production site origin is not configured.",
+    );
   }
 
-  const url = new URL(configured);
-
-  const local =
-    url.hostname === "localhost" ||
-    url.hostname === "127.0.0.1";
+  const origin = new URL(configured);
 
   if (
-    (url.protocol !== "https:" &&
-      !(url.protocol === "http:" && local)) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
+    origin.protocol !== "https:" ||
+    origin.origin !== configured ||
+    origin.username ||
+    origin.password ||
+    origin.search ||
+    origin.hash ||
+    ["localhost", "127.0.0.1", "[::1]"].includes(
+      origin.hostname,
+    )
   ) {
-    throw new Error("Invalid public API URL.");
+    throw new Error(
+      "Invalid production site origin.",
+    );
   }
 
-  return url.toString().replace(/\/+$/, "");
+  return `${origin.origin}/api/v1`;
 }
 
-async function publicRequest(path: string): Promise<Response> {
+/* =========================================================
+   SERVER-ONLY PUBLIC REQUEST
+========================================================= */
+
+async function publicRequest(
+  path: string,
+): Promise<Response> {
   return fetch(`${apiBase()}/public/${path}`, {
     method: "GET",
+
     headers: {
       Accept: "application/json",
     },
+
     cache: "no-store",
+
     credentials: "omit",
+
     redirect: "error",
+
     signal: AbortSignal.timeout(8000),
   });
 }
+
+/* =========================================================
+   PAGINATION OPTIONS
+========================================================= */
 
 type ListOptions = {
   page?: number;
@@ -56,12 +119,10 @@ type ListOptions = {
   search?: string;
 };
 
-export async function getPublicList(
-  section: PublicSection,
-  options: ListOptions = {},
-): Promise<PublicList> {
+function listQuery(options: ListOptions) {
   const query = new URLSearchParams({
     page: String(options.page ?? 1),
+
     limit: String(options.limit ?? 12),
   });
 
@@ -69,14 +130,27 @@ export async function getPublicList(
     query.set("search", options.search.trim());
   }
 
+  return query.toString();
+}
+
+/* =========================================================
+   EXISTING PUBLIC CONTENT LIST
+========================================================= */
+
+export async function getPublicList(
+  section: PublicSection,
+  options: ListOptions = {},
+): Promise<PublicList> {
   const endpoint = publicRoutes[section].endpoint;
 
   const response = await publicRequest(
-    `${endpoint}?${query.toString()}`,
+    `${endpoint}?${listQuery(options)}`,
   );
 
   if (!response.ok) {
-    throw new Error("Public content is unavailable.");
+    throw new Error(
+      "Public content is unavailable.",
+    );
   }
 
   const result = publicListResponse.safeParse(
@@ -84,11 +158,17 @@ export async function getPublicList(
   );
 
   if (!result.success) {
-    throw new Error("Invalid public content response.");
+    throw new Error(
+      "Invalid public content response.",
+    );
   }
 
   return result.data;
 }
+
+/* =========================================================
+   EXISTING PUBLIC CONTENT DETAILS
+========================================================= */
 
 export async function getPublicDetail(
   section: PublicSection,
@@ -112,15 +192,95 @@ export async function getPublicDetail(
   }
 
   if (!response.ok) {
-    throw new Error("Public content is unavailable.");
+    throw new Error(
+      "Public content is unavailable.",
+    );
   }
 
   const result = publicDetailResponse.safeParse(
     await response.json(),
   );
 
-  if (!result.success || result.data.data.slug !== slug) {
-    throw new Error("Invalid public content response.");
+  if (
+    !result.success ||
+    result.data.data.slug !== slug
+  ) {
+    throw new Error(
+      "Invalid public content response.",
+    );
+  }
+
+  return result.data.data;
+}
+
+/* =========================================================
+   PUBLIC NEWS LIST
+========================================================= */
+
+export async function getPublicNewsList(
+  options: ListOptions = {},
+): Promise<PublicNewsList> {
+  const response = await publicRequest(
+    `news?${listQuery(options)}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Public news is unavailable.",
+    );
+  }
+
+  const result = publicNewsListResponse.safeParse(
+    await response.json(),
+  );
+
+  if (!result.success) {
+    throw new Error(
+      "Invalid public news response.",
+    );
+  }
+
+  return result.data;
+}
+
+/* =========================================================
+   PUBLIC NEWS DETAILS
+========================================================= */
+
+export async function getPublicNewsDetail(
+  slug: string,
+): Promise<PublicNewsDetail | null> {
+  const validated = publicNewsSlug.safeParse(slug);
+
+  if (!validated.success) {
+    return null;
+  }
+
+  const response = await publicRequest(
+    `news/${encodeURIComponent(validated.data)}`,
+  );
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      "Public news is unavailable.",
+    );
+  }
+
+  const result = publicNewsDetailResponse.safeParse(
+    await response.json(),
+  );
+
+  if (
+    !result.success ||
+    result.data.data.slug !== validated.data
+  ) {
+    throw new Error(
+      "Invalid public news response.",
+    );
   }
 
   return result.data.data;

@@ -42,25 +42,25 @@ async function change(page, action) {
     .filter({ hasText: action === "Publish" ? /^published$/ : /^draft$/ })
     .waitFor();
 }
-async function create(page, kind, review) {
+async function create(page, kind, review, approve) {
   await page.getByRole("link", { name: "Create draft" }).click();
   const editor = page.getByRole("textbox", { name: "Page content" });
   await editor.waitFor();
-  await page.getByLabel("Title", { exact: true }).fill("Sample " + kind);
-  await page.getByLabel("Slug", { exact: true }).fill("sample-" + kind);
-  await page
+  await page.locator("form:visible").getByLabel("Title", { exact: true }).fill("Sample " + kind);
+  await page.locator("form:visible").getByLabel("Slug", { exact: true }).fill("sample-" + kind);
+  await page.locator("form:visible")
     .getByLabel("Description", { exact: true })
     .fill("Synthetic description");
   if (kind === "technologies") {
-    await page.getByLabel("Application").fill("Sample application");
-    await page
+    await page.locator("form:visible").getByLabel("Application").fill("Sample application");
+    await page.locator("form:visible")
       .getByLabel("Related services")
       .selectOption({ label: "Sample services" });
   }
   if (kind === "packages") {
-    await page.getByLabel("Features").fill("Test feature");
-    await page.getByLabel("Included modules").selectOption({
-      label: "Sample market-access · A - Product Introduction",
+    await page.locator("form:visible").getByLabel("Features").fill("Test feature");
+    await page.locator("form:visible").getByLabel("Included modules").selectOption({
+      label: "Sample market-access - A - Product Introduction",
     });
   }
   await editor.click();
@@ -69,6 +69,10 @@ async function create(page, kind, review) {
   await page.waitForURL(/\/edit$/);
   await editor.getByText("Synthetic content").waitFor();
   await capture(page, review, kind + "-editor");
+  await approve(page.url());
+  // Approval changes the record version, so load it again before publishing.
+  await page.reload();
+  await editor.getByText("Synthetic content").waitFor();
   await change(page, "Publish");
   const url = page.url();
   await page.getByRole("link", { name: "Preview", exact: true }).click();
@@ -76,7 +80,14 @@ async function create(page, kind, review) {
   await page.getByText("Synthetic content", { exact: true }).waitFor();
   return url;
 }
-export async function verifyCatalog(page, origin, permissions, review, suite) {
+export async function verifyCatalog(
+  page,
+  origin,
+  permissions,
+  review,
+  suite,
+  approve,
+) {
   const errors = [];
   page.on("response", (r) => {
     if (r.url().startsWith(api)) process.send("response " + r.status());
@@ -92,7 +103,7 @@ export async function verifyCatalog(page, origin, permissions, review, suite) {
   assert.equal(summary.status(), 200);
   assert.equal(
     Object.keys((await summary.json()).data.metrics).length,
-    read ? 10 : 0,
+    read ? 24 : 0,
   );
   const edits = [];
   const workflows = {
@@ -126,7 +137,7 @@ export async function verifyCatalog(page, origin, permissions, review, suite) {
     }
     await link.waitFor();
     if (workflows[suite]) {
-      edits.push(await create(page, kind, review));
+      edits.push(await create(page, kind, review, approve));
       await page.goto(url);
       await page.getByRole("cell", { name: "Sample " + kind }).waitFor();
       const label = {

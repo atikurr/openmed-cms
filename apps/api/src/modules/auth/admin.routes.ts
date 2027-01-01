@@ -2,24 +2,79 @@ import { Router } from "express";
 import { z } from "zod";
 
 import { AppError } from "../../errors/app.error.js";
-import { authRateLimiter } from "../../middlewares/rate-limit.middleware.js";
-import { sendSuccess } from "../../utils/api-response.js";
 
-import { catalogRoutes } from "../content/catalog.js";
-import { dashboardRoutes } from "../content/dashboard.js";
-import { publicContentRoutes } from "../content/public.routes.js";
-import { pageRoutes, publishedPages } from "../pages/routes.js";
+import {
+  authRateLimiter,
+} from "../../middlewares/rate-limit.middleware.js";
+
+import {
+  sendSuccess,
+} from "../../utils/api-response.js";
+
+import {
+  catalogRoutes,
+} from "../content/catalog.js";
+
+import {
+  dashboardRoutes,
+} from "../content/dashboard.js";
+
+import {
+  publicContentRoutes,
+} from "../content/public.routes.js";
+
+import {
+  pageRoutes,
+  publishedPages,
+} from "../pages/routes.js";
+
+import {
+  newsRoutes,
+} from "../news/news.routes.js";
+
+import {
+  publicNewsRoutes,
+} from "../news/news.public.routes.js";
+
+import {
+  mediaRoutes,
+} from "../media/media.routes.js";
+
+import {
+  publicContactRoutes,
+  contactManagementRoutes,
+  leadRoutes,
+} from "../leads/contact.routes.js";
 
 import { principal } from "./authorization.js";
 import { csrfProtection } from "./csrf.js";
 import { allowed } from "./permissions.js";
 import { atomic } from "./session.repository.js";
 
-import type { Request, RequestHandler } from "express";
-import type { disposableMfa } from "./mfa.service.js";
-import type { Principal } from "./permissions.js";
-import type { SessionCookie } from "./session.cookie.js";
-import type { SessionService } from "./session.service.js";
+import type {
+  Request,
+  RequestHandler,
+} from "express";
+
+import type {
+  disposableMfa,
+} from "./mfa.service.js";
+
+import type {
+  Principal,
+} from "./permissions.js";
+
+import type {
+  SessionCookie,
+} from "./session.cookie.js";
+
+import type {
+  SessionService,
+} from "./session.service.js";
+
+/* =========================================================
+   AUTHENTICATION ERROR
+========================================================= */
 
 function denied() {
   return new AppError("Authentication required.", {
@@ -28,17 +83,30 @@ function denied() {
   });
 }
 
+/* =========================================================
+   RESOURCE PERMISSION MIDDLEWARE
+========================================================= */
+
 export function requirePermission(
   key: string,
+
   resolve: (
     req: Request,
     actor: Principal,
   ) => Promise<Parameters<typeof allowed>[2]>,
 ): RequestHandler {
   return async (req, res, next) => {
-    const actor: Principal | undefined = res.locals.actor;
+    const actor: Principal | undefined =
+      res.locals.actor;
 
-    if (!actor || !allowed(actor, key, await resolve(req, actor))) {
+    if (
+      !actor ||
+      !allowed(
+        actor,
+        key,
+        await resolve(req, actor),
+      )
+    ) {
       throw new AppError("Access denied.", {
         statusCode: 403,
         code: "INSUFFICIENT_PERMISSIONS",
@@ -49,35 +117,88 @@ export function requirePermission(
   };
 }
 
+/* =========================================================
+   ADMIN ROUTER
+========================================================= */
+
 export function adminRouter(
   mfa: ReturnType<typeof disposableMfa>,
-  sessions: Pick<SessionService, "validate" | "list" | "revoke">,
+
+  sessions: Pick<
+    SessionService,
+    "validate" | "list" | "revoke"
+  >,
+
   cookie: SessionCookie,
+
   origin: string,
+
   content?: Router,
 ): Router {
   const router = Router();
 
-  const identify = (token: string) =>
-    atomic((transaction) => principal(token, transaction));
+  const production =
+    process.env.NODE_ENV === "production";
 
-  const csrf = csrfProtection(origin, cookie, async (token) =>
-    Boolean(await identify(token)),
+  /* -----------------------------------------------------
+     PRINCIPAL RESOLUTION
+  ----------------------------------------------------- */
+
+  const identify = (token: string) =>
+    atomic((transaction) =>
+      principal(token, transaction),
+    );
+
+  /* -----------------------------------------------------
+     DISTRIBUTED CSRF PROTECTION
+  ----------------------------------------------------- */
+
+  const csrf = csrfProtection(
+    origin,
+
+    cookie,
+
+    async (token) =>
+      Boolean(await identify(token)),
   );
 
+  /* -----------------------------------------------------
+     AUTHENTICATION CACHE POLICY
+  ----------------------------------------------------- */
+
   router.use((_req, res, next) => {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader(
+      "Cache-Control",
+      "no-store",
+    );
+
     next();
   });
 
-  router.get("/csrf", csrf.issue);
+  /* -----------------------------------------------------
+     CSRF TOKEN BOOTSTRAP
+  ----------------------------------------------------- */
+
+  router.get(
+    "/csrf",
+    csrf.issue,
+  );
+
+  /* -----------------------------------------------------
+     ADMIN LOGIN
+  ----------------------------------------------------- */
 
   router.post(
     "/login",
+
     authRateLimiter,
+
     csrf.protect("pre"),
+
     async (req, res) => {
-      const browser = csrf.browser(req.headers.cookie);
+      const browser = csrf.browser(
+        req.headers.cookie,
+      );
 
       if (!browser) {
         throw denied();
@@ -85,7 +206,9 @@ export function adminRouter(
 
       const pending = await mfa.begin(
         req.body,
+
         browser,
+
         res.locals.requestId,
       );
 
@@ -93,17 +216,44 @@ export function adminRouter(
         throw denied();
       }
 
-      sendSuccess(res, pending, undefined, 202);
+      sendSuccess(
+        res,
+        pending,
+        undefined,
+        202,
+      );
     },
   );
 
-  for (const method of ["enroll", "totp", "recovery"] as const) {
+  /* -----------------------------------------------------
+     MFA ENROLLMENT AND VERIFICATION
+  ----------------------------------------------------- */
+
+  for (
+    const method of [
+      "enroll",
+      "totp",
+      "recovery",
+    ] as const
+  ) {
     router.post(
       "/mfa/" + method,
+
       authRateLimiter,
+
       csrf.protect("pre"),
+
       async (req, res) => {
-        const browser = csrf.browser(req.headers.cookie);
+        if (
+          production &&
+          method === "enroll"
+        ) {
+          throw denied();
+        }
+
+        const browser = csrf.browser(
+          req.headers.cookie,
+        );
 
         if (!browser) {
           throw denied();
@@ -111,8 +261,11 @@ export function adminRouter(
 
         const result = await mfa.finish(
           req.body,
+
           browser,
+
           method,
+
           res.locals.requestId,
         );
 
@@ -120,12 +273,46 @@ export function adminRouter(
           throw denied();
         }
 
-        csrf.retire(browser);
+        /* -------------------------------------------------
+           RETIRE PRE-AUTHENTICATION STATE
+        ------------------------------------------------- */
+
+        try {
+          const retired =
+            await csrf.retire(browser);
+
+          if (!retired) {
+            throw new AppError(
+              "Request denied.",
+              {
+                statusCode: 403,
+                code: "CSRF_VALIDATION_FAILED",
+              },
+            );
+          }
+        } catch (error) {
+          await sessions.revoke(
+            result.issued.token,
+
+            "current",
+
+            res.locals.requestId,
+          );
+
+          throw error;
+        }
+
+        /* -------------------------------------------------
+           ISSUE AUTHENTICATED SESSION COOKIE
+        ------------------------------------------------- */
+
         csrf.clear(res);
 
         cookie.write(
           res,
+
           result.issued.token,
+
           result.issued,
         );
 
@@ -136,36 +323,69 @@ export function adminRouter(
     );
   }
 
-  const authenticate: RequestHandler = async (
-    req,
-    res,
-    next,
-  ) => {
-    const token = cookie.read(req.headers.cookie);
+  /* -----------------------------------------------------
+     AUTHENTICATED SESSION MIDDLEWARE
+  ----------------------------------------------------- */
 
-    if (!token) {
-      throw denied();
-    }
+  const authenticate: RequestHandler =
+    async (req, res, next) => {
+      const token = cookie.read(
+        req.headers.cookie,
+      );
 
-    const session = await sessions.validate(token);
+      if (!token) {
+        throw denied();
+      }
 
-    const actor = session && (await identify(token));
+      const session = await sessions.validate(
+        token,
 
-    if (!actor) {
-      throw denied();
-    }
+        {
+          refresh: !production,
+        },
+      );
 
-    res.locals.actor = actor;
-    res.locals.currentSessionId = session.id;
+      if (!session) {
+        throw denied();
+      }
 
-    cookie.write(res, token, session);
+      const actor = await identify(token);
 
-    next();
-  };
+      if (!actor) {
+        throw denied();
+      }
+
+      res.locals.actor = actor;
+
+      res.locals.currentSessionId =
+        session.id;
+
+      // Production passive requests must not
+      // renew authenticated sessions.
+
+      if (!production) {
+        cookie.write(
+          res,
+          token,
+          session,
+        );
+      }
+
+      next();
+    };
+
+  /* =======================================================
+     CMS CONTENT ROUTES
+  ======================================================= */
 
   if (content) {
+    /* ---------------------------------------------------
+       ADMIN BUSINESS CONTENT CATALOG
+    --------------------------------------------------- */
+
     content.use(
       "/admin/catalog",
+
       catalogRoutes(
         authenticate,
         csrf.protect("session"),
@@ -173,13 +393,23 @@ export function adminRouter(
       ),
     );
 
+    /* ---------------------------------------------------
+       ADMIN DASHBOARD
+    --------------------------------------------------- */
+
     content.use(
       "/admin/dashboard",
+
       dashboardRoutes(authenticate),
     );
 
+    /* ---------------------------------------------------
+       ADMIN PAGE MANAGEMENT
+    --------------------------------------------------- */
+
     content.use(
       "/admin/pages",
+
       pageRoutes(
         authenticate,
         csrf.protect("session"),
@@ -187,55 +417,268 @@ export function adminRouter(
       ),
     );
 
-    content.use("/public/pages", publishedPages);
+    /* ---------------------------------------------------
+       ADMIN NEWS MANAGEMENT
+    --------------------------------------------------- */
 
-    content.use("/public", publicContentRoutes());
+    content.use(
+      "/admin/news",
+
+      newsRoutes(
+        authenticate,
+        csrf.protect("session"),
+        cookie,
+      ),
+    );
+
+    /* ---------------------------------------------------
+       ADMIN MEDIA LIBRARY
+    --------------------------------------------------- */
+
+    content.use(
+      "/admin/media",
+
+      mediaRoutes(
+        authenticate,
+        csrf.protect("session"),
+      ),
+    );
+
+    /* ---------------------------------------------------
+       ADMIN CONTACT FORM MANAGEMENT
+    --------------------------------------------------- */
+
+    content.use(
+      "/admin/forms/contact",
+
+      contactManagementRoutes(
+        authenticate,
+        csrf.protect("session"),
+        cookie,
+      ),
+    );
+
+    /* ---------------------------------------------------
+       ADMIN LEADS AND CRM
+    --------------------------------------------------- */
+
+    content.use(
+      "/admin/leads",
+
+      leadRoutes(
+        authenticate,
+        cookie,
+      ),
+    );
+
+    /* ---------------------------------------------------
+       PUBLIC CONTACT FORM
+    --------------------------------------------------- */
+
+    content.use(
+      "/public/contact",
+
+      publicContactRoutes(origin),
+    );
+
+    /* ---------------------------------------------------
+       PUBLIC PAGES
+    --------------------------------------------------- */
+
+    content.use(
+      "/public/pages",
+
+      publishedPages,
+    );
+
+    /* ---------------------------------------------------
+       PUBLIC NEWS
+    --------------------------------------------------- */
+
+    content.use(
+      "/public/news",
+
+      publicNewsRoutes(),
+    );
+
+    /* ---------------------------------------------------
+       PUBLIC CONTENT CATALOG
+    --------------------------------------------------- */
+
+    content.use(
+      "/public",
+
+      publicContentRoutes(),
+    );
   }
+
+  /* =======================================================
+     ACCOUNT AND SESSION MANAGEMENT
+  ======================================================= */
 
   const current = (req: Request) =>
     cookie.read(req.headers.cookie) ?? "";
 
-  router.get("/me", authenticate, (_req, res) =>
-    sendSuccess(res, res.locals.actor),
+  /* -----------------------------------------------------
+     CURRENT AUTHENTICATED PRINCIPAL
+  ----------------------------------------------------- */
+
+  router.get(
+    "/me",
+
+    authenticate,
+
+    (_req, res) =>
+      sendSuccess(
+        res,
+        res.locals.actor,
+      ),
   );
 
-  router.get("/sessions", authenticate, async (req, res) => {
-    const records = await sessions.list(current(req));
+  /* -----------------------------------------------------
+     EXPLICIT SESSION RENEWAL
+  ----------------------------------------------------- */
 
-    if (!records) {
-      throw denied();
-    }
+  router.post(
+    "/refresh",
 
-    sendSuccess(
-      res,
-      records.map((record) => ({
-        ...record,
-        current: record.id === res.locals.currentSessionId,
-      })),
-    );
-  });
+    csrf.protect("session"),
 
-  for (const scope of ["all", "current"] as const) {
+    async (req, res) => {
+      const input = z
+        .strictObject({})
+        .safeParse(req.body);
+
+      if (!input.success) {
+        throw new AppError(
+          "Invalid request.",
+          {
+            statusCode: 400,
+            code: "VALIDATION_ERROR",
+          },
+        );
+      }
+
+      const token = current(req);
+
+      if (!token) {
+        throw denied();
+      }
+
+      const actor = await identify(token);
+
+      if (!actor) {
+        throw denied();
+      }
+
+      const session = await sessions.validate(
+        token,
+
+        {
+          refresh: true,
+        },
+      );
+
+      if (!session) {
+        throw denied();
+      }
+
+      const verified = await identify(token);
+
+      if (!verified) {
+        throw denied();
+      }
+
+      cookie.write(
+        res,
+        token,
+        session,
+      );
+
+      sendSuccess(
+        res,
+        verified,
+      );
+    },
+  );
+
+  /* -----------------------------------------------------
+     LIST OWN SESSIONS
+  ----------------------------------------------------- */
+
+  router.get(
+    "/sessions",
+
+    authenticate,
+
+    async (req, res) => {
+      const records = await sessions.list(
+        current(req),
+      );
+
+      if (!records) {
+        throw denied();
+      }
+
+      sendSuccess(
+        res,
+
+        records.map((record) => ({
+          ...record,
+
+          current:
+            record.id ===
+            res.locals.currentSessionId,
+        })),
+      );
+    },
+  );
+
+  /* -----------------------------------------------------
+     LOGOUT CURRENT OR ALL SESSIONS
+  ----------------------------------------------------- */
+
+  for (
+    const scope of [
+      "all",
+      "current",
+    ] as const
+  ) {
     router.post(
-      scope === "all" ? "/logout-all" : "/logout",
+      scope === "all"
+        ? "/logout-all"
+        : "/logout",
+
       csrf.protect("session"),
+
       async (req, res) => {
         await sessions.revoke(
           current(req),
+
           scope,
+
           res.locals.requestId,
         );
 
         cookie.clear(res);
 
-        sendSuccess(res, null);
+        sendSuccess(
+          res,
+          null,
+        );
       },
     );
   }
 
+  /* -----------------------------------------------------
+     REVOKE AN OWNED SESSION
+  ----------------------------------------------------- */
+
   router.delete(
     "/sessions/:id",
+
     csrf.protect("session"),
+
     async (req, res) => {
       const ownedId = z
         .string()
@@ -246,7 +689,13 @@ export function adminRouter(
         throw denied();
       }
 
-      const active = await sessions.validate(current(req));
+      const active = await sessions.validate(
+        current(req),
+
+        {
+          refresh: !production,
+        },
+      );
 
       if (!active) {
         throw denied();
@@ -254,7 +703,11 @@ export function adminRouter(
 
       await sessions.revoke(
         current(req),
-        { ownedId: ownedId.data },
+
+        {
+          ownedId: ownedId.data,
+        },
+
         res.locals.requestId,
       );
 
@@ -262,18 +715,30 @@ export function adminRouter(
         cookie.clear(res);
       }
 
-      sendSuccess(res, null);
+      sendSuccess(
+        res,
+        null,
+      );
     },
   );
 
+  /* -----------------------------------------------------
+     REGENERATE MFA RECOVERY CODES
+  ----------------------------------------------------- */
+
   router.post(
     "/mfa/regenerate",
+
     authRateLimiter,
+
     csrf.protect("session"),
+
     async (req, res) => {
       const input = z
         .strictObject({
-          code: z.string().regex(/^\d{6}$/),
+          code: z
+            .string()
+            .regex(/^\d{6}$/),
         })
         .safeParse(req.body);
 
@@ -283,7 +748,9 @@ export function adminRouter(
 
       const codes = await mfa.regenerate(
         current(req),
+
         input.data.code,
+
         res.locals.requestId,
       );
 

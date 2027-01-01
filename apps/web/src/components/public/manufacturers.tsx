@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -12,12 +14,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { publicNavigation as routes } from "@/lib/public/navigation";
+
 import styles from "./manufacturers.module.scss";
 
 const services = [
   {
     id: "regulatory",
-    title: "Regulatory & Registration",
+    title: "Manufacturer Market Access",
     description:
       "Local regulatory guidance, documentation and medical device registration support.",
     icon: ShieldCheck,
@@ -351,7 +355,7 @@ export function Manufacturers() {
           </div>
 
           <Link
-            href="/#market-access"
+            href={routes.marketAccess}
             className={styles.button}
           >
             <span>Explore Market Access</span>

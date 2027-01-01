@@ -1,8 +1,15 @@
+
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+
+import {
+  useEffect,
+  useRef,
+} from "react";
+
 import type { CSSProperties } from "react";
+
 import {
   ArrowRight,
   Building2,
@@ -11,64 +18,58 @@ import {
   GraduationCap,
   HeartPulse,
   Wrench,
+  BriefcaseBusiness,
+  ShieldCheck,
+  type LucideIcon,
 } from "lucide-react";
+
+import type {
+  HomepageSectionData,
+} from "@/lib/public/homepage";
+
+import {
+  publicNavigation as routes,
+} from "@/lib/public/navigation";
 
 import styles from "./home-services.module.scss";
 
-const services = [
-  {
-    id: "registration",
-    title: "Medical Device Registration",
-    description:
-      "Regulatory guidance and documentation support for medical device market entry in Bangladesh.",
-    icon: ClipboardCheck,
-    href: "/medical-device-registration",
-  },
-  {
-    id: "market-access",
-    title: "Manufacturer Market Access",
-    description:
-      "Market assessment, business development and local partner identification.",
-    icon: Globe2,
-    href: "/#market-access",
-  },
-  {
-    id: "technologies",
-    title: "Healthcare Technologies",
-    description:
-      "Exploring healthcare technology applications and industry requirements.",
-    icon: HeartPulse,
-    href: "/#technologies",
-  },
-  {
-    id: "traders",
-    title: "Traders & EPC Support",
-    description:
-      "Professional support for healthcare projects, tenders and business requirements.",
-    icon: Building2,
-    href: "/#traders-epc",
-  },
-  {
-    id: "technical",
-    title: "Technical & After-Sales",
-    description:
-      "Technical coordination and equipment lifecycle support.",
-    icon: Wrench,
-    href: "/#manufacturers",
-  },
-  {
-    id: "academy",
-    title: "OpenMed Academy",
-    description:
-      "Professional learning and healthcare industry training initiatives.",
-    icon: GraduationCap,
-    href: "/#other-service-academy",
-  },
-];
+const serviceIcons: Record<string, LucideIcon> = {
+  medical_device_registration: ClipboardCheck,
+  manufacturer_market_access: Globe2,
+  bangladesh_desk: Globe2,
+  regulatory: ShieldCheck,
+  tender_project: BriefcaseBusiness,
+  traders_epc: Building2,
+  technical_after_sales: Wrench,
+  healthcare_ai: HeartPulse,
+  academy: GraduationCap,
+};
+
+type Service = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+type HomeServicesProps = {
+  data?: HomepageSectionData;
+};
+
+const unavailableData: HomepageSectionData = {
+  status: "unavailable",
+  items: [],
+  total: null,
+};
 
 function SectionGraphics() {
   return (
-    <div className={styles.graphics} aria-hidden="true">
+    <div
+      className={styles.graphics}
+      aria-hidden="true"
+    >
       <svg
         className={styles.bottomWave}
         viewBox="0 0 600 160"
@@ -84,12 +85,17 @@ function SectionGraphics() {
             y2="160"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#18B185" stopOpacity=".12" />
+            <stop
+              stopColor="#18B185"
+              stopOpacity=".12"
+            />
+
             <stop
               offset=".6"
               stopColor="#18B185"
               stopOpacity=".85"
             />
+
             <stop
               offset="1"
               stopColor="#18B185"
@@ -137,8 +143,6 @@ function SectionGraphics() {
   );
 }
 
-type Service = (typeof services)[number];
-
 type ServiceCardProps = {
   service: Service;
   index: number;
@@ -170,7 +174,7 @@ function ServiceCard({
         className={[
           styles.card,
           featured ? styles.featuredCard : "",
-          service.id === "technologies"
+          service.category === "healthcare_ai"
             ? styles.magentaCard
             : "",
         ]
@@ -227,10 +231,16 @@ function ServiceCard({
             aria-label={`Explore ${service.title}`}
           >
             {featured
-              ? "Explore Registration"
+              ? service.category ===
+                "medical_device_registration"
+                ? "Explore Registration"
+                : "Explore Service"
               : "Learn More"}
 
-            <ArrowRight size={16} aria-hidden="true" />
+            <ArrowRight
+              size={16}
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>
@@ -238,13 +248,51 @@ function ServiceCard({
   );
 }
 
-export function HomeServices() {
+export function HomeServices({
+  data = unavailableData,
+}: HomeServicesProps) {
   const sectionRef = useRef<HTMLElement>(null);
+
+  const services: Service[] = data.items.map(
+    (item) => {
+      const category =
+        "category" in item.details
+          ? item.details.category
+          : "";
+
+      return {
+        id: item.slug,
+
+        title: item.title,
+
+        description: item.summary,
+
+        category,
+
+        href: item.href,
+
+        icon:
+          serviceIcons[category] ??
+          BriefcaseBusiness,
+      };
+    },
+  );
+
+  const featuredService = services[0];
+
+  const supportingServices = services.slice(1);
+
+  const motionKey = services
+    .map((service) => service.id)
+    .join("|");
 
   useEffect(() => {
     const element = sectionRef.current;
 
-    if (!element || !("IntersectionObserver" in window)) {
+    if (
+      !element ||
+      !("IntersectionObserver" in window)
+    ) {
       return;
     }
 
@@ -276,10 +324,12 @@ export function HomeServices() {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            const target = entry.target as HTMLElement;
+            const target =
+              entry.target as HTMLElement;
 
             if (entry.isIntersecting) {
-              target.dataset.serviceState = "active";
+              target.dataset.serviceState =
+                "active";
             } else {
               delete target.dataset.serviceState;
             }
@@ -315,7 +365,7 @@ export function HomeServices() {
         delete target.dataset.serviceState;
       });
     };
-  }, []);
+  }, [motionKey, data.status]);
 
   return (
     <section
@@ -334,15 +384,21 @@ export function HomeServices() {
           >
             <div className={styles.eyebrow}>
               <span aria-hidden="true" />
+
               Our Expertise
             </div>
 
             <h2 id="services-heading">
               Healthcare
+
               <br className={styles.desktopBreak} />
+
               {" "}Solutions &
+
               <br className={styles.desktopBreak} />
+
               {" "}
+
               <span>Services</span>
             </h2>
 
@@ -353,21 +409,81 @@ export function HomeServices() {
             </p>
           </header>
 
-          <ServiceCard
-            service={services[0]}
-            index={0}
-            featured
-          />
-
-          <div className={styles.supportingGrid}>
-            {services.slice(1).map((service, index) => (
+          {data.status === "ready" &&
+          featuredService ? (
+            <>
               <ServiceCard
-                key={service.id}
-                service={service}
-                index={index + 1}
+                service={featuredService}
+                index={0}
+                featured
               />
-            ))}
-          </div>
+
+              {supportingServices.length > 0 && (
+                <div
+                  className={styles.supportingGrid}
+                >
+                  {supportingServices.map(
+                    (service, index) => (
+                      <ServiceCard
+                        key={service.id}
+                        service={service}
+                        index={index + 1}
+                      />
+                    ),
+                  )}
+                </div>
+              )}
+
+              {data.total > services.length && (
+                <div>
+                  <Link
+                    href={routes.services}
+                    className={styles.cardLink}
+                  >
+                    View All Services
+
+                    <ArrowRight
+                      size={16}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className={styles.featuredWrapper}>
+              <div
+                className={styles.card}
+                role="status"
+              >
+                <div className={styles.cardContent}>
+                  <h3>
+                    {data.status === "empty"
+                      ? "Services Coming Soon"
+                      : "Services Temporarily Unavailable"}
+                  </h3>
+
+                  <p>
+                    {data.status === "empty"
+                      ? "Our published services will appear here when available."
+                      : "Please check back later or contact our team for assistance."}
+                  </p>
+
+                  <Link
+                    href={routes.contact}
+                    className={styles.cardLink}
+                  >
+                    Contact Our Team
+
+                    <ArrowRight
+                      size={16}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

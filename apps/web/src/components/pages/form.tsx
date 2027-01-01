@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { AlertDialog } from "radix-ui";
 import { useEffect, useState } from "react";
 import { ApiFailure, pageRequest } from "@/lib/auth-client";
@@ -178,7 +180,16 @@ export function PageForm({
   }
   return (
     <>
-      <a href="/admin/pages">Pages</a>
+      <Link
+        href="/admin/pages"
+        prefetch={false}
+        onNavigate={(event) => {
+          event.preventDefault();
+          window.location.assign("/admin/pages");
+        }}
+      >
+        Pages
+      </Link>
       <h1>{record ? "Edit page" : "Create page"}</h1>
       <p role="status">{dirty ? "Unsaved changes" : notice}</p>
       <form

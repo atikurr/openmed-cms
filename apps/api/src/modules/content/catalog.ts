@@ -29,7 +29,13 @@ import { User } from "../auth/identity.model.js";
 import type { Principal } from "../auth/permissions.js";
 import type { SessionCookie } from "../auth/session.cookie.js";
 
-import { eligibleAccount, lockAccount } from "../auth/session.repository.js";
+import {
+  eligibleAccount,
+  lockAccount,
+  productionAccountFilter,
+} from "../auth/session.repository.js";
+
+import { productionAuthConfig } from "../auth/production.config.js";
 
 import { authorize, conflict, missing } from "../pages/policy.js";
 
@@ -441,20 +447,27 @@ async function eligiblePrincipal(
 ): Promise<Principal | null> {
   const environment = process.env.NODE_ENV;
 
-  if (environment !== "test" && environment !== "development") {
-    return null;
-  }
+  const isTest = environment === "test";
 
-  if (
+  const isDevelopment =
     environment === "development" &&
-    process.env.OPENMED_DEV_AUTH_ENABLED !== "true"
-  ) {
+    process.env.OPENMED_DEV_AUTH_ENABLED === "true";
+
+  const isProduction =
+    environment === "production";
+
+  if (!isTest && !isDevelopment && !isProduction) {
     return null;
   }
 
-  const accountFilter =
-    environment === "development"
-      ? developmentAccountFilter()
+  if (isProduction) {
+    productionAuthConfig().guard();
+  }
+
+  const accountFilter = isDevelopment
+    ? developmentAccountFilter()
+    : isProduction
+      ? productionAccountFilter()
       : {
           ...eligibleAccount(),
           email: /@example\.test$/,
@@ -474,13 +487,18 @@ async function eligiblePrincipal(
   const enrolled = await MfaCredential.exists({
     userId,
     state: "verified",
-  }).session(session);
+  })
+    .session(session)
+    .maxTimeMS(2000);
 
   if (!enrolled) {
     return null;
   }
 
-  const rights = await resolveRoles(user.roleIds, session);
+  const rights = await resolveRoles(
+    user.roleIds,
+    session,
+  );
 
   if (!rights) {
     return null;

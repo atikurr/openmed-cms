@@ -1,11 +1,9 @@
 "use client";
 
+import Link from "next/link";
+
 import { refresh, useSummary } from "./summary";
-import {
-  ArrowUpRight,
-  ChartNoAxesCombined,
-  History,
-} from "lucide-react";
+import { ArrowUpRight, ChartNoAxesCombined, History } from "lucide-react";
 
 import { permits, type Permission } from "@/lib/contracts";
 import styles from "../account/account.module.scss";
@@ -63,11 +61,7 @@ const reports = [
 type Metric =
   | { state: "ready"; value: number }
   | {
-      state:
-        | "loading"
-        | "unavailable"
-        | "denied"
-        | "error";
+      state: "loading" | "unavailable" | "denied" | "error";
     };
 
 function MetricValue({ metric }: { metric: Metric }) {
@@ -77,10 +71,7 @@ function MetricValue({ metric }: { metric: Metric }) {
 
     case "loading":
       return (
-        <span
-          role="status"
-          className="motion-safe:animate-pulse"
-        >
+        <span role="status" className="motion-safe:animate-pulse">
           Loading...
         </span>
       );
@@ -121,9 +112,7 @@ export function Overview({
   const result = useSummary();
 
   const visibleReports = reports.filter(
-    (label) =>
-      !requirements[label] ||
-      permits(grants, requirements[label]),
+    (label) => !requirements[label] || permits(grants, requirements[label]),
   );
 
   function metricFor(title: string): Metric {
@@ -165,15 +154,13 @@ export function Overview({
         <h1>Dashboard</h1>
 
         <div className="flex flex-wrap gap-5">
-          <a href="/admin/profile">
-            View profile{" "}
-            <ArrowUpRight className="inline" size={16} />
-          </a>
+          <Link href="/admin/profile" prefetch={false}>
+            View profile <ArrowUpRight className="inline" size={16} />
+          </Link>
 
-          <a href="/admin/security">
-            Manage sessions{" "}
-            <ArrowUpRight className="inline" size={16} />
-          </a>
+          <Link href="/admin/security" prefetch={false}>
+            Manage sessions <ArrowUpRight className="inline" size={16} />
+          </Link>
         </div>
       </section>
 
@@ -185,42 +172,27 @@ export function Overview({
             <button onClick={refresh}>Refresh</button>
 
             {result && (
-              <p>
-                Updated{" "}
-                {new Date(
-                  result.updatedAt,
-                ).toLocaleTimeString()}
-              </p>
+              <p>Updated {new Date(result.updatedAt).toLocaleTimeString()}</p>
             )}
           </div>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {metrics.map((title) => (
-            <MetricCard
-              key={title}
-              title={title}
-              metric={metricFor(title)}
-            />
+            <MetricCard key={title} title={title} metric={metricFor(title)} />
           ))}
         </div>
       </section>
 
       <section className={styles.section}>
         <h2>
-          <ChartNoAxesCombined
-            className="inline"
-            aria-hidden="true"
-          />{" "}
+          <ChartNoAxesCombined className="inline" aria-hidden="true" />{" "}
           Analytics
         </h2>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visibleReports.map((label) => (
-            <article
-              className={styles.metric}
-              key={label}
-            >
+            <article className={styles.metric} key={label}>
               <h3>{label}</h3>
               <p>Reporting unavailable</p>
             </article>
@@ -231,11 +203,7 @@ export function Overview({
       {permits(grants, "audit.read") && (
         <section className={styles.section}>
           <h2>
-            <History
-              className="inline"
-              aria-hidden="true"
-            />{" "}
-            Recent activity
+            <History className="inline" aria-hidden="true" /> Recent activity
           </h2>
 
           <p>Activity feed unavailable</p>

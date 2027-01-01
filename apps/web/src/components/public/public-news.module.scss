@@ -1,0 +1,60 @@
+.cardImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #eef4f2;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.date {
+  display: inline-block;
+  margin: 8px 0;
+  color: #53706a;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.articleFigure {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 28px;
+
+  figcaption {
+    color: #53706a;
+    font-size: 0.875rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+}
+
+.articleImage {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #eef4f2;
+}
+
+.articlePhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 650px;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .articleFigure {
+    margin-bottom: 20px;
+  }
+
+  .cardImage,
+  .articleImage {
+    border-radius: 8px;
+  }
+}

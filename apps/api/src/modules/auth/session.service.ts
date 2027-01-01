@@ -1,12 +1,22 @@
+
 import { Types } from "mongoose";
 
-import { digest, limits, randomToken, validToken } from "./auth.tokens.js";
+import {
+  digest,
+  limits,
+  randomToken,
+  validToken,
+} from "./auth.tokens.js";
 
 import { objectId } from "./auth.validation.js";
 import { Session } from "./credential.model.js";
 import { disposableGuard } from "./disposable.js";
 import { User } from "./identity.model.js";
-import { developmentMfaPolicy } from "./mfa.policy.js";
+
+import {
+  developmentMfaPolicy,
+  productionMfaPolicy,
+} from "./mfa.policy.js";
 
 import {
   atomic,
@@ -22,6 +32,15 @@ import type { ClientSession } from "mongoose";
 
 type StoredSession = InstanceType<typeof Session>;
 
+type SessionMode =
+  | "disposable"
+  | "development"
+  | "production";
+
+type ValidationOptions = {
+  refresh?: boolean;
+};
+
 function publicSession(record: StoredSession) {
   return {
     id: String(record._id),
@@ -32,9 +51,16 @@ function publicSession(record: StoredSession) {
   };
 }
 
-type Revocation = "current" | "others" | "all" | { ownedId: string };
+type Revocation =
+  | "current"
+  | "others"
+  | "all"
+  | { ownedId: string };
 
-function createSessions(guard: () => void, mode: "disposable" | "development") {
+function createSessions(
+  guard: () => void,
+  mode: SessionMode,
+) {
   async function issue(
     userId: Types.ObjectId,
     requestId: string,
@@ -42,14 +68,20 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
   ) {
     guard();
 
-    if (mode !== "disposable" || assurance !== "synthetic-mfa") {
+    if (
+      mode !== "disposable" ||
+      assurance !== "synthetic-mfa"
+    ) {
       throw new Error("Missing assurance");
     }
 
     return atomic(async (transaction) => {
       guard();
 
-      await lockAccount(userId, transaction);
+      await lockAccount(
+        userId,
+        transaction,
+      );
 
       const account = await User.findOne({
         _id: userId,
@@ -69,7 +101,8 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
       const count = await Session.countDocuments({
         ...live(now),
         userId,
-        credentialVersion: account.credentialVersion,
+        credentialVersion:
+          account.credentialVersion,
         assurance: "synthetic-mfa",
       }).session(transaction);
 
@@ -84,15 +117,29 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
         tokenHash: digest(token),
         createdAt: now,
         lastActivityAt: now,
-        idleExpiresAt: new Date(now.getTime() + limits.idle),
-        absoluteExpiresAt: new Date(now.getTime() + limits.absolute),
-        credentialVersion: account.credentialVersion,
+
+        idleExpiresAt: new Date(
+          now.getTime() + limits.idle,
+        ),
+
+        absoluteExpiresAt: new Date(
+          now.getTime() + limits.absolute,
+        ),
+
+        credentialVersion:
+          account.credentialVersion,
+
         assurance,
       }).save({
         session: transaction,
       });
 
-      await securityEvent(userId, "session_issue", requestId, transaction);
+      await securityEvent(
+        userId,
+        "session_issue",
+        requestId,
+        transaction,
+      );
 
       return {
         token,
@@ -104,7 +151,10 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
   async function withCurrent<T>(
     token: string,
     write: boolean,
-    work: (record: StoredSession, transaction: ClientSession) => Promise<T>,
+    work: (
+      record: StoredSession,
+      transaction: ClientSession,
+    ) => Promise<T>,
   ) {
     if (!validToken(token)) {
       return null;
@@ -115,18 +165,47 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
     return atomic(async (transaction) => {
       guard();
 
-      const record = await findSession(digest(token), new Date(), transaction);
+      const tokenHash = digest(token);
+
+      let record = await findSession(
+        tokenHash,
+        new Date(),
+        transaction,
+      );
 
       if (!record) {
         return null;
       }
 
-      if (mode === "development" && record.assurance === "synthetic-mfa") {
+      if (
+        mode !== "disposable" &&
+        record.assurance === "synthetic-mfa"
+      ) {
         return null;
       }
 
       if (write) {
-        await lockAccount(record.userId, transaction);
+        await lockAccount(
+          record.userId,
+          transaction,
+        );
+
+        record = await findSession(
+          tokenHash,
+          new Date(),
+          transaction,
+        );
+
+        if (!record) {
+          return null;
+        }
+
+        if (
+          mode !== "disposable" &&
+          record.assurance === "synthetic-mfa"
+        ) {
+          return null;
+        }
       }
 
       if (
@@ -138,134 +217,241 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
         return null;
       }
 
-      return work(record, transaction);
+      return work(
+        record,
+        transaction,
+      );
     });
   }
 
-  function validate(token: string) {
-    return withCurrent(token, false, async (record, transaction) => {
-      const now = Date.now();
+  function validate(
+    token: string,
+    options: ValidationOptions = {},
+  ) {
+    const refresh =
+      options.refresh ?? mode !== "production";
 
-      if (now - record.lastActivityAt.getTime() >= limits.refresh) {
-        record.lastActivityAt = new Date(now);
+    return withCurrent(
+      token,
+      false,
+      async (record, transaction) => {
+        const now = Date.now();
 
-        record.idleExpiresAt = new Date(
-          Math.min(now + limits.idle, record.absoluteExpiresAt.getTime()),
-        );
+        if (
+          refresh &&
+          now - record.lastActivityAt.getTime() >=
+            limits.refresh
+        ) {
+          await lockAccount(
+            record.userId,
+            transaction,
+          );
+
+          const current = await findSession(
+            digest(token),
+            new Date(),
+            transaction,
+          );
+
+          if (!current) {
+            return null;
+          }
+
+          const refreshedAt = Date.now();
+
+          if (
+            Math.min(
+              current.idleExpiresAt.getTime(),
+              current.absoluteExpiresAt.getTime(),
+            ) <= refreshedAt
+          ) {
+            return null;
+          }
+
+          if (
+            refreshedAt -
+              current.lastActivityAt.getTime() >=
+            limits.refresh
+          ) {
+            current.lastActivityAt =
+              new Date(refreshedAt);
+
+            current.idleExpiresAt =
+              new Date(
+                Math.min(
+                  refreshedAt + limits.idle,
+                  current.absoluteExpiresAt.getTime(),
+                ),
+              );
+
+            await current.save({
+              session: transaction,
+            });
+          }
+
+          return publicSession(current);
+        }
+
+        return publicSession(record);
+      },
+    );
+  }
+
+  function rotate(
+    token: string,
+    requestId: string,
+  ) {
+    return withCurrent(
+      token,
+      true,
+      async (record, transaction) => {
+        const replacement = randomToken();
+
+        record.tokenHash =
+          digest(replacement);
 
         await record.save({
           session: transaction,
         });
-      }
 
-      return publicSession(record);
-    });
-  }
+        await securityEvent(
+          record.userId,
+          "session_rotate",
+          requestId,
+          transaction,
+        );
 
-  function rotate(token: string, requestId: string) {
-    return withCurrent(token, true, async (record, transaction) => {
-      const replacement = randomToken();
-
-      record.tokenHash = digest(replacement);
-
-      await record.save({
-        session: transaction,
-      });
-
-      await securityEvent(
-        record.userId,
-        "session_rotate",
-        requestId,
-        transaction,
-      );
-
-      return {
-        token: replacement,
-        session: publicSession(record),
-      };
-    });
+        return {
+          token: replacement,
+          session: publicSession(record),
+        };
+      },
+    );
   }
 
   function list(token: string) {
-    return withCurrent(token, false, async (record, transaction) => {
-      const records = await Session.find({
-        ...live(new Date()),
-        userId: record.userId,
-        credentialVersion: record.credentialVersion,
-        assurance: record.assurance,
-      }).session(transaction);
+    return withCurrent(
+      token,
+      false,
+      async (record, transaction) => {
+        const records = await Session.find({
+          ...live(new Date()),
 
-      return records.map(publicSession);
-    });
+          userId: record.userId,
+
+          credentialVersion:
+            record.credentialVersion,
+
+          assurance:
+            mode === "production"
+              ? { $in: ["totp", "recovery"] }
+              : record.assurance,
+        }).session(transaction);
+
+        return records.map(publicSession);
+      },
+    );
   }
 
-  function revoke(token: string, scope: Revocation, requestId: string) {
-    return withCurrent(token, true, async (record, transaction) => {
-      let selection: {
-        only?: Types.ObjectId;
-        except?: Types.ObjectId;
-      } = {};
+  function revoke(
+    token: string,
+    scope: Revocation,
+    requestId: string,
+  ) {
+    return withCurrent(
+      token,
+      true,
+      async (record, transaction) => {
+        let selection: {
+          only?: Types.ObjectId;
+          except?: Types.ObjectId;
+        } = {};
 
-      let action = "logout_all";
+        let action = "logout_all";
 
-      if (typeof scope === "object") {
-        selection = {
-          only: new Types.ObjectId(objectId.parse(scope.ownedId)),
-        };
+        if (typeof scope === "object") {
+          selection = {
+            only: new Types.ObjectId(
+              objectId.parse(scope.ownedId),
+            ),
+          };
 
-        action = "revoke_owned";
-      } else if (scope === "current") {
-        selection = {
-          only: record._id,
-        };
+          action = "revoke_owned";
+        } else if (scope === "current") {
+          selection = {
+            only: record._id,
+          };
 
-        action = "logout";
-      } else if (scope === "others") {
-        selection = {
-          except: record._id,
-        };
+          action = "logout";
+        } else if (scope === "others") {
+          selection = {
+            except: record._id,
+          };
 
-        action = "logout_others";
-      } else if (scope !== "all") {
-        throw new Error("Invalid scope");
-      }
+          action = "logout_others";
+        } else if (scope !== "all") {
+          throw new Error("Invalid scope");
+        }
 
-      const count = await revokeRecords(
-        record.userId,
-        new Date(),
-        transaction,
-        selection,
-      );
+        const count = await revokeRecords(
+          record.userId,
+          new Date(),
+          transaction,
+          selection,
+        );
 
-      if (count) {
-        await securityEvent(record.userId, action, requestId, transaction);
-      }
+        if (count) {
+          await securityEvent(
+            record.userId,
+            action,
+            requestId,
+            transaction,
+          );
+        }
 
-      return count;
-    });
+        return count;
+      },
+    );
   }
 
   // Internal account lifecycle hook.
   // No administrative HTTP caller.
   async function invalidate(
     userId: Types.ObjectId,
-    reason: "suspension" | "compromise" | "password_change",
+    reason:
+      | "suspension"
+      | "compromise"
+      | "password_change",
     requestId: string,
   ) {
     guard();
 
     if (mode !== "disposable") {
-      throw new Error("Account lifecycle hook unavailable");
+      throw new Error(
+        "Account lifecycle hook unavailable",
+      );
     }
 
     return atomic(async (transaction) => {
       guard();
 
-      await lockAccount(userId, transaction);
+      await lockAccount(
+        userId,
+        transaction,
+      );
 
-      const count = await revokeRecords(userId, new Date(), transaction);
+      const count = await revokeRecords(
+        userId,
+        new Date(),
+        transaction,
+      );
 
-      await securityEvent(userId, reason, requestId, transaction);
+      await securityEvent(
+        userId,
+        reason,
+        requestId,
+        transaction,
+      );
 
       return count;
     });
@@ -281,14 +467,24 @@ function createSessions(guard: () => void, mode: "disposable" | "development") {
   };
 }
 
-export function disposableSessions(replica: string, owned: () => void) {
-  return createSessions(disposableGuard(replica, owned), "disposable");
+export function disposableSessions(
+  replica: string,
+  owned: () => void,
+) {
+  return createSessions(
+    disposableGuard(replica, owned),
+    "disposable",
+  );
 }
 
 export function developmentSessions() {
   const policy = developmentMfaPolicy();
 
-  const { validate, list, revoke } = createSessions(
+  const {
+    validate,
+    list,
+    revoke,
+  } = createSessions(
     policy.guard,
     "development",
   );
@@ -300,4 +496,24 @@ export function developmentSessions() {
   };
 }
 
-export type SessionService = ReturnType<typeof disposableSessions>;
+export function productionSessions() {
+  const policy = productionMfaPolicy();
+
+  const {
+    validate,
+    list,
+    revoke,
+  } = createSessions(
+    policy.guard,
+    "production",
+  );
+
+  return {
+    validate,
+    list,
+    revoke,
+  };
+}
+
+export type SessionService =
+  ReturnType<typeof disposableSessions>;

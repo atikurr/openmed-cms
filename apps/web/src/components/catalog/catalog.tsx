@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 import { row, workflowResult, type Item } from "./contract";
@@ -13,6 +13,7 @@ import { Button } from "../ui/button";
 import { Editor } from "../pages/editor";
 import { Confirmation } from "../pages/form";
 import { documentSchema } from "../pages/contract";
+import { Review } from "./review";
 
 import styles from "../account/account.module.scss";
 
@@ -47,6 +48,11 @@ function base(kind: string) {
 export function Catalog(props: Props) {
   const { kind, id } = props;
   const summary = useSummary();
+  const reviewing = useSyncExternalStore(
+    () => () => {},
+    () => location.search === "?review=1",
+    () => false,
+  );
 
   return (
     <section className={styles.section}>
@@ -72,7 +78,13 @@ export function Catalog(props: Props) {
         </nav>
       )}
 
-      {id ? <RecordView {...props} /> : <List {...props} />}
+      {!id ? (
+        <List {...props} />
+      ) : props.preview && reviewing ? (
+        <Review kind={kind} id={id} canApprove={props.publish} />
+      ) : (
+        <RecordView {...props} />
+      )}
     </section>
   );
 }
@@ -523,6 +535,10 @@ function Form({
         {record && (
           <>
             <a href={base(kind) + "/" + record.id + "/preview"}>Preview</a>
+
+            <a href={base(kind) + "/" + record.id + "/preview?review=1"}>
+              Review link for a second admin
+            </a>
 
             {publish && (
               <Confirmation

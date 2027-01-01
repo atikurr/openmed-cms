@@ -1,9 +1,12 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,58 +14,104 @@ import {
   HeartPulse,
   Microscope,
   ScanLine,
+  Cpu,
+  type LucideIcon,
 } from "lucide-react";
+
+import type {
+  HomepageSectionData,
+} from "@/lib/public/homepage";
+
+import {
+  publicNavigation as routes,
+} from "@/lib/public/navigation";
 
 import styles from "./technologies.module.scss";
 
-const technologies = [
-  {
-    id: "diagnostic-imaging",
-    title: "Diagnostic Imaging",
-    description: "MRI, CT, Ultrasound & X-Ray solutions",
-    image: "/images/technologies/diagnostic-imaging.png",
+type TechnologyVisual = {
+  image?: string;
+  alt: string;
+  icon: LucideIcon;
+  layout:
+    | "imaging"
+    | "laboratory"
+    | "critical"
+    | "intelligence";
+};
+
+const technologyVisuals: Record<
+  string,
+  TechnologyVisual
+> = {
+  "diagnostic-imaging": {
+    image:
+      "/images/technologies/diagnostic-imaging.png",
+
     alt: "Modern diagnostic imaging equipment",
+
     icon: ScanLine,
-    tags: ["MRI", "CT", "Ultrasound", "X-Ray"],
+
     layout: "imaging",
   },
-  {
-    id: "laboratory-technology",
-    title: "Laboratory Technology",
-    description: "Clinical diagnostics & laboratory systems",
-    image: "/images/technologies/laboratory.png",
+
+  "laboratory-technology": {
+    image:
+      "/images/technologies/laboratory.png",
+
     alt: "Clinical laboratory diagnostic equipment",
+
     icon: Microscope,
-    tags: ["Immunology", "Hematology", "Biochemistry"],
+
     layout: "laboratory",
   },
-  {
-    id: "critical-care",
-    title: "Critical Care",
-    description: "ICU, life-support & patient monitoring",
-    image: "/images/technologies/critical-care.png",
+
+  "critical-care": {
+    image:
+      "/images/technologies/critical-care.png",
+
     alt: "Intensive care and patient monitoring equipment",
+
     icon: HeartPulse,
-    tags: ["ICU", "Ventilation", "Monitoring"],
+
     layout: "critical",
   },
-  {
-    id: "healthcare-ai",
-    title: "Healthcare AI",
-    description:
-      "Digital health, medical imaging AI & intelligent solutions",
-    image: "/images/technologies/healthcare-ai.png",
+
+  "healthcare-ai": {
+    image:
+      "/images/technologies/healthcare-ai.png",
+
     alt: "Healthcare professional using medical imaging software",
+
     icon: BrainCircuit,
-    tags: ["AI Imaging", "Clinical AI", "Data Analytics"],
+
     layout: "intelligence",
   },
-] as const;
+};
+
+const defaultVisual: TechnologyVisual = {
+  alt: "",
+
+  icon: Cpu,
+
+  layout: "laboratory",
+};
+
+const unavailableData: HomepageSectionData = {
+  status: "unavailable",
+  items: [],
+  total: null,
+};
+
+type TechnologiesProps = {
+  data?: HomepageSectionData;
+};
 
 const description =
   "Focused expertise across key healthcare technologies to support your market access, registration and commercialization goals in Bangladesh.";
 
-function motionIndex(index: number): CSSProperties {
+function motionIndex(
+  index: number,
+): CSSProperties {
   return {
     "--motion-index": index,
   } as CSSProperties;
@@ -80,38 +129,83 @@ function AnimatedLetters({
       className={styles.animatedWord}
       aria-hidden="true"
     >
-      {Array.from(text).map((letter, index) => (
-        <span
-          key={`${letter}-${index}`}
-          className={styles.letter}
-          style={motionIndex(offset + index)}
-        >
-          {letter}
-        </span>
-      ))}
+      {Array.from(text).map(
+        (letter, index) => (
+          <span
+            key={`${letter}-${index}`}
+            className={styles.letter}
+            style={motionIndex(offset + index)}
+          >
+            {letter}
+          </span>
+        ),
+      )}
     </span>
   );
 }
 
-function AnimatedWords({ text }: { text: string }) {
+function AnimatedWords({
+  text,
+}: {
+  text: string;
+}) {
   return (
     <span aria-hidden="true">
-      {text.split(" ").map((word, index) => (
-        <span key={`${word}-${index}`}>
-          <span
-            className={styles.word}
-            style={motionIndex(index)}
-          >
-            {word}
-          </span>{" "}
-        </span>
-      ))}
+      {text.split(" ").map(
+        (word, index) => (
+          <span key={`${word}-${index}`}>
+            <span
+              className={styles.word}
+              style={motionIndex(index)}
+            >
+              {word}
+            </span>{" "}
+          </span>
+        ),
+      )}
     </span>
   );
 }
 
-export function Technologies() {
+export function Technologies({
+  data = unavailableData,
+}: TechnologiesProps) {
   const sectionRef = useRef<HTMLElement>(null);
+
+  const technologies = data.items.map(
+    (item) => {
+      const visual =
+        Object.prototype.hasOwnProperty.call(
+          technologyVisuals,
+          item.slug,
+        )
+          ? technologyVisuals[item.slug]
+          : defaultVisual;
+
+      const application =
+        "application" in item.details
+          ? item.details.application
+          : "";
+
+      return {
+        id: item.slug,
+
+        title: item.title,
+
+        description: item.summary,
+
+        application,
+
+        href: item.href,
+
+        ...visual,
+      };
+    },
+  );
+
+  const motionKey = technologies
+    .map((technology) => technology.id)
+    .join("|");
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -133,10 +227,12 @@ export function Technologies() {
       ),
     );
 
-    let observer: IntersectionObserver | null = null;
+    let observer: IntersectionObserver | null =
+      null;
 
     function resetMotion() {
       observer?.disconnect();
+
       observer = null;
 
       targets.forEach((target) => {
@@ -154,18 +250,22 @@ export function Technologies() {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            const target = entry.target as HTMLElement;
+            const target =
+              entry.target as HTMLElement;
 
             if (
               entry.isIntersecting &&
               entry.intersectionRatio >= 0.2
             ) {
-              target.dataset.motionState = "active";
+              target.dataset.motionState =
+                "active";
+
               return;
             }
 
             if (!entry.isIntersecting) {
-              target.dataset.motionState = "waiting";
+              target.dataset.motionState =
+                "waiting";
             }
           });
         },
@@ -194,7 +294,7 @@ export function Technologies() {
         configureMotion,
       );
     };
-  }, []);
+  }, [motionKey, data.status]);
 
   return (
     <section
@@ -203,8 +303,6 @@ export function Technologies() {
       aria-labelledby="technologies-heading"
       className={styles.section}
     >
-      {/* Decorative background */}
-
       <div
         className={styles.topWave}
         aria-hidden="true"
@@ -226,8 +324,6 @@ export function Technologies() {
       />
 
       <div className={styles.container}>
-        {/* Independently animated section heading */}
-
         <header
           className={styles.header}
           data-scroll-motion="heading"
@@ -273,137 +369,184 @@ export function Technologies() {
           </p>
         </header>
 
-        {/* Individually observed technology cards */}
+        {data.status === "ready" &&
+        technologies.length > 0 ? (
+          <div className={styles.grid}>
+            {technologies.map((technology) => {
+              const Icon = technology.icon;
 
-        <div className={styles.grid}>
-          {technologies.map((technology) => {
-            const Icon = technology.icon;
-
-            return (
-              <article
-                key={technology.id}
-                id={`technology-${technology.id}`}
-                data-scroll-motion="card"
-                className={`${styles.card} ${
-                  styles[technology.layout]
-                }`}
-              >
-                {/* Cinematic image reveal */}
-
-                <div className={styles.visual}>
-                  <div className={styles.imageFrame}>
-                    <Image
-                      src={technology.image}
-                      alt={technology.alt}
-                      fill
-                      quality={85}
-                      sizes="(max-width: 599px) 100vw, (max-width: 1023px) 50vw, 30vw"
-                      className={styles.image}
-                    />
-
+              return (
+                <article
+                  key={technology.id}
+                  id={`technology-${technology.id}`}
+                  data-scroll-motion="card"
+                  className={`${styles.card} ${
+                    styles[technology.layout]
+                  }`}
+                >
+                  <div className={styles.visual}>
                     <div
-                      className={styles.imageOverlay}
-                      aria-hidden="true"
-                    />
-
-                    <div
-                      className={styles.imageShine}
-                      aria-hidden="true"
-                    />
-
-                    <svg
-                      className={styles.imageWave}
-                      viewBox="0 0 400 100"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
+                      className={styles.imageFrame}
                     >
-                      <path
-                        d="M0 100 C180 100 330 88 400 0 L400 100 Z"
-                        fill="#18B185"
-                        fillOpacity="0.25"
-                      />
-
-                      <path
-                        d="M65 100 C220 96 345 78 400 20 L400 100 Z"
-                        fill="#FFFFFF"
-                        fillOpacity="0.85"
-                      />
-
-                      <path
-                        d="M120 100 C260 94 355 72 400 36 L400 100 Z"
-                        fill="#18B185"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                {/* Staggered card content */}
-
-                <div className={styles.cardContent}>
-                  <div className={styles.cardHeading}>
-                    <div className={styles.iconBox}>
-                      <Icon
-                        size={30}
-                        strokeWidth={1.7}
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div className={styles.cardCopy}>
-                      <h3 className={styles.cardTitle}>
-                        {technology.title}
-                      </h3>
-
-                      <p className={styles.cardDescription}>
-                        {technology.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className={styles.cardFooter}>
-                    <ul
-                      className={styles.tags}
-                      aria-label={`${technology.title} specializations`}
-                    >
-                      {technology.tags.map((tag, index) => (
-                        <li
-                          key={tag}
-                          className={styles.tag}
-                          style={motionIndex(index)}
+                      {technology.image ? (
+                        <Image
+                          src={technology.image}
+                          alt={technology.alt}
+                          fill
+                          quality={85}
+                          sizes="(max-width: 599px) 100vw, (max-width: 1023px) 50vw, 30vw"
+                          className={styles.image}
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            position: "absolute",
+                            inset: 0,
+                            display: "grid",
+                            placeItems: "center",
+                            backgroundColor:
+                              "#E8F5F0",
+                            color: "#18B185",
+                          }}
                         >
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
+                          <Icon
+                            size={72}
+                            strokeWidth={1.2}
+                          />
+                        </div>
+                      )}
 
-                    <Link
-                      href="/#contact"
-                      className={styles.cardButton}
-                      aria-label={`Discuss ${technology.title} requirements`}
-                    >
-                      <ArrowRight
-                        size={20}
+                      <div
+                        className={
+                          styles.imageOverlay
+                        }
                         aria-hidden="true"
                       />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
 
-        {/* Independently animated section actions */}
+                      <div
+                        className={styles.imageShine}
+                        aria-hidden="true"
+                      />
+
+                      <svg
+                        className={styles.imageWave}
+                        viewBox="0 0 400 100"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M0 100 C180 100 330 88 400 0 L400 100 Z"
+                          fill="#18B185"
+                          fillOpacity="0.25"
+                        />
+
+                        <path
+                          d="M65 100 C220 96 345 78 400 20 L400 100 Z"
+                          fill="#FFFFFF"
+                          fillOpacity="0.85"
+                        />
+
+                        <path
+                          d="M120 100 C260 94 355 72 400 36 L400 100 Z"
+                          fill="#18B185"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div
+                    className={styles.cardContent}
+                  >
+                    <div
+                      className={styles.cardHeading}
+                    >
+                      <div
+                        className={styles.iconBox}
+                      >
+                        <Icon
+                          size={30}
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                      </div>
+
+                      <div
+                        className={styles.cardCopy}
+                      >
+                        <h3
+                          className={styles.cardTitle}
+                        >
+                          {technology.title}
+                        </h3>
+
+                        <p
+                          className={
+                            styles.cardDescription
+                          }
+                        >
+                          {technology.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      className={styles.cardFooter}
+                    >
+                      {technology.application && (
+                        <p
+                          className={
+                            styles.cardDescription
+                          }
+                        >
+                          {technology.application}
+                        </p>
+                      )}
+
+                      <Link
+                        href={technology.href}
+                        className={styles.cardButton}
+                        aria-label={`Explore ${technology.title}`}
+                      >
+                        <ArrowRight
+                          size={20}
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            className={styles.header}
+            role="status"
+          >
+            <h3 className={styles.cardTitle}>
+              {data.status === "empty"
+                ? "Technologies Coming Soon"
+                : "Technologies Temporarily Unavailable"}
+            </h3>
+
+            <p className={styles.description}>
+              {data.status === "empty"
+                ? "Published technology specializations will appear here when available."
+                : "Please check back later or contact our team for assistance."}
+            </p>
+          </div>
+        )}
 
         <div
           className={styles.actions}
           data-scroll-motion="actions"
         >
           <Link
-            href="/#services"
+            href={routes.technologies}
             className={styles.primaryButton}
           >
-            <span>Explore Our Services</span>
+            <span>Explore All Technologies</span>
 
             <ArrowUpRight
               size={19}
@@ -412,7 +555,7 @@ export function Technologies() {
           </Link>
 
           <Link
-            href="/#contact"
+            href={routes.contact}
             className={styles.textLink}
           >
             <span>Talk to Our Expert</span>

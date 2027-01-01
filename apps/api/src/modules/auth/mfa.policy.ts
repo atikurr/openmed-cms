@@ -1,6 +1,9 @@
+
 import { developmentAccountFilter } from "./development.account.js";
 import { developmentGuard } from "./development.guard.js";
 import { disposableGuard } from "./disposable.js";
+import { productionAuthConfig } from "./production.config.js";
+import { eligibleAccount } from "./session.repository.js";
 
 export function disposableMfaPolicy(replica: string, owned: () => void) {
   const guard = disposableGuard(replica, owned);
@@ -61,6 +64,38 @@ export function developmentMfaPolicy() {
   };
 }
 
+export function productionMfaPolicy() {
+  const config = productionAuthConfig();
+
+  function guard(): void {
+    config.guard();
+  }
+
+  guard();
+
+  return {
+    mode: "production" as const,
+    guard,
+
+    accountFilter() {
+      guard();
+
+      return {
+        ...eligibleAccount(),
+        roleIds: { $exists: true, $ne: [] },
+        email: { $not: /@example\.test$/i },
+      };
+    },
+
+    allowsEmail(email: string): boolean {
+      guard();
+
+      return !email.toLowerCase().endsWith("@example.test");
+    },
+  };
+}
+
 export type MfaAccessPolicy =
   | ReturnType<typeof disposableMfaPolicy>
-  | ReturnType<typeof developmentMfaPolicy>;
+  | ReturnType<typeof developmentMfaPolicy>
+  | ReturnType<typeof productionMfaPolicy>;

@@ -1,28 +1,48 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { Pause, Play } from "lucide-react";
 
+import { publicNavigation as routes } from "@/lib/public/navigation";
+
 import styles from "./ticker.module.scss";
 
-const announcements = [
+export type Announcement = {
+  id: string;
+  title: string;
+  href: string;
+};
+
+type Props = {
+  announcements?: readonly Announcement[];
+};
+
+const defaultAnnouncements: readonly Announcement[] = [
   {
     id: "registration",
     title:
       "Explore medical device registration support in Bangladesh.",
-    href: "/#services",
+    href: routes.medicalDeviceRegistration,
   },
   {
     id: "market-access",
     title:
       "Discover our Bangladesh Market Access Program.",
-    href: "/#market-access",
+    href: routes.marketAccess,
   },
-] as const;
+];
 
-export function BreakingNews() {
+export function BreakingNews({
+  announcements = defaultAnnouncements,
+}: Props) {
   const [paused, setPaused] = useState(false);
+
+  const items =
+    announcements.length > 0
+      ? announcements
+      : defaultAnnouncements;
 
   return (
     <aside
@@ -35,6 +55,7 @@ export function BreakingNews() {
             className={styles.indicator}
             aria-hidden="true"
           />
+
           Breaking News
         </span>
 
@@ -48,9 +69,11 @@ export function BreakingNews() {
               <div
                 key={copy}
                 className={styles.group}
-                aria-hidden={copy === 1 || undefined}
+                aria-hidden={
+                  copy === 1 || undefined
+                }
               >
-                {announcements.map((item) => (
+                {items.map((item) => (
                   <div
                     key={item.id}
                     className={styles.item}
@@ -60,7 +83,9 @@ export function BreakingNews() {
                         {item.title}
                       </Link>
                     ) : (
-                      <span className={styles.copyText}>
+                      <span
+                        className={styles.copyText}
+                      >
                         {item.title}
                       </span>
                     )}
@@ -80,16 +105,24 @@ export function BreakingNews() {
           type="button"
           className={styles.accessibleControl}
           aria-label={
-            paused ? "Resume news" : "Pause news"
+            paused
+              ? "Resume news"
+              : "Pause news"
           }
           onClick={() => {
             setPaused((current) => !current);
           }}
         >
           {paused ? (
-            <Play size={15} aria-hidden="true" />
+            <Play
+              size={15}
+              aria-hidden="true"
+            />
           ) : (
-            <Pause size={15} aria-hidden="true" />
+            <Pause
+              size={15}
+              aria-hidden="true"
+            />
           )}
         </button>
       </div>

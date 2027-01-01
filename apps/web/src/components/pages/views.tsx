@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
 import { ApiFailure, pageRequest } from "@/lib/auth-client";
 import { DataTable } from "../admin/data-table";
@@ -71,7 +73,11 @@ export function PageList({ access }: { access: Access }) {
     <section aria-labelledby="pages-heading" className="grid min-w-0 gap-4">
       <header className="flex flex-wrap justify-between gap-3">
         <h1 id="pages-heading">Pages</h1>
-        {access.edit && <a href="/admin/pages/new">Create page</a>}
+        {access.edit && (
+          <Link href="/admin/pages/new" prefetch={false}>
+            Create page
+          </Link>
+        )}
       </header>
       <label>
         Template
@@ -165,7 +171,9 @@ export function PageView({
   if (preview && record)
     return (
       <>
-        <a href="/admin/pages">Pages</a>
+        <Link href="/admin/pages" prefetch={false}>
+          Pages
+        </Link>
         <p>Private draft preview</p>
         <h1>{record.title}</h1>
         <article className="grid gap-4 whitespace-pre-wrap">

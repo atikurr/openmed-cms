@@ -47,11 +47,11 @@ function webProcess(directory: string, manual: boolean) {
     cwd: directory,
     execArgv: ["--experimental-strip-types"],
     stdio: [
-      "ignore",
-      manual ? "inherit" : "ignore",
-      manual ? "inherit" : "ignore",
-      "ipc",
-    ],
+  "ignore",
+  "inherit",
+  "inherit",
+  "ipc",
+],
     env: {
       SystemRoot,
       USERPROFILE,

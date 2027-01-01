@@ -1,8 +1,10 @@
+
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+
 import {
   ArrowUpRight,
   ChevronRight,
@@ -11,66 +13,90 @@ import {
   Phone,
 } from "lucide-react";
 
+import { publicNavigation as routes } from "@/lib/public/navigation";
+
 import styles from "./footer.module.scss";
 
 const copyrightYear = 2026;
 
 const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/#about" },
-  { label: "Our Services", href: "/#services" },
-  { label: "Technologies", href: "/#technologies" },
-  { label: "Blog & Insights", href: "/#insights" },
-  { label: "Contact Us", href: "/#contact" },
+  {
+    label: "Home",
+    href: routes.home,
+  },
+  {
+    label: "About Us",
+    href: routes.about,
+  },
+  {
+    label: "Our Services",
+    href: routes.services,
+  },
+  {
+    label: "Technologies",
+    href: routes.technologies,
+  },
+  {
+    label: "Blog & Insights",
+    href: routes.blog,
+  },
+  {
+    label: "Case Studies",
+    href: routes.caseStudies,
+  },
+  {
+    label: "Contact Us",
+    href: routes.contact,
+  },
 ];
 
 const healthcareServices = [
   {
     label: "Medical Device Registration",
-    href: "/medical-device-registration",
+    href: routes.medicalDeviceRegistration,
   },
   {
     label: "Market Access Program",
-    href: "/#market-access",
+    href: routes.marketAccess,
   },
   {
     label: "Technical & After-Sales",
-    href: "/#manufacturers",
+    href: routes.manufacturers,
   },
   {
     label: "Tender & Project Support",
-    href: "/#traders-epc",
+    href: routes.tradersEpc,
   },
   {
     label: "Service Packages",
-    href: "/#service-packages",
+    href: routes.packages,
   },
 ];
 
 const otherServices = [
   {
     label: "For Manufacturers",
-    href: "/#manufacturers",
+    href: routes.manufacturers,
   },
   {
     label: "For Traders & EPC",
-    href: "/#traders-epc",
+    href: routes.tradersEpc,
   },
   {
     label: "Hospital & Laboratory Support",
-    href: "/#other-service-hospitals",
+    href: routes.hospitals,
   },
   {
     label: "Hospital & Doctor Branding",
-    href: "/#other-service-doctor-branding",
+    href: routes.doctorBranding,
   },
   {
     label: "Device Supplier Support",
-    href: "/#other-service-device-suppliers",
+    href: routes.deviceSuppliers,
   },
   {
     label: "OpenMed Academy",
-    href: "/#other-service-academy",
+    href: routes.academy,
   },
 ];
 
@@ -81,7 +107,7 @@ type FooterLink = {
 
 type FooterLinksProps = {
   title: string;
-  links: FooterLink[];
+  links: readonly FooterLink[];
 };
 
 function FooterLinks({
@@ -105,6 +131,7 @@ function FooterLinks({
                 size={14}
                 aria-hidden="true"
               />
+
               <span>{link.label}</span>
             </Link>
           </li>
@@ -120,7 +147,10 @@ export function Footer() {
   useEffect(() => {
     const element = footerRef.current;
 
-    if (!element || !("IntersectionObserver" in window)) {
+    if (
+      !element ||
+      !("IntersectionObserver" in window)
+    ) {
       return;
     }
 
@@ -134,6 +164,7 @@ export function Footer() {
 
     function configureObserver() {
       observer?.disconnect();
+
       delete footer.dataset.footerState;
 
       if (preference.matches) {
@@ -212,7 +243,7 @@ export function Footer() {
         <div className={styles.grid}>
           <div className={styles.brandColumn}>
             <Link
-              href="/"
+              href={routes.home}
               className={styles.logo}
               aria-label="OpenMed Solutions home"
             >
@@ -233,7 +264,7 @@ export function Footer() {
             </p>
 
             <Link
-              href="/#contact"
+              href={routes.contact}
               className={styles.businessLink}
             >
               Discuss Business Opportunities
@@ -308,18 +339,18 @@ export function Footer() {
 
         <div className={styles.bottom}>
           <p>
-            © {copyrightYear} OpenMed Solutions.
+            &copy; {copyrightYear} OpenMed Solutions.
             All rights reserved.
           </p>
 
           <div className={styles.bottomLinks}>
-            <Link href="/#about">
+            <Link href={routes.about}>
               About OpenMed
             </Link>
 
             <span aria-hidden="true" />
 
-            <Link href="/#contact">
+            <Link href={routes.contact}>
               Contact Us
             </Link>
           </div>

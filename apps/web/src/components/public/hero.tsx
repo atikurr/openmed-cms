@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+
 import {
   ArrowUpRight,
   ChartNoAxesColumnIncreasing,
@@ -13,6 +15,8 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+
+import { publicNavigation as routes } from "@/lib/public/navigation";
 
 import styles from "./hero.module.scss";
 
@@ -51,7 +55,11 @@ const deletingSpeed = 45;
 const holdDuration = 1800;
 const nextWordDelay = 300;
 
-type TypingPhase = "typing" | "holding" | "deleting" | "waiting";
+type TypingPhase =
+  | "typing"
+  | "holding"
+  | "deleting"
+  | "waiting";
 
 type TypingState = {
   wordIndex: number;
@@ -61,13 +69,16 @@ type TypingState = {
 
 function Typewriter() {
   const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
-  const [state, setState] = useState<TypingState>({
-    wordIndex: 0,
-    characterIndex: 0,
-    phase: "typing",
-  });
+  const [reducedMotion, setReducedMotion] =
+    useState(false);
+
+  const [state, setState] =
+    useState<TypingState>({
+      wordIndex: 0,
+      characterIndex: 0,
+      phase: "typing",
+    });
 
   const currentWord = words[state.wordIndex];
 
@@ -122,7 +133,8 @@ function Typewriter() {
 
     const timer = window.setTimeout(() => {
       setState((previous) => {
-        const word = words[previous.wordIndex];
+        const word =
+          words[previous.wordIndex];
 
         switch (previous.phase) {
           case "typing": {
@@ -166,7 +178,8 @@ function Typewriter() {
           case "waiting":
             return {
               wordIndex:
-                (previous.wordIndex + 1) % words.length,
+                (previous.wordIndex + 1) %
+                words.length,
               characterIndex: 0,
               phase: "typing",
             };
@@ -181,7 +194,10 @@ function Typewriter() {
 
   const displayedText = reducedMotion
     ? words[0]
-    : currentWord.slice(0, state.characterIndex);
+    : currentWord.slice(
+        0,
+        state.characterIndex,
+      );
 
   return (
     <div className={styles.motionRow}>
@@ -220,9 +236,15 @@ function Typewriter() {
           }}
         >
           {paused ? (
-            <Play size={14} aria-hidden="true" />
+            <Play
+              size={14}
+              aria-hidden="true"
+            />
           ) : (
-            <Pause size={14} aria-hidden="true" />
+            <Pause
+              size={14}
+              aria-hidden="true"
+            />
           )}
         </button>
       )}
@@ -294,7 +316,7 @@ export function Hero() {
 
           <div className={styles.actions}>
             <Link
-              href="/#services"
+              href={routes.services}
               className={styles.primaryButton}
             >
               Explore Our Services
@@ -306,10 +328,13 @@ export function Hero() {
             </Link>
 
             <Link
-              href="/#market-access"
+              href={routes.marketAccess}
               className={styles.secondaryButton}
             >
-              <Users size={19} aria-hidden="true" />
+              <Users
+                size={19}
+                aria-hidden="true"
+              />
 
               For Manufacturers
             </Link>

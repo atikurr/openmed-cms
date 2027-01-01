@@ -1,9 +1,11 @@
+
 import mongoose, { Types } from "mongoose";
 
 import { Session } from "./credential.model.js";
 import { AuditLog } from "./history.model.js";
 import { User } from "./identity.model.js";
 import { developmentAccountFilter } from "./development.account.js";
+import { productionAuthConfig } from "./production.config.js";
 
 import type { ClientSession } from "mongoose";
 
@@ -18,8 +20,19 @@ export function eligibleAccount() {
   } as const;
 }
 
+export function productionAccountFilter() {
+  return {
+    ...eligibleAccount(),
+    email: { $not: /@example\.test$/i },
+    "roleIds.0": { $exists: true },
+  };
+}
+
 // Serialize account-wide mutations on an existing user.
-export async function lockAccount(userId: UserId, session: ClientSession) {
+export async function lockAccount(
+  userId: UserId,
+  session: ClientSession,
+) {
   if (!(userId instanceof Types.ObjectId)) {
     throw new Error("Invalid account");
   }
@@ -55,17 +68,26 @@ export async function findSession(
     process.env.NODE_ENV === "development" &&
     process.env.OPENMED_DEV_AUTH_ENABLED === "true";
 
+  const isProduction =
+    process.env.NODE_ENV === "production";
+
   // Authentication remains unavailable in unsupported environments.
-  if (!isTest && !isDevelopment) {
+  if (!isTest && !isDevelopment && !isProduction) {
     return null;
+  }
+
+  if (isProduction) {
+    productionAuthConfig().guard();
   }
 
   const accountFilter = isDevelopment
     ? developmentAccountFilter()
-    : {
-        ...eligibleAccount(),
-        email: /@example\.test$/,
-      };
+    : isProduction
+      ? productionAccountFilter()
+      : {
+          ...eligibleAccount(),
+          email: /@example\.test$/,
+        };
 
   const record = await Session.findOne({
     ...live(now),
@@ -103,9 +125,14 @@ export async function revokeRecords(
   userId: UserId,
   now: Date,
   transaction: ClientSession,
-  selection: { only?: UserId; except?: UserId } = {},
+  selection: {
+    only?: UserId;
+    except?: UserId;
+  } = {},
 ) {
-  const filter = selection.except ? { _id: { $ne: selection.except } } : {};
+  const filter = selection.except
+    ? { _id: { $ne: selection.except } }
+    : {};
 
   // Revocation must not depend on session expiry.
   const result = await Session.collection.updateMany(
@@ -138,7 +165,10 @@ export async function securityEvent(
     resourceType: "users",
     resourceId: userId,
     requestId,
-    outcome: action === "reset_delivery_failed" ? "failure" : "success",
+    outcome:
+      action === "reset_delivery_failed"
+        ? "failure"
+        : "success",
     metadata: {
       channel: "system",
       reason: "security",

@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 import { z } from "zod";
 
@@ -53,6 +54,7 @@ export function localAuthentication(
       "/admin/catalog",
       "/admin/pages",
       "/admin/dashboard",
+      "/admin/news",
       "/public",
     ],
     (req, res, next) => {

@@ -6,7 +6,9 @@ $magenta: #a82661;
 $gray: #606060;
 $ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-// Section foundation
+/* =========================================================
+   SECTION FOUNDATION
+========================================================= */
 
 .section {
   position: relative;
@@ -24,7 +26,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   margin-inline: auto;
 }
 
-// Minimal background graphics
+/* =========================================================
+   BACKGROUND GRAPHICS
+========================================================= */
 
 .graphics {
   position: absolute;
@@ -51,7 +55,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   right: 0;
 }
 
-// Section heading
+/* =========================================================
+   SECTION HEADING
+========================================================= */
 
 .heading {
   max-width: 920px;
@@ -97,7 +103,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-// Contact layout
+/* =========================================================
+   CONTACT LAYOUT
+========================================================= */
 
 .grid {
   display: grid;
@@ -123,7 +131,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 10px 28px #23483a08;
 }
 
-// Office information card
+/* =========================================================
+   OFFICE INFORMATION CARD
+========================================================= */
 
 .infoCard {
   display: flex;
@@ -176,7 +186,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
-// Contact details
+/* =========================================================
+   CONTACT DETAILS
+========================================================= */
 
 .details {
   display: flex;
@@ -250,7 +262,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   height: 43px;
 }
 
-// Inquiry form card
+/* =========================================================
+   INQUIRY FORM CARD
+========================================================= */
 
 .formCard {
   padding: 25px 28px;
@@ -342,6 +356,10 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   grid-column: 1 / -1;
 }
 
+/* =========================================================
+   INPUT AND NATIVE DROPDOWN CONTROLS
+========================================================= */
+
 .control {
   position: relative;
   display: flex;
@@ -353,6 +371,7 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   border: 1px solid #d1d9d6;
   border-radius: 9px;
   background: #f7f8fa80;
+
   transition:
     border-color 250ms ease,
     box-shadow 250ms ease,
@@ -378,8 +397,37 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
     font-size: 13px;
   }
 
+  /* Native Country and Service dropdowns */
+
   select {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: 1 1 0%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    appearance: auto;
+    -webkit-appearance: menulist;
+    pointer-events: auto;
+    color-scheme: light;
     cursor: pointer;
+
+    option {
+      color: $gray;
+      background-color: #ffffff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $green-text;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
 
   &:hover {
@@ -399,7 +447,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   opacity: 1;
 }
 
-// Submit actions
+/* =========================================================
+   SUBMIT ACTIONS
+========================================================= */
 
 .actions {
   display: flex;
@@ -424,6 +474,7 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+
   transition:
     transform 300ms $ease,
     box-shadow 300ms $ease,
@@ -434,7 +485,13 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
     transition: transform 300ms $ease;
   }
 
-  &:hover {
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  &:not(:disabled):hover {
     transform: translateY(-3px);
     background: #20bf92;
     box-shadow: 0 9px 22px #08735425;
@@ -468,17 +525,57 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   line-height: 1.7;
 }
 
-// Keyboard accessibility
+/* =========================================================
+   INQUIRY CONSENT
+========================================================= */
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: $gray;
+  font-size: 12px;
+  line-height: 1.65;
+
+  input {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    appearance: auto;
+    accent-color: $green-text;
+    cursor: pointer;
+  }
+}
+
+.retry {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: $green-text;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+========================================================= */
 
 .section {
   a:focus-visible,
-  button:focus-visible {
+  button:focus-visible,
+  .consent input:focus-visible {
     outline: 3px solid $green-text;
     outline-offset: 4px;
   }
 }
 
-// Repeatable viewport animations
+/* =========================================================
+   STABLE CONTACT ANIMATIONS
+========================================================= */
 
 .heading[data-contact-state="active"] {
   .eyebrow {
@@ -512,33 +609,27 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-.formWrapper[data-contact-state="active"] {
-  .formCard {
-    animation: revealRight 850ms $ease 80ms backwards;
-  }
+/*
+  Interactive form fields and their container must remain stable.
+  Avoid replaying transforms while a native dropdown is open.
+*/
 
+.formWrapper[data-contact-state="active"] {
   .formHeading {
     animation: revealUp 700ms $ease 180ms backwards;
   }
+}
 
-  .field {
-    animation: revealUp 650ms $ease 240ms backwards;
-  }
-
-  .actions {
-    animation: revealUp 750ms $ease 350ms backwards;
+.infoWrapper:focus-within {
+  .infoCard,
+  .detail {
+    animation: none;
   }
 }
 
-.section:focus-within {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-  }
-}
-
-// Keyframes
+/* =========================================================
+   ANIMATION KEYFRAMES
+========================================================= */
 
 @keyframes revealUp {
   from {
@@ -564,19 +655,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-@keyframes revealRight {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-// Small desktop
+/* =========================================================
+   SMALL DESKTOP
+========================================================= */
 
 @media (max-width: 1279px) {
   .container {
@@ -605,7 +686,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-// Tablet
+/* =========================================================
+   TABLET
+========================================================= */
 
 @media (max-width: 1023px) {
   .section {
@@ -653,7 +736,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-// Mobile and portrait tablet
+/* =========================================================
+   MOBILE / PORTRAIT TABLET
+========================================================= */
 
 @media (max-width: 767px) {
   .grid {
@@ -681,6 +766,10 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
     font-size: 16px;
   }
 }
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
 
 @media (max-width: 599px) {
   .section {
@@ -760,7 +849,9 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
-// Reduced motion accessibility
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .section,

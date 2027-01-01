@@ -12,36 +12,57 @@ import {
   X,
 } from "lucide-react";
 
-import { BreakingNews } from "./breaking-news";
+import {
+  BreakingNews,
+  type Announcement,
+} from "./breaking-news";
+
 import { Navbar } from "./navbar";
+
+import { publicNavigation as routes } from "@/lib/public/navigation";
 
 import styles from "./header.module.scss";
 
-export function Header() {
+type Props = {
+  announcements?: readonly Announcement[];
+};
+
+export function Header({
+  announcements,
+}: Props) {
   const [open, setOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const toggleRef =
+    useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
-    function handleEscape(event: KeyboardEvent) {
+    function handleEscape(
+      event: KeyboardEvent,
+    ) {
       if (
         event.key === "Escape" &&
         !event.defaultPrevented
       ) {
         setOpen(false);
+
         toggleRef.current?.focus();
       }
     }
 
-    function handleOutside(event: PointerEvent) {
+    function handleOutside(
+      event: PointerEvent,
+    ) {
       if (
         event.target instanceof Node &&
-        !headerRef.current?.contains(event.target)
+        !headerRef.current?.contains(
+          event.target,
+        )
       ) {
         setOpen(false);
       }
@@ -105,11 +126,13 @@ export function Header() {
       ref={headerRef}
       className={styles.header}
     >
-      <BreakingNews />
+      <BreakingNews
+        announcements={announcements}
+      />
 
       <div className={styles.headerInner}>
         <Link
-          href="/"
+          href={routes.home}
           className={styles.brand}
           aria-label="OpenMed Solutions home"
           onClick={closeNavigation}
@@ -129,12 +152,16 @@ export function Header() {
           type="button"
           className={styles.menuToggle}
           aria-label={
-            open ? "Close menu" : "Open menu"
+            open
+              ? "Close menu"
+              : "Open menu"
           }
           aria-expanded={open}
           aria-controls="public-navigation"
           onClick={() => {
-            setOpen((current) => !current);
+            setOpen(
+              (current) => !current,
+            );
           }}
         >
           {open ? (
@@ -156,7 +183,7 @@ export function Header() {
         />
 
         <Link
-          href="/#contact"
+          href={routes.contact}
           className={styles.contactButton}
           onClick={closeNavigation}
         >

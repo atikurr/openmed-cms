@@ -1,4 +1,3 @@
-
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -9,15 +8,25 @@ import { z } from "zod";
 import { DATABASE } from "../constants/database.constants.js";
 import { LOG_LEVELS } from "../constants/logger.constants.js";
 
-// Resolve apps/api/.env independently of the current working directory.
+/* =========================================================
+   ENVIRONMENT FILE LOADING
+========================================================= */
+
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 
-if (process.env.NODE_ENV !== "production") {
+if (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "test") {
+  const configuredPath = process.env.DOTENV_CONFIG_PATH;
+
   dotenv.config({
-    path: resolve(currentDirectory, "../../.env"),
+    path: configuredPath ?? resolve(currentDirectory, "../../.env"),
     override: false,
+    quiet: true,
   });
 }
+
+/* =========================================================
+   HTTP ORIGIN VALIDATION
+========================================================= */
 
 const isValidHttpOrigin = (value: string): boolean => {
   try {
@@ -31,6 +40,10 @@ const isValidHttpOrigin = (value: string): boolean => {
     return false;
   }
 };
+
+/* =========================================================
+   BOUNDED INTEGER VALIDATION
+========================================================= */
 
 const boundedInteger = (min: number, max: number, fallback: number) =>
   z
@@ -48,6 +61,10 @@ const timeout = boundedInteger(
 
 type Mode = "development" | "test" | "production";
 
+/* =========================================================
+   DATABASE NAME VALIDATION
+========================================================= */
+
 function validName(name: string, mode: Mode): boolean {
   const lower = name.toLowerCase();
 
@@ -61,38 +78,28 @@ function validName(name: string, mode: Mode): boolean {
 
   const tags = lower.split(/[-_]/);
 
-  if (
-    tags.some((tag) =>
-      /^(test|testing|staging|stage|isolated)$/.test(tag),
-    )
-  ) {
+  if (tags.some((tag) => /^(test|testing|staging|stage|isolated)$/.test(tag))) {
     return false;
   }
 
   if (mode === "production") {
     return (
       lower !== DATABASE.development &&
-      !tags.some((tag) =>
-        /^(dev|development|sandbox|local)$/.test(tag),
-      )
+      !tags.some((tag) => /^(dev|development|sandbox|local)$/.test(tag))
     );
   }
 
-  return !tags.some((tag) =>
-    /^(prod|production|live)$/.test(tag),
-  );
+  return !tags.some((tag) => /^(prod|production|live)$/.test(tag));
 }
 
+/* =========================================================
+   DATABASE TARGET VALIDATION
+========================================================= */
+
 // Parse MongoDB target locally without opening a connection.
-function validTarget(
-  uri: string,
-  name: string,
-  mode: Mode,
-): boolean {
+function validTarget(uri: string, name: string, mode: Mode): boolean {
   const match =
-    /^mongodb(?:\+srv)?:\/\/[^/?#]+(?:\/([^/?#]*))?(?:\?([^#]*))?$/.exec(
-      uri,
-    );
+    /^mongodb(?:\+srv)?:\/\/[^/?#]+(?:\/([^/?#]*))?(?:\?([^#]*))?$/.exec(uri);
 
   if (!match || /\s/.test(uri) || /%(?![\da-f]{2})/i.test(uri)) {
     return false;
@@ -108,21 +115,14 @@ function validTarget(
     return uri === `mongodb://127.0.0.1:1/${DATABASE.test}`;
   }
 
-  const requireTLS =
-    mode === "production" ||
-    uri.startsWith("mongodb+srv://");
+  const requireTLS = mode === "production" || uri.startsWith("mongodb+srv://");
 
   for (const [key, value] of new URLSearchParams(query)) {
-    if (
-      /^(dbName|rejectUnauthorized|checkServerIdentity)$/i.test(key)
-    ) {
+    if (/^(dbName|rejectUnauthorized|checkServerIdentity)$/i.test(key)) {
       return false;
     }
 
-    if (
-      /^tls(insecure|allowinvalid|disable)/i.test(key) &&
-      value !== "false"
-    ) {
+    if (/^tls(insecure|allowinvalid|disable)/i.test(key) && value !== "false") {
       return false;
     }
 
@@ -150,6 +150,10 @@ function validTarget(
   }
 }
 
+/* =========================================================
+   ENVIRONMENT SCHEMA
+========================================================= */
+
 export const envSchema = z
   .object({
     NODE_ENV: z
@@ -162,12 +166,7 @@ export const envSchema = z
 
     NODE_TLS_REJECT_UNAUTHORIZED: z.literal("1").optional(),
 
-    PORT: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(65535)
-      .default(5000),
+    PORT: z.coerce.number().int().min(1).max(65535).default(5000),
 
     CLIENT_URL: z
       .string()
@@ -203,9 +202,7 @@ export const envSchema = z
   .transform((data, ctx) => {
     const name =
       data.MONGODB_DB_NAME ??
-      (data.NODE_ENV === "production"
-        ? undefined
-        : DATABASE[data.NODE_ENV]);
+      (data.NODE_ENV === "production" ? undefined : DATABASE[data.NODE_ENV]);
 
     if (!name || !validName(name, data.NODE_ENV)) {
       ctx.addIssue({
@@ -225,10 +222,7 @@ export const envSchema = z
       });
     }
 
-    if (
-      data.MONGODB_MIN_POOL_SIZE >
-      data.MONGODB_MAX_POOL_SIZE
-    ) {
+    if (data.MONGODB_MIN_POOL_SIZE > data.MONGODB_MAX_POOL_SIZE) {
       ctx.addIssue({
         code: "custom",
         path: ["MONGODB_MIN_POOL_SIZE"],
@@ -258,6 +252,10 @@ export const envSchema = z
     };
   });
 
+/* =========================================================
+   ENVIRONMENT INITIALIZATION
+========================================================= */
+
 const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
@@ -268,9 +266,7 @@ if (!result.success) {
 
   bootstrap.fatal(
     {
-      fields: result.error.issues.map(
-        (issue) => issue.path[0],
-      ),
+      fields: result.error.issues.map((issue) => issue.path[0]),
     },
     "Invalid environment configuration",
   );

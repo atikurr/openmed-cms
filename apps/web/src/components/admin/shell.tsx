@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+
+import {
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
 import { usePathname } from "next/navigation";
+
 import {
   Bell,
   ChevronRight,
@@ -10,60 +18,133 @@ import {
   PanelLeft,
   Search,
 } from "lucide-react";
-import { DropdownMenu, Tooltip } from "radix-ui";
+
+import {
+  DropdownMenu,
+  Tooltip,
+} from "radix-ui";
 
 import type { Permission } from "@/lib/contracts";
+
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 import { ThemeSwitcher } from "./theme";
 import { breadcrumbs } from "./navigation";
 import { AdminSidebar } from "./sidebar";
+
 import styles from "./shell.module.scss";
 
+/* =========================================================
+   CONTENT WORKSPACE TRAIL
+========================================================= */
+
 function pageTrail(path: string) {
-  if (path.endsWith("/new"))
-    return [path.startsWith("/admin/pages/") ? "New page" : "New draft"];
-  if (path.endsWith("/edit")) return ["Edit"];
-  if (path.endsWith("/preview")) return ["Preview"];
+  if (path.endsWith("/new")) {
+    return [
+      path.startsWith("/admin/pages/")
+        ? "New page"
+        : "New draft",
+    ];
+  }
+
+  if (path.endsWith("/edit")) {
+    return ["Edit"];
+  }
+
+  if (path.endsWith("/preview")) {
+    return ["Preview"];
+  }
+
   return [];
 }
 
-function AdminBreadcrumbs({ path }: { path: string }) {
-  const pages = ["Pages", "Services", "Technologies", "Market Access"].find(
-    (label) =>
-      path.startsWith("/admin/" + label.toLowerCase().replace(" ", "-")),
-  );
+/* =========================================================
+   ADMIN BREADCRUMBS
+========================================================= */
+
+function AdminBreadcrumbs({
+  path,
+}: {
+  path: string;
+}) {
+  const pages = [
+    "Pages",
+    "Services",
+    "Technologies",
+    "Market Access",
+  ].find((label) => {
+    const route =
+      "/admin/" +
+      label.toLowerCase().replace(" ", "-");
+
+    return (
+      path === route ||
+      path.startsWith(route + "/")
+    );
+  });
+
   const labels = pages
     ? [
         "Workspace",
+
         pages,
-        ...(path.startsWith("/admin/market-access/packages")
+
+        ...(path.startsWith(
+          "/admin/market-access/packages",
+        )
           ? ["Packages"]
           : []),
+
         ...pageTrail(path),
       ]
     : path.startsWith("/admin/")
       ? [
           "Workspace",
+
           (
             {
               "/admin/dashboard": "Dashboard",
+
               "/admin/profile": "Profile",
+
               "/admin/security": "Security",
+
+              "/admin/news": "News",
+
+              "/admin/media": "Media Library",
             } as Record<string, string>
           )[path] ?? "Account",
         ]
       : breadcrumbs(path);
+
   return (
-    <nav aria-label="Breadcrumb" className={styles.crumbs}>
+    <nav
+      aria-label="Breadcrumb"
+      className={styles.crumbs}
+    >
       <ol>
         {labels.map((label, index) => (
           <li
             key={label}
-            aria-current={index === labels.length - 1 ? "page" : undefined}
+            aria-current={
+              index === labels.length - 1
+                ? "page"
+                : undefined
+            }
           >
-            {index > 0 && <ChevronRight size={15} aria-hidden="true" />}
+            {index > 0 && (
+              <ChevronRight
+                size={15}
+                aria-hidden="true"
+              />
+            )}
+
             {label}
           </li>
         ))}
@@ -71,6 +152,10 @@ function AdminBreadcrumbs({ path }: { path: string }) {
     </nav>
   );
 }
+
+/* =========================================================
+   ADMIN HEADER
+========================================================= */
 
 function AdminHeader({
   path,
@@ -84,29 +169,60 @@ function AdminHeader({
   toggle: () => void;
 }) {
   const [open, setOpen] = useState(false);
+
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia(
+      "(min-width: 1024px)",
+    );
+
     const dismiss = () => setOpen(false);
-    desktop.addEventListener("change", dismiss);
-    return () => desktop.removeEventListener("change", dismiss);
+
+    desktop.addEventListener(
+      "change",
+      dismiss,
+    );
+
+    return () => {
+      desktop.removeEventListener(
+        "change",
+        dismiss,
+      );
+    };
   }, []);
+
   return (
     <header className={styles.header}>
+      {/* Desktop sidebar toggle */}
+
       <Button
         className="hidden lg:inline-flex"
-        aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+        aria-label={
+          compact
+            ? "Expand sidebar"
+            : "Collapse sidebar"
+        }
         aria-expanded={!compact}
         aria-controls="sidebar"
         onClick={toggle}
       >
         <PanelLeft size={20} />
       </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
+
+      {/* Mobile navigation */}
+
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+      >
         <SheetTrigger asChild>
-          <Button className="lg:hidden" aria-label="Open navigation">
+          <Button
+            className="lg:hidden"
+            aria-label="Open navigation"
+          >
             <Menu size={21} />
           </Button>
         </SheetTrigger>
+
         <SheetContent className={styles.drawer}>
           <AdminSidebar
             grants={grants}
@@ -115,7 +231,13 @@ function AdminHeader({
           />
         </SheetContent>
       </Sheet>
+
+      {/* Workspace breadcrumb */}
+
       <AdminBreadcrumbs path={path} />
+
+      {/* Header controls */}
+
       <div className={styles.actions}>
         <Button
           disabled
@@ -124,7 +246,9 @@ function AdminHeader({
         >
           <Search size={18} />
         </Button>
+
         <ThemeSwitcher />
+
         <Button
           disabled
           aria-label="Notifications unavailable"
@@ -132,6 +256,9 @@ function AdminHeader({
         >
           <Bell size={18} />
         </Button>
+
+        {/* Account dropdown */}
+
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <Button
@@ -145,6 +272,7 @@ function AdminHeader({
               <CircleUserRound size={21} />
             </Button>
           </DropdownMenu.Trigger>
+
           <DropdownMenu.Portal>
             <DropdownMenu.Content
               className={styles.options}
@@ -154,22 +282,39 @@ function AdminHeader({
               {path.startsWith("/admin/") ? (
                 <>
                   <DropdownMenu.Item asChild>
-                    <a href="/admin/profile">Profile</a>
+                    <Link
+                      href="/admin/profile"
+                      prefetch={false}
+                    >
+                      Profile
+                    </Link>
                   </DropdownMenu.Item>
+
                   <DropdownMenu.Item asChild>
-                    <a href="/admin/security">Session security</a>
+                    <Link
+                      href="/admin/security"
+                      prefetch={false}
+                    >
+                      Session security
+                    </Link>
                   </DropdownMenu.Item>
                 </>
               ) : (
                 <>
-                  <DropdownMenu.Label>Design preview</DropdownMenu.Label>
+                  <DropdownMenu.Label>
+                    Design preview
+                  </DropdownMenu.Label>
+
                   <DropdownMenu.Item disabled>
                     Account unavailable
                   </DropdownMenu.Item>
                 </>
               )}
+
               <DropdownMenu.Item asChild>
-                <a href="#workspace">Skip to workspace</a>
+                <a href="#workspace">
+                  Skip to workspace
+                </a>
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
@@ -179,6 +324,10 @@ function AdminHeader({
   );
 }
 
+/* =========================================================
+   RESPONSIVE ADMIN SHELL
+========================================================= */
+
 export function AdminShell({
   children,
   grants = [],
@@ -187,24 +336,55 @@ export function AdminShell({
   grants?: readonly Permission[];
 }) {
   const path = usePathname();
+
   const [compact, setCompact] = useState(false);
+
   return (
     <Tooltip.Provider delayDuration={350}>
-      <div className={styles.shell} data-admin="" data-compact={compact}>
-        <a className={styles.skip} href="#workspace">
+      <div
+        className={styles.shell}
+        data-admin=""
+        data-compact={compact}
+      >
+        {/* Keyboard accessibility */}
+
+        <a
+          className={styles.skip}
+          href="#workspace"
+        >
           Skip to workspace
         </a>
-        <aside id="sidebar" className={styles.sidebar}>
-          <AdminSidebar grants={grants} path={path} compact={compact} />
+
+        {/* Desktop sidebar */}
+
+        <aside
+          id="sidebar"
+          className={styles.sidebar}
+        >
+          <AdminSidebar
+            grants={grants}
+            path={path}
+            compact={compact}
+          />
         </aside>
+
+        {/* Main administration workspace */}
+
         <div className="min-w-0">
           <AdminHeader
             grants={grants}
             path={path}
             compact={compact}
-            toggle={() => setCompact(!compact)}
+            toggle={() =>
+              setCompact((value) => !value)
+            }
           />
-          <main id="workspace" tabIndex={-1} className={styles.workspace}>
+
+          <main
+            id="workspace"
+            tabIndex={-1}
+            className={styles.workspace}
+          >
             {children}
           </main>
         </div>
